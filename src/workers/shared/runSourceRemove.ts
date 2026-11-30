@@ -24,7 +24,11 @@ const CHUNK_SIZE = 25;
  * songs rather than an orphaned library.
  */
 export async function runSourceRemove(
-  payload: { sourceId: string },
+  payload: {
+    sourceId: string;
+    /** Resume point from an interrupted run: songs before it are deleted. */
+    resume?: { done?: number };
+  },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void
 ): Promise<SourceRemoveResult> {
@@ -38,10 +42,14 @@ export async function runSourceRemove(
   const ids = (songs.data ?? []).map((song) => song.id);
   const total = ids.length;
 
-  let removed = 0;
+  // A resumed run continues from the checkpoint. The songs it already deleted
+  // are gone from the store, so the surviving list is shorter than the total
+  // the checkpoint recorded; both are reported so the bar does not jump back.
+  const done = Math.min(payload.resume?.done ?? 0, total);
+  let removed = done;
 
   try {
-    for (let start = 0; start < total; start += CHUNK_SIZE) {
+    for (let start = done; start < total; start += CHUNK_SIZE) {
       if (isCancelled()) throw new SourceRemoveCanceled();
 
       const chunk = ids.slice(start, start + CHUNK_SIZE);
@@ -55,6 +63,7 @@ export async function runSourceRemove(
         percent: total === 0 ? 1 : removed / total,
         label: `Removing ${removed} of ${total}`,
         data: { sourceId },
+        checkpoint: { done: removed },
       });
     }
 

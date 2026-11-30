@@ -283,17 +283,20 @@ export function AddMusicSource({
         if (!next && isEditing) onClose?.();
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            size={compact ? "sm" : "default"}
-            className={compact ? "" : "w-full"}
-          >
-            <Plus className="h-4 w-4 mr-1" />
-            {isEditing ? t("common.edit") : t("source.add")}
-          </Button>
-        }
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <DialogTrigger
+          render={
+            <Button
+              variant="outline"
+              size={compact ? "sm" : "default"}
+              className={compact ? "justify-stretch" : "justify-start"}
+            >
+              <Plus className="h-4 w-4 mr-1" />
+              {isEditing ? t("common.edit") : t("source.add")}
+            </Button>
+          }
+        />
+      </div>
 
       <DialogContent className="w-full sm:w-lg select-none">
         {body}

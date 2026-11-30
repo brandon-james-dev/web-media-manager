@@ -55,6 +55,17 @@ export class JobProgressAggregator {
     }
   }
 
+  /**
+   * Count children an interrupted earlier run already finished, so a resumed
+   * parent's progress reads "8 of 30" rather than restarting at "0 of 22".
+   */
+  addCompletedChildren(parentId: string, count: number): void {
+    if (count <= 0) return;
+    const entry = this.childMap.get(parentId);
+    if (entry) entry.total += count;
+    else this.childMap.set(parentId, { total: count, remaining: new Set() });
+  }
+
   /** Record that a parent job is waiting on its running children. */
   setWaitingParent(job: Job): void {
     this.waitingParents.set(job.id, job);
@@ -87,12 +98,25 @@ export class JobProgressAggregator {
     const childCompleted = entry.total - entry.remaining.size;
     const childOverall = entry.total === 0 ? 1 : childCompleted / entry.total;
 
+    // The parent's own run has finished, but its children are still working,
+    // so it is not complete yet. Reporting its own state here made the import
+    // notification render "Completed" on the first child's progress, while the
+    // artwork was still being processed.
+    const parentState =
+      entry.remaining.size > 0 && parentJob?.state === "completed"
+        ? "running"
+        : (parentJob?.state ?? "");
+
     const aggregate: ChildAggregate = {
       parent: {
-        state: parentJob?.state ?? "",
+        state: parentState,
         completed: parentJob?.payload?.index,
         total: parentJob?.payload?.total,
-        overall: parentJob?.payload?.overall ?? parentJob?.payload?.percent,
+        // A parent waiting on children has finished its own part.
+        overall:
+          parentJob?.state === "completed"
+            ? 1
+            : (parentJob?.payload?.overall ?? parentJob?.payload?.percent),
         label: parentJob?.payload?.label,
       },
       child: {

@@ -33,6 +33,8 @@ export async function runArtworkProcess(
   payload: {
     song: Song;
     musicSourceConfig?: MusicSourceImportConfig;
+    /** Resume point from an interrupted run: pictures before it are stored. */
+    resume?: { done?: number };
   },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void,
@@ -61,7 +63,9 @@ export async function runArtworkProcess(
 
   const existingPictures = await artworkStore.getBySong(songId);
 
-  for (let i = 0; i < pictures.length; i++) {
+  const start = Math.min(payload.resume?.done ?? 0, pictures.length);
+
+  for (let i = start; i < pictures.length; i++) {
     const pic = pictures[i];
 
     reportProgress({
@@ -156,6 +160,7 @@ export async function runArtworkProcess(
         songId,
         artworkId: picture.id,
       },
+      checkpoint: { done: i + 1 },
     });
   }
 

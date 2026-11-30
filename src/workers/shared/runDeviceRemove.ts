@@ -21,27 +21,37 @@ export interface DeviceRemoveResult {
  * instead of jumping from zero to done.
  */
 export async function runDeviceRemove(
-  payload: { device: SyncDevice; trackIds: number[] },
+  payload: {
+    device: SyncDevice;
+    trackIds: number[];
+    /** Resume point from an interrupted run: tracks before it are deleted. */
+    resume?: { done?: number };
+  },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void
 ): Promise<DeviceRemoveResult> {
   const { device, trackIds } = payload;
   const service = new SyncService();
 
-  let removed = 0;
+  const done = Math.min(payload.resume?.done ?? 0, trackIds.length);
+  const remaining = trackIds.slice(done);
+
+  let removed = done;
 
   try {
-    await service.removeTracks(device, trackIds, (completed, total) => {
+    await service.removeTracks(device, remaining, (completed) => {
       if (isCancelled()) throw new RemoveCanceled();
 
-      removed = completed;
+      removed = done + completed;
 
       reportProgress({
-        index: completed,
-        total,
-        percent: total === 0 ? 1 : completed / total,
-        label: `Removing ${completed} of ${total}`,
+        index: removed,
+        total: trackIds.length,
+        percent:
+          trackIds.length === 0 ? 1 : removed / trackIds.length,
+        label: `Removing ${removed} of ${trackIds.length}`,
         data: { deviceId: device.id },
+        checkpoint: { done: removed },
       });
     });
 

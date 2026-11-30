@@ -30,19 +30,26 @@ export interface OfflineDownloadResult {
  * the cache writes, and reports one progress event per song.
  */
 export async function runOfflineDownload(
-  payload: { items: OfflineDownloadItem[]; batchId: string },
+  payload: {
+    items: OfflineDownloadItem[];
+    batchId: string;
+    /** Resume point from an interrupted run: items before it are cached. */
+    resume?: { done?: number };
+  },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void
 ): Promise<OfflineDownloadResult> {
   const { items, batchId } = payload;
+  const start = Math.min(payload.resume?.done ?? 0, items.length);
 
   let cached = 0;
   const failed: string[] = [];
 
   try {
-    for (const [index, item] of items.entries()) {
+    for (let index = start; index < items.length; index++) {
       if (isCancelled()) throw new DownloadCanceled();
 
+      const item = items[index];
       let status: "cached" | "failed" = "cached";
 
       try {
@@ -64,6 +71,7 @@ export async function runOfflineDownload(
         label: `Caching ${index + 1} of ${items.length}`,
         // Which song just finished, so a card can count its own tracks.
         data: { batchId, songId: item.songId, status },
+        checkpoint: { done: index + 1 },
       });
     }
   } catch (error) {

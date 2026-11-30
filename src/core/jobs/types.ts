@@ -42,6 +42,12 @@ export interface WorkerProgress {
   label?: string;
   /** Resume point saved so the job can continue after a restart */
   checkpoint?: unknown;
+  /**
+   * Child jobs an interrupted earlier run of this job already finished. A
+   * resumed job reports it once so its child progress continues from there
+   * instead of counting only the children queued after the restart.
+   */
+  childrenDone?: number;
 }
 
 export interface Job {

@@ -49,9 +49,11 @@ export class BackgroundService {
       if (evt.parentJobId) return;
 
       if (evt.state === "progress") {
-        const checkpoint = (evt.payload as { checkpoint?: unknown } | undefined)
-          ?.checkpoint;
+        const { checkpoint, childrenDone } = (evt.payload ??
+          {}) as WorkerProgress;
         if (checkpoint !== undefined) checkpointJob(evt.jobId, checkpoint);
+        if (childrenDone)
+          this.aggregator.addCompletedChildren(evt.jobId, childrenDone);
         this.emitJobProgress({
           jobId: evt.jobId,
           jobType: evt.jobType ?? "",
@@ -206,10 +208,19 @@ export class BackgroundService {
       this.aggregator.setWaitingParent(job);
       return;
     }
+    // Drop a baseline of already-finished children that never got new ones.
+    this.aggregator.release(job.id);
 
     // A failed job must not be announced as a success. `job.state` is already
     // "failed" here, so publish the matching state and carry the message the
     // notification renders.
+    //
+    // The persisted row is dropped on every terminal state: a row without
+    // `completedAt` is treated as interrupted on the next startup, so leaving
+    // it behind would re-run a job that already finished. Bulk Import keeps
+    // its own completion record under a separate id.
+    forgetJob(job.id);
+
     wmmBus.publish("wmm.jobs.state", {
       state: error ? "error" : "completed",
       jobId: job.id,

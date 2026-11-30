@@ -77,6 +77,10 @@ export function Settings() {
     lockedScheme,
     accentLocked,
   } = useTheme();
+  const lyricsProviders = useLyricsProviders();
+  const metadataProviders = useMetadataProviders();
+  const pluginSourceStrategies = usePluginSourceStrategies();
+  const removePlugin = useRemovePlugin();
   const { setManagerOpen, setSettingsOpen } = useVisualizer();
   const { t, preference, detectedLanguage, changeLanguage, languages } =
     useTranslation();
@@ -88,10 +92,6 @@ export function Settings() {
   >(null);
   const [sourceManagerOpen, setSourceManagerOpen] = useState(false);
   const [lyricsSettingsOpen, setLyricsSettingsOpen] = useState(false);
-  const lyricsProviders = useLyricsProviders();
-  const metadataProviders = useMetadataProviders();
-  const pluginSourceStrategies = usePluginSourceStrategies();
-  const removePlugin = useRemovePlugin();
   const [clearSongsDialogOpen, setClearSongsDialogOpen] = useState(false);
   const [deleteDirDialogOpen, setDeleteDirDialogOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -314,515 +314,482 @@ export function Settings() {
   return (
     <div className="h-full overflow-y-auto select-none">
       <div className="max-w-2xl mx-auto p-2 md:p-8 space-y-2 md:space-y-4">
-      <div className="flex gap-3 items-center">
-        {/* The anchor is not a stop: the button inside it is, so the focus ring
+        <div className="flex gap-3 items-center">
+          {/* The anchor is not a stop: the button inside it is, so the focus ring
             follows the button's rounded corners instead of the link's square
             box. On a television the remote's Back key already goes back, so
             the on-screen arrow is skipped and the first stop is the settings
             card below. */}
-        <Link to="/" tabIndex={-1}>
-          <Button variant="outline" tabIndex={isTv ? -1 : 0}>
-            <ArrowLeft />
-          </Button>
-        </Link>
-        <h1 className="text-3xl font-bold">{t("settings.pageTitle")}</h1>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.title")}</CardTitle>
-          <CardDescription>{t("settings.description")}</CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          <div className="space-y-3">
-            <Label>{t("settings.display")}</Label>
-
-            <div className="flex flex-wrap gap-2">
-              {THEME_OPTIONS.map(({ value, labelKey, icon: Icon }) => (
-                <Button
-                  key={value}
-                  variant="outline"
-                  disabled={lockedScheme !== undefined}
-                  aria-pressed={settings.theme === value}
-                  className={cn(
-                    settings.theme === value &&
-                      "border-primary bg-primary/15 text-foreground hover:bg-primary/20 dark:border-primary dark:bg-primary/25 dark:hover:bg-primary/30"
-                  )}
-                  onClick={() => handleChange("theme", value)}
-                >
-                  <Icon />
-                  {t(labelKey)}
-                </Button>
-              ))}
-            </div>
-
-            {lockedScheme !== undefined && (
-              <p className="text-sm text-muted-foreground">
-                {t("settings.displayLockedByTheme")}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <Label>{t("settings.accentColor")}</Label>
-
-            <AccentColorSelector
-              value={settings.accentColor}
-              disabled={accentLocked}
-              onChange={(color) => handleChange("accentColor", color)}
-            />
-
-            {accentLocked && (
-              <p className="text-sm text-muted-foreground">
-                {t("settings.accentLockedByTheme")}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <Label>{t("settings.language")}</Label>
-
-            <Select
-              value={settings.language}
-              items={languageOptions}
-              onValueChange={(value) => {
-                const next = languageOptions.find(
-                  (option) => option.value === value
-                );
-                if (next) handleChange("language", next.value);
-              }}
-            >
-              <SelectTrigger
-                className="w-full"
-                aria-label={t("settings.language")}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {languageOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Button onClick={handleSave} className="w-full">
-              {t("settings.save")}
+          <Link to="/" tabIndex={-1}>
+            <Button variant="outline" tabIndex={isTv ? -1 : 0}>
+              <ArrowLeft />
             </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </Link>
+          <h1 className="text-3xl font-bold">{t("settings.pageTitle")}</h1>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.extensibility")}</CardTitle>
-          <CardDescription>
-            {t("settings.extensibilityDescription")}
-          </CardDescription>
-        </CardHeader>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.title")}</CardTitle>
+            <CardDescription>{t("settings.description")}</CardDescription>
+          </CardHeader>
 
-        <CardContent className="space-y-8">
-          <Separator />
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <Label>{t("settings.display")}</Label>
 
-          <ThemesSection />
-
-          <Separator />
-
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label>{t("settings.visualizers")}</Label>
-              <p className="text-sm text-muted-foreground">
-                {t("settings.visualizersDescription")}
-              </p>
-            </div>
-
-            <VisualizerSelector
-              variant="list"
-              className="max-h-80"
-              onConfigure={(pluginId) => {
-                setSettingsPluginId(pluginId);
-                setSettingsOpen(true);
-              }}
-            />
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => setManagerOpen(true)}>
-                <PackagePlus />
-                {t("settings.installPlugins")}
-              </Button>
-            </div>
-
-            <PluginManagerDialog />
-            <VisualizerSettings pluginId={settingsPluginId} />
-          </div>
-
-          <Separator />
-
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label>{t("settings.lyricsProviders")}</Label>
-              <p className="text-sm text-muted-foreground">
-                {t("settings.lyricsProvidersDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1 rounded-sm border p-1">
-              {lyricsProviders.map((provider) => (
-                <Item
-                  key={provider.id}
-                  className="flex items-center justify-between gap-2 px-2 py-1.5"
-                >
-                  <span className="truncate">{provider.name}</span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Badge variant="outline">
-                      {t(
-                        provider.origin === "plugin"
-                          ? "settings.lyricsProviderPlugin"
-                          : "settings.lyricsProviderBuiltin"
-                      )}
-                    </Badge>
-                    {provider.hasSettings && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="shrink-0"
-                        title={t("settings.lyricsSettings")}
-                        aria-label={t("settings.lyricsSettings")}
-                        onClick={() => setLyricsSettingsOpen(true)}
-                      >
-                        <SlidersHorizontal className="size-4" />
-                      </Button>
+              <div className="flex flex-wrap gap-2">
+                {THEME_OPTIONS.map(({ value, labelKey, icon: Icon }) => (
+                  <Button
+                    key={value}
+                    variant="outline"
+                    disabled={lockedScheme !== undefined}
+                    aria-pressed={settings.theme === value}
+                    className={cn(
+                      settings.theme === value &&
+                      "border-primary bg-primary/15 text-foreground hover:bg-primary/20 dark:border-primary dark:bg-primary/25 dark:hover:bg-primary/30"
                     )}
-                  </span>
-                </Item>
-              ))}
-            </div>
+                    onClick={() => handleChange("theme", value)}
+                  >
+                    <Icon />
+                    {t(labelKey)}
+                  </Button>
+                ))}
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setLyricsManagerOpen(true)}
-              >
-                <PackagePlus />
-                {t("settings.installLyricsPlugins")}
-              </Button>
-            </div>
-
-            <PluginManagerDialog
-              kind="lyrics"
-              open={lyricsManagerOpen}
-              onOpenChange={setLyricsManagerOpen}
-            />
-
-            <LyricsSettings
-              open={lyricsSettingsOpen}
-              onOpenChange={setLyricsSettingsOpen}
-            />
-          </div>
-
-          <Separator />
-
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label>{t("settings.metadataProviders")}</Label>
-              <p className="text-sm text-muted-foreground">
-                {t("settings.metadataProvidersDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1 rounded-sm border p-1">
-              {metadataProviders.map((provider) => (
-                <Item
-                  key={provider.id}
-                  className="flex items-center justify-between gap-2 px-2 py-1.5"
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <PluginThumbnail
-                      pluginId={provider.pluginId}
-                      className="size-6"
-                    />
-                    <span className="truncate">{provider.name}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Badge variant="outline">
-                      {t(
-                        provider.origin === "plugin"
-                          ? "settings.lyricsProviderPlugin"
-                          : "settings.lyricsProviderBuiltin"
-                      )}
-                    </Badge>
-                    {provider.pluginId && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="shrink-0"
-                        title={t("settings.metadataSettings")}
-                        aria-label={t("settings.metadataSettings")}
-                        onClick={() =>
-                          setMetadataSettingsPluginId(provider.pluginId ?? null)
-                        }
-                      >
-                        <SlidersHorizontal className="size-4" />
-                      </Button>
-                    )}
-                  </span>
-                </Item>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setMetadataManagerOpen(true)}
-              >
-                <PackagePlus />
-                {t("settings.installMetadataPlugins")}
-              </Button>
-            </div>
-
-            <PluginManagerDialog
-              kind="metadata"
-              open={metadataManagerOpen}
-              onOpenChange={setMetadataManagerOpen}
-            />
-
-            <PluginSettingsDialog
-              pluginId={metadataSettingsPluginId}
-              open={metadataSettingsPluginId !== null}
-              onOpenChange={(open) => {
-                if (!open) setMetadataSettingsPluginId(null);
-              }}
-            />
-          </div>
-
-          <Separator />
-
-          <div className="space-y-3">
-            <div className="space-y-1">
-              <Label>{t("settings.musicSources")}</Label>
-              <p className="text-sm text-muted-foreground">
-                {t("settings.musicSourcesDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1 rounded-sm border p-1">
-              {musicSourceStrategies.map((strategy) => (
-                <Item
-                  key={strategy.kind}
-                  className="flex items-center justify-between gap-2 px-2 py-1.5"
-                >
-                  <span className="truncate">
-                    {strategy.labelKey ? t(strategy.labelKey) : strategy.name}
-                  </span>
-                  <Badge variant="outline">
-                    {t("settings.lyricsProviderBuiltin")}
-                  </Badge>
-                </Item>
-              ))}
-              {pluginSourceStrategies.map((strategy) => (
-                <Item
-                  key={strategy.providerId}
-                  className="flex items-center justify-between gap-2 px-2 py-1.5"
-                >
-                  <span className="truncate">{strategy.name}</span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Badge variant="outline">
-                      {t("settings.lyricsProviderPlugin")}
-                    </Badge>
-                    {strategy.pluginId && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="shrink-0"
-                        title={t("visualizer.removePlugin")}
-                        aria-label={t("visualizer.removePlugin")}
-                        disabled={removePlugin.isPending}
-                        onClick={() =>
-                          removePlugin.mutate(strategy.pluginId as string)
-                        }
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    )}
-                  </span>
-                </Item>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setSourceManagerOpen(true)}
-              >
-                <PackagePlus />
-                {t("settings.installSourcePlugins")}
-              </Button>
-            </div>
-
-            <PluginManagerDialog
-              kind="source"
-              open={sourceManagerOpen}
-              onOpenChange={setSourceManagerOpen}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.data")}</CardTitle>
-          <CardDescription>
-            {t("settings.dataDescription")}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <Label>{t("library.sources")}</Label>
-          </div>
-          {sources.length === 0 && (
-            <p className="text-sm text-muted-foreground my-2">
-              {t("source.noneAdded")}
-            </p>
-          )}
-
-          <ScrollArea className="max-h-75 my-2">
-            <div className="border rounded-sm flex flex-col gap-0.5">
-              {sources.map((dir) => (
-                // Desktop: one line (name + badge left, actions right).
-                // Mobile: stacks — the name gets the first line and the
-                // badge + wider touch buttons sit below it.
-                <Item
-                  key={dir.id}
-                  className={cn(
-                    "p-0",
-                    isCompact
-                      ? "flex flex-col items-stretch gap-1.5 py-2"
-                      : "flex items-center justify-between gap-1"
-                  )}
-                >
-                  <div className="flex items-center gap-2 pl-2 min-w-0 overflow-hidden">
-                    <span className="truncate">{dir.name}</span>
-                    {!isCompact && <SourceKindBadge source={dir} />}
-                  </div>
-
-                  <div className={cn("flex items-center gap-1 shrink-0", isCompact ? "pl-1" : undefined)}>
-                    {isCompact && <SourceKindBadge source={dir} />}
-                    {removingSourceId === dir.id ? (
-                      <span
-                        role="status"
-                        aria-label={t("source.removing")}
-                        className={cn("flex items-center justify-center", isCompact ? "px-3" : "px-2")}
-                      >
-                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      </span>
-                    ) : (
-                      <>
-                    {getStrategyForSource(dir)?.updateSource && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={isCompact ? "w-auto px-3" : undefined}
-                        aria-label={t("source.editNamed", [dir.name])}
-                        onClick={() => setEditingSource(dir)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    )}
-
-                    {getStrategyForSource(dir) && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={isCompact ? "w-auto px-3" : undefined}
-                        aria-label={t("source.syncNamed", [dir.name])}
-                        disabled={syncingId === dir.id}
-                        onClick={() => handleSyncSource(dir)}
-                      >
-                        {syncingId === dir.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-4 w-4" />
-                        )}
-                      </Button>
-                    )}
-
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      className={isCompact ? "w-auto px-3" : undefined}
-                      aria-label={t("source.removeNamed", [dir.name])}
-                      onClick={() => {
-                        setPendingDeleteId(dir.id);
-                        setDeleteDirDialogOpen(true);
-                      }}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                      </>
-                    )}
-                  </div>
-                </Item>
-              ))}
-
-              <AddMusicSource onSourceAdded={refresh} />
-              {editingSource && (
-                <AddMusicSource
-                  compact
-                  editingSource={editingSource}
-                  onSourceAdded={() => {
-                    setEditingSource(null);
-                    void refresh();
-                  }}
-                  onClose={() => setEditingSource(null)}
-                />
+              {lockedScheme !== undefined && (
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.displayLockedByTheme")}
+                </p>
               )}
             </div>
-          </ScrollArea>
 
-          <Dialog open={deleteDirDialogOpen} onOpenChange={setDeleteDirDialogOpen}>
-            <DialogContent className="select-none w-lg">
-              <DialogHeader>
-                <DialogTitle>{t("source.removeTitle")}</DialogTitle>
-                <DialogDescription>
-                  {t("source.removeDescription")}
-                </DialogDescription>
-              </DialogHeader>
+            <div className="space-y-3">
+              <Label>{t("settings.accentColor")}</Label>
 
-              <DialogFooter>
-                <DialogClose
-                  render={
-                    <Button variant="outline">{t("common.cancel")}</Button>
-                  }
-                ></DialogClose>
+              <AccentColorSelector
+                value={settings.accentColor}
+                disabled={accentLocked}
+                onChange={(color) => handleChange("accentColor", color)}
+              />
 
-                <Button variant="destructive" onClick={handleDeleteMusicSource}>
-                  {t("source.removeTitle")}
+              {accentLocked && (
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.accentLockedByTheme")}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <Label>{t("settings.language")}</Label>
+
+              <Select
+                value={settings.language}
+                items={languageOptions}
+                onValueChange={(value) => {
+                  const next = languageOptions.find(
+                    (option) => option.value === value
+                  );
+                  if (next) handleChange("language", next.value);
+                }}
+              >
+                <SelectTrigger
+                  className="w-full"
+                  aria-label={t("settings.language")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {languageOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Button onClick={handleSave} className="w-full">
+                {t("settings.save")}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.extensibility")}</CardTitle>
+            <CardDescription>
+              {t("settings.extensibilityDescription")}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-8">
+            <Separator />
+
+            <ThemesSection />
+
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label>{t("settings.visualizers")}</Label>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.visualizersDescription")}
+                </p>
+              </div>
+
+              <VisualizerSelector
+                variant="list"
+                className="max-h-80"
+                onConfigure={(pluginId) => {
+                  setSettingsPluginId(pluginId);
+                  setSettingsOpen(true);
+                }}
+              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" onClick={() => setManagerOpen(true)}>
+                  <PackagePlus />
+                  {t("settings.installPlugins")}
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="clearDb">{t("settings.clearDatabase")}</Label>
+              </div>
 
-            <Dialog open={clearSongsDialogOpen} onOpenChange={setClearSongsDialogOpen}>
-              <DialogTrigger
-                render={
-                  <Button id="clearDb" variant="destructive">
-                    {t("common.clear")}
-                  </Button>
-                }
-              ></DialogTrigger>
+              <PluginManagerDialog />
+              <VisualizerSettings pluginId={settingsPluginId} />
+            </div>
 
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label>{t("settings.lyricsProviders")}</Label>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.lyricsProvidersDescription")}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1 rounded-sm border p-1">
+                {lyricsProviders.map((provider) => (
+                  <Item
+                    key={provider.id}
+                    className="flex items-center justify-between gap-2 px-2 py-1.5"
+                  >
+                    <span className="truncate">{provider.name}</span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Badge variant="outline">
+                        {t(
+                          provider.origin === "plugin"
+                            ? "settings.lyricsProviderPlugin"
+                            : "settings.lyricsProviderBuiltin"
+                        )}
+                      </Badge>
+                      {provider.hasSettings && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0"
+                          title={t("settings.lyricsSettings")}
+                          aria-label={t("settings.lyricsSettings")}
+                          onClick={() => setLyricsSettingsOpen(true)}
+                        >
+                          <SlidersHorizontal className="size-4" />
+                        </Button>
+                      )}
+                    </span>
+                  </Item>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setLyricsManagerOpen(true)}
+                >
+                  <PackagePlus />
+                  {t("settings.installLyricsPlugins")}
+                </Button>
+              </div>
+
+              <PluginManagerDialog
+                kind="lyrics"
+                open={lyricsManagerOpen}
+                onOpenChange={setLyricsManagerOpen}
+              />
+
+              <LyricsSettings
+                open={lyricsSettingsOpen}
+                onOpenChange={setLyricsSettingsOpen}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label>{t("settings.metadataProviders")}</Label>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.metadataProvidersDescription")}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1 rounded-sm border p-1">
+                {metadataProviders.map((provider) => (
+                  <Item
+                    key={provider.id}
+                    className="flex items-center justify-between gap-2 px-2 py-1.5"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <PluginThumbnail
+                        pluginId={provider.pluginId}
+                        className="size-6"
+                      />
+                      <span className="truncate">{provider.name}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Badge variant="outline">
+                        {t(
+                          provider.origin === "plugin"
+                            ? "settings.lyricsProviderPlugin"
+                            : "settings.lyricsProviderBuiltin"
+                        )}
+                      </Badge>
+                      {provider.pluginId && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0"
+                          title={t("settings.metadataSettings")}
+                          aria-label={t("settings.metadataSettings")}
+                          onClick={() =>
+                            setMetadataSettingsPluginId(provider.pluginId ?? null)
+                          }
+                        >
+                          <SlidersHorizontal className="size-4" />
+                        </Button>
+                      )}
+                    </span>
+                  </Item>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setMetadataManagerOpen(true)}
+                >
+                  <PackagePlus />
+                  {t("settings.installMetadataPlugins")}
+                </Button>
+              </div>
+
+              <PluginManagerDialog
+                kind="metadata"
+                open={metadataManagerOpen}
+                onOpenChange={setMetadataManagerOpen}
+              />
+
+              <PluginSettingsDialog
+                pluginId={metadataSettingsPluginId}
+                open={metadataSettingsPluginId !== null}
+                onOpenChange={(open) => {
+                  if (!open) setMetadataSettingsPluginId(null);
+                }}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label>{t("settings.musicSources")}</Label>
+                <p className="text-sm text-muted-foreground">
+                  {t("settings.musicSourcesDescription")}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1 rounded-sm border p-1">
+                {musicSourceStrategies.map((strategy) => (
+                  <Item
+                    key={strategy.kind}
+                    className="flex items-center justify-between gap-2 px-2 py-1.5"
+                  >
+                    <span className="truncate">
+                      {strategy.labelKey ? t(strategy.labelKey) : strategy.name}
+                    </span>
+                    <Badge variant="outline">
+                      {t("settings.lyricsProviderBuiltin")}
+                    </Badge>
+                  </Item>
+                ))}
+                {pluginSourceStrategies.map((strategy) => (
+                  <Item
+                    key={strategy.providerId}
+                    className="flex items-center justify-between gap-2 px-2 py-1.5"
+                  >
+                    <span className="truncate">{strategy.name}</span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Badge variant="outline">
+                        {t("settings.lyricsProviderPlugin")}
+                      </Badge>
+                      {strategy.pluginId && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0"
+                          title={t("visualizer.removePlugin")}
+                          aria-label={t("visualizer.removePlugin")}
+                          disabled={removePlugin.isPending}
+                          onClick={() =>
+                            removePlugin.mutate(strategy.pluginId as string)
+                          }
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      )}
+                    </span>
+                  </Item>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setSourceManagerOpen(true)}
+                >
+                  <PackagePlus />
+                  {t("settings.installSourcePlugins")}
+                </Button>
+              </div>
+
+              <PluginManagerDialog
+                kind="source"
+                open={sourceManagerOpen}
+                onOpenChange={setSourceManagerOpen}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.data")}</CardTitle>
+            <CardDescription>
+              {t("settings.dataDescription")}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <Label>{t("library.sources")}</Label>
+            </div>
+            {sources.length === 0 && (
+              <p className="text-sm text-muted-foreground my-2">
+                {t("source.noneAdded")}
+              </p>
+            )}
+
+            <ScrollArea className="max-h-75 my-2">
+              <div className="flex flex-col gap-0.5">
+                {sources.map((dir) => (
+                  // Desktop: one line (name + badge left, actions right).
+                  // Mobile: stacks — the name gets the first line and the
+                  // badge + wider touch buttons sit below it.
+                  <Item
+                    key={dir.id}
+                    className={cn(
+                      "p-0",
+                      isCompact
+                        ? "flex flex-col items-stretch gap-1.5 py-2"
+                        : "flex items-center justify-between gap-1"
+                    )}
+                  >
+                    <div className="flex items-center gap-2 pl-2 min-w-0 overflow-hidden">
+                      <span className="truncate">{dir.name}</span>
+                      {!isCompact && <SourceKindBadge source={dir} />}
+                    </div>
+
+                    <div className={cn("flex items-center gap-1 shrink-0", isCompact ? "pl-1" : undefined)}>
+                      {isCompact && <SourceKindBadge source={dir} />}
+                      {removingSourceId === dir.id ? (
+                        <span
+                          role="status"
+                          aria-label={t("source.removing")}
+                          className={cn("flex items-center justify-center", isCompact ? "px-3" : "px-2")}
+                        >
+                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                        </span>
+                      ) : (
+                        <>
+                          {getStrategyForSource(dir)?.updateSource && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={isCompact ? "w-auto px-3" : undefined}
+                              aria-label={t("source.editNamed", [dir.name])}
+                              onClick={() => setEditingSource(dir)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+
+                          {getStrategyForSource(dir) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={isCompact ? "w-auto px-3" : undefined}
+                              aria-label={t("source.syncNamed", [dir.name])}
+                              disabled={syncingId === dir.id}
+                              onClick={() => handleSyncSource(dir)}
+                            >
+                              {syncingId === dir.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RefreshCw className="h-4 w-4" />
+                              )}
+                            </Button>
+                          )}
+
+                          <Button
+                            variant="secondary"
+                            size="icon"
+                            className={isCompact ? "w-auto px-3" : undefined}
+                            aria-label={t("source.removeNamed", [dir.name])}
+                            onClick={() => {
+                              setPendingDeleteId(dir.id);
+                              setDeleteDirDialogOpen(true);
+                            }}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </Item>
+                ))}
+
+                <AddMusicSource onSourceAdded={refresh} />
+                {editingSource && (
+                  <AddMusicSource
+                    compact
+                    editingSource={editingSource}
+                    onSourceAdded={() => {
+                      setEditingSource(null);
+                      void refresh();
+                    }}
+                    onClose={() => setEditingSource(null)}
+                  />
+                )}
+              </div>
+            </ScrollArea>
+
+            <Dialog open={deleteDirDialogOpen} onOpenChange={setDeleteDirDialogOpen}>
               <DialogContent className="select-none w-lg">
                 <DialogHeader>
-                  <DialogTitle>{t("settings.clearDatabaseTitle")}</DialogTitle>
+                  <DialogTitle>{t("source.removeTitle")}</DialogTitle>
                   <DialogDescription>
-                    {t("settings.clearDatabaseDescription")}
+                    {t("source.removeDescription")}
                   </DialogDescription>
                 </DialogHeader>
 
@@ -832,15 +799,48 @@ export function Settings() {
                       <Button variant="outline">{t("common.cancel")}</Button>
                     }
                   ></DialogClose>
-                  <Button variant="destructive" onClick={handleClearSongs}>
-                    {t("common.clear")}
+
+                  <Button variant="destructive" onClick={handleDeleteMusicSource}>
+                    {t("source.removeTitle")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="clearDb">{t("settings.clearDatabase")}</Label>
+
+              <Dialog open={clearSongsDialogOpen} onOpenChange={setClearSongsDialogOpen}>
+                <DialogTrigger
+                  render={
+                    <Button id="clearDb" variant="destructive">
+                      {t("common.clear")}
+                    </Button>
+                  }
+                ></DialogTrigger>
+
+                <DialogContent className="select-none w-lg">
+                  <DialogHeader>
+                    <DialogTitle>{t("settings.clearDatabaseTitle")}</DialogTitle>
+                    <DialogDescription>
+                      {t("settings.clearDatabaseDescription")}
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <DialogFooter>
+                    <DialogClose
+                      render={
+                        <Button variant="outline">{t("common.cancel")}</Button>
+                      }
+                    ></DialogClose>
+                    <Button variant="destructive" onClick={handleClearSongs}>
+                      {t("common.clear")}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

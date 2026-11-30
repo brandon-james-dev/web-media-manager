@@ -124,7 +124,9 @@ export function BulkImportNotification({
     };
   }
 
-  const parentComplete = parent.state === "completed";
+  // The songs part is done once its progress is full, even while the artwork
+  // it queued is still running and the job as a whole is not complete.
+  const parentComplete = parent.state === "completed" || parent.overall >= 1;
   const importDone = notification.state === "completed";
 
   const childComplete = child.completed === child.total;

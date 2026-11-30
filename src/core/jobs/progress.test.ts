@@ -84,4 +84,41 @@ describe("JobProgressAggregator", () => {
     });
     expect(res.parentDone).toBe(false);
   });
+
+  it("reports the parent as running while its children still run", () => {
+    // The parent's own run has finished, so its state is already "completed".
+    // Reporting that to the notification made a bulk import render "Completed"
+    // on the first artwork child, before the artwork was processed.
+    const agg = new JobProgressAggregator();
+    agg.registerChild("p1", "c1");
+    agg.registerChild("p1", "c2");
+    agg.setWaitingParent({
+      id: "p1",
+      type: "Bulk Import",
+      state: "completed",
+      payload: { index: 5, total: 5, percent: 1 },
+    } as never);
+
+    const first = agg.completeChild("p1", "c1", "completed");
+    expect(first.aggregate.child.remaining).toBe(1);
+    expect(first.aggregate.parent.state).toBe("running");
+    // Its own part (the songs) is finished, so that progress reads full.
+    expect(first.aggregate.parent.overall).toBe(1);
+    expect(first.parentDone).toBe(false);
+
+    const last = agg.completeChild("p1", "c2", "completed");
+    expect(last.aggregate.parent.state).toBe("completed");
+    expect(last.parentDone).toBe(true);
+  });
+
+  it("counts children a resumed parent finished before the restart", () => {
+    const agg = new JobProgressAggregator();
+    agg.registerChild("p1", "c1");
+    agg.addCompletedChildren("p1", 8);
+    agg.registerChild("p1", "c2");
+
+    const first = agg.completeChild("p1", "c1", "completed");
+    expect(first.aggregate.child).toMatchObject({ completed: 9, total: 10 });
+    expect(agg.hasChildren("p1")).toBe(true);
+  });
 });

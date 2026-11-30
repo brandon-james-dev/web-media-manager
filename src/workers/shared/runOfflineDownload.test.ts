@@ -74,4 +74,27 @@ describe("runOfflineDownload", () => {
     expect(result.cached).toBe(1);
     expect(putOfflineAudio).toHaveBeenCalledTimes(1);
   });
+
+  it("continues from the checkpoint instead of restarting", async () => {
+    const events: any[] = [];
+
+    const result = await runOfflineDownload(
+      {
+        items: [item("1"), item("2"), item("3")],
+        batchId: "album:A",
+        resume: { done: 2 },
+      },
+      () => false,
+      (progress) => events.push(progress)
+    );
+
+    // The first two are already cached, so only the third is written.
+    expect(putOfflineAudio).toHaveBeenCalledTimes(1);
+    expect(putOfflineAudio).toHaveBeenCalledWith(
+      expect.objectContaining({ songId: "3" })
+    );
+    expect(result).toEqual({ cancelled: false, cached: 1, failed: [] });
+    expect(events.map((event) => event.index)).toEqual([3]);
+    expect(events.map((event) => event.checkpoint)).toEqual([{ done: 3 }]);
+  });
 });

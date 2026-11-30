@@ -58,4 +58,21 @@ describe("runSourceRemove", () => {
     expect(deleteHiddenTracksForSource).not.toHaveBeenCalled();
     expect(deleteSource).not.toHaveBeenCalled();
   });
+
+  it("continues from the checkpoint instead of restarting", async () => {
+    const events: any[] = [];
+
+    const result = await runSourceRemove(
+      { sourceId: "loc1", resume: { done: 2 } },
+      () => false,
+      (progress) => events.push(progress)
+    );
+
+    // The two songs before the checkpoint are already deleted, so only the
+    // remainder is deleted and the bar resumes at 3 rather than at 1.
+    expect(batchDelete).toHaveBeenCalledTimes(1);
+    expect(batchDelete).toHaveBeenCalledWith(["s3"]);
+    expect(result).toEqual({ cancelled: false, removed: 3 });
+    expect(events.map((e) => e.checkpoint)).toEqual([{ done: 3 }]);
+  });
 });

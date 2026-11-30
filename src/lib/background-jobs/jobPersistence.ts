@@ -66,6 +66,30 @@ export function checkpointJob(jobId: string, checkpoint: unknown): void {
   pendingCheckpoints.set(jobId, entry);
 }
 
+/**
+ * Write every throttled checkpoint immediately.
+ *
+ * The throttle holds the newest resume point in a timer, so closing the tab
+ * inside that window would lose it and the job would restart from the last
+ * flushed point. `pagehide` is the last reliable moment to write.
+ */
+export function flushCheckpoints(): void {
+  for (const [jobId, entry] of pendingCheckpoints) {
+    clearTimeout(entry.timer);
+    getJobStateStore()
+      .patch(jobId, { checkpoint: entry.checkpoint, updatedAt: Date.now() })
+      .catch((error) => warn("update", error));
+  }
+  pendingCheckpoints.clear();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushCheckpoints);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushCheckpoints();
+  });
+}
+
 const completionId = (type: string, scope: string) => `${type}:${scope}`;
 
 /**

@@ -27,7 +27,7 @@ self.onmessage = async (event: MessageEvent<any>) => {
       return;
     }
 
-    const handler = workerStrategies[job.type];
+    const strategy = workerStrategies[job.type];
 
     if (Object.hasOwn(workerStrategies, job.type)) {
       // A throwing handler must answer with an `error` message. Without this
@@ -35,7 +35,7 @@ self.onmessage = async (event: MessageEvent<any>) => {
       // the adapter never saw `complete` or `error`, and its promise never
       // settled — the job hung with no checkpoint and no notification.
       try {
-        const result = await handler(
+        const result = await strategy.run(
           job.payload,
           () => cancelledJobs.has(job.id),
           (progress) => {

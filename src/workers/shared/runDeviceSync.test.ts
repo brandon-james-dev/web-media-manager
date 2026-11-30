@@ -45,6 +45,7 @@ describe("runDeviceSync", () => {
         percent: 1 / 3,
         label: "Writing 1 of 3",
         data: { songId: "a", status: "verified" },
+        checkpoint: { done: 1 },
       },
       {
         index: 2,
@@ -52,6 +53,7 @@ describe("runDeviceSync", () => {
         percent: 2 / 3,
         label: "Writing 2 of 3",
         data: { songId: "b", status: "verified" },
+        checkpoint: { done: 2 },
       },
       {
         index: 3,
@@ -59,6 +61,7 @@ describe("runDeviceSync", () => {
         percent: 1,
         label: "Writing 3 of 3",
         data: { songId: "c", status: "present" },
+        checkpoint: { done: 3 },
       },
     ]);
     expect(result).toEqual({
@@ -98,5 +101,29 @@ describe("runDeviceSync", () => {
     await expect(
       runDeviceSync({ device, songs, playlists: [] }, () => false, () => {})
     ).rejects.toThrow("device unplugged");
+  });
+
+  it("continues from the checkpoint instead of restarting", async () => {
+    syncMock.mockImplementation(async (_d, remaining, _p, onProgress) => {
+      // Only the songs after the checkpoint are handed to the strategy.
+      expect(remaining).toEqual([{ id: "b" }, { id: "c" }]);
+      onProgress?.(1, 2, { songId: "b", status: "verified" });
+      onProgress?.(2, 2, { songId: "c", status: "verified" });
+      return { added: ["b", "c"], unverified: [], alreadyPresent: [], skipped: [] };
+    });
+
+    const seen: any[] = [];
+    await runDeviceSync(
+      { device, songs, playlists: [], resume: { done: 1 } },
+      () => false,
+      (progress) => seen.push(progress)
+    );
+
+    // The bar keeps counting from the checkpoint, not from zero.
+    expect(seen.map((p) => p.index)).toEqual([2, 3]);
+    expect(seen.map((p) => p.checkpoint)).toEqual([
+      { done: 2 },
+      { done: 3 },
+    ]);
   });
 });

@@ -26,6 +26,8 @@ export async function runDeviceSync(
     device: SyncDevice;
     songs: Song[];
     playlists: Playlist[];
+    /** Resume point from an interrupted run: songs before it are written. */
+    resume?: { done?: number };
   },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void
@@ -33,21 +35,30 @@ export async function runDeviceSync(
   const { device, songs, playlists } = payload;
   const service = new SyncService();
 
+  // A resumed run writes only the songs the checkpoint has not covered. The
+  // summary then describes this run rather than the whole queue, which is what
+  // the caller reports for a resumed sync.
+  const done = Math.min(payload.resume?.done ?? 0, songs.length);
+  const remaining = songs.slice(done);
+
   try {
     const summary = await service.sync(
       device,
-      songs,
+      remaining,
       playlists,
-      (completed, total, outcome) => {
+      (completed, _total, outcome) => {
         if (isCancelled()) throw new SyncCanceled();
 
+        const written = done + completed;
+
         reportProgress({
-          index: completed,
-          total,
-          percent: total === 0 ? 1 : completed / total,
-          label: `Writing ${completed} of ${total}`,
+          index: written,
+          total: songs.length,
+          percent: songs.length === 0 ? 1 : written / songs.length,
+          label: `Writing ${written} of ${songs.length}`,
           // Which song just finished and how, so the queue can tick it off.
           data: outcome,
+          checkpoint: { done: written },
         });
       }
     );

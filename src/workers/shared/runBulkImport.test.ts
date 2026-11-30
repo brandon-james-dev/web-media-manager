@@ -18,12 +18,13 @@ let collectFavorites: (() => Promise<string[] | null>) | undefined;
 let storedSongs: Song[] = [];
 let artworkIds = new Set<string>();
 let collectSongsResult: Song[] = [song];
+let saved: string[] = [];
 
 vi.mock("@/lib", () => ({
   initMetadataStore: () => ({
     getAll: async () => storedSongs,
     batchDelete: async () => {},
-    save: () => {},
+    save: (id: string) => void saved.push(id),
   }),
 }));
 vi.mock("@/lib/persistence/songArtworkStore", () => ({
@@ -294,5 +295,111 @@ describe("runBulkImport artwork recovery", () => {
     expect(posted).toHaveLength(0);
 
     reset();
+  });
+});
+
+describe("runBulkImport resume", () => {
+  it("continues the song loop at the checkpointed index", async () => {
+    memoryPlaylists([]);
+    saved = [];
+    storedSongs = [];
+    artworkIds = new Set();
+
+    const five = ["a", "b", "c", "d", "e"].map(
+      (id) => ({ id, title: id, sourceId: "src1" }) as Song
+    );
+    collectSongsResult = five;
+
+    const checkpoints: unknown[] = [];
+
+    await runBulkImport(
+      {
+        musicSource: source,
+        resume: { phase: "songs", index: 3, total: 5 },
+      },
+      () => false,
+      (progress) => {
+        if (progress.checkpoint) checkpoints.push(progress.checkpoint);
+      },
+      "job"
+    );
+
+    // Only the songs the checkpoint had not covered are saved; the three
+    // before it were already imported.
+    expect(saved).toEqual(["d", "e"]);
+    expect(checkpoints).toEqual([
+      { phase: "songs", index: 4, total: 5, artworkQueued: 0 },
+      { phase: "songs", index: 5, total: 5, artworkQueued: 0 },
+    ]);
+
+    collectSongsResult = [song];
+    saved = [];
+  });
+
+  it("re-enqueues artwork lost when the run stopped during artwork", async () => {
+    memoryPlaylists([]);
+    saved = [];
+    storedSongs = [];
+    const posted: Array<{ job: { payload: { song: Song } } }> = [];
+    vi.stubGlobal("self", {
+      postMessage: (m: { job: { payload: { song: Song } } }) =>
+        posted.push(m),
+    });
+
+    collectSongsResult = ["a", "b", "c"].map(
+      (id) =>
+        ({
+          id,
+          title: id,
+          sourceId: "src1",
+          pictures: [{ data: [1] }],
+        }) as unknown as Song
+    );
+    artworkIds = new Set(["a"]);
+    const reports: Array<{ index?: number; childrenDone?: number }> = [];
+
+    await runBulkImport(
+      {
+        musicSource: source,
+        resume: { phase: "songs", index: 3, total: 3, artworkQueued: 3 },
+      },
+      () => false,
+      (p) => reports.push(p),
+      "job"
+    );
+
+    expect(saved).toEqual([]);
+    expect(posted.map((m) => m.job.payload.song.id)).toEqual(["b", "c"]);
+    // The progress continues from the checkpoint: three songs imported and
+    // one of the three artwork jobs already finished before the restart.
+    const resumed = reports.find((r) => r.childrenDone !== undefined);
+    expect(resumed).toMatchObject({ index: 3, childrenDone: 1 });
+
+    vi.unstubAllGlobals();
+    collectSongsResult = [song];
+    artworkIds = new Set();
+  });
+
+  it("starts from zero without a checkpoint", async () => {
+    memoryPlaylists([]);
+    saved = [];
+    storedSongs = [];
+    artworkIds = new Set();
+
+    collectSongsResult = ["a", "b"].map(
+      (id) => ({ id, title: id, sourceId: "src1" }) as Song
+    );
+
+    await runBulkImport(
+      { musicSource: source },
+      () => false,
+      () => {},
+      "job"
+    );
+
+    expect(saved).toEqual(["a", "b"]);
+
+    collectSongsResult = [song];
+    saved = [];
   });
 });

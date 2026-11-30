@@ -34,6 +34,14 @@ export async function runBulkImport(
     musicSourceConfig?: MusicSourceImportConfig;
     /** Epoch ms of this source's last successful import, when there was one. */
     since?: number;
+    /** Resume point from an interrupted run, reported as `checkpoint`. */
+    resume?: {
+      phase?: string;
+      index?: number;
+      total?: number;
+      /** Artwork jobs queued up to `index`, across every run. */
+      artworkQueued?: number;
+    };
   },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void,
@@ -141,14 +149,39 @@ export async function runBulkImport(
 
   // Emit progress immediately so the "Bulk Import started" notification
   // shows as soon as the job begins — not after the first save.
+  // Continue an interrupted run where it stopped: the songs before the
+  // checkpoint are already saved, so re-saving them would repeat the work.
+  const start =
+    payload.resume?.phase === "songs"
+      ? Math.min(payload.resume.index ?? 0, total)
+      : 0;
+
+  // Artwork jobs live only in memory, so the ones still pending when the run
+  // was interrupted are gone. Re-enqueue them for the skipped songs that have
+  // no artwork row yet, so artwork resumes where it stopped.
+  let requeued = 0;
+  for (let index = 0; index < start; index++) {
+    const song = songCollection[index];
+    if (songsWithArtwork.has(song.id)) continue;
+    if (!song.pictures?.some((p) => p.data || p.url)) continue;
+    enqueueArtwork(song, id, payload.musicSourceConfig);
+    requeued++;
+  }
+
+  // Artwork jobs queued so far across every run, saved in the checkpoint.
+  // The ones queued before the restart that were not re-queued above are
+  // finished, and the artwork progress counts them as done.
+  let artworkQueued = start > 0 ? (payload.resume?.artworkQueued ?? 0) : 0;
+
   reportProgress({
-    index: 0,
+    index: start,
     total,
-    percent: 0,
+    percent: total ? start / total : 0,
     label: `Importing from "${source.name}"`,
+    childrenDone: Math.max(0, artworkQueued - requeued),
   });
 
-  for (let index = 0; index < total; index++) {
+  for (let index = start; index < total; index++) {
     if (isCancelled()) return { cancelled: true };
 
     const song = songCollection[index];
@@ -158,16 +191,8 @@ export async function runBulkImport(
     // unchanged since the last import and its artwork is already generated.
     const needsArtwork = changed || !songsWithArtwork.has(song.id);
     if (needsArtwork && song.pictures?.some((p) => p.data || p.url)) {
-      self.postMessage({
-        type: "enqueueJob",
-        job: {
-          id: uuidv7(),
-          parentJobId: id,
-          state: "pending",
-          type: "Thumbnail Generation",
-          payload: { song, musicSourceConfig: payload.musicSourceConfig },
-        } as BackgroundJob,
-      });
+      enqueueArtwork(song, id, payload.musicSourceConfig);
+      artworkQueued++;
     }
 
     // Persist, then report progress AFTER the save so the UI's
@@ -180,7 +205,7 @@ export async function runBulkImport(
       total,
       percent: (index + 1) / total,
       label: `Imported ${song.filename || song.title}`,
-      checkpoint: { phase: "songs", index: index + 1, total },
+      checkpoint: { phase: "songs", index: index + 1, total, artworkQueued },
       data: {
         phase: "songs",
         song,
@@ -210,6 +235,23 @@ export async function runBulkImport(
   if (!playlists) return { cancelled: true };
 
   return { ok: true, songs: songCollection, playlists };
+}
+
+function enqueueArtwork(
+  song: Song,
+  parentJobId: string,
+  musicSourceConfig: MusicSourceImportConfig | undefined
+): void {
+  self.postMessage({
+    type: "enqueueJob",
+    job: {
+      id: uuidv7(),
+      parentJobId,
+      state: "pending",
+      type: "Thumbnail Generation",
+      payload: { song, musicSourceConfig },
+    } as BackgroundJob,
+  });
 }
 
 /**

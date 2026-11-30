@@ -28,6 +28,7 @@ export default function NavBar({ onOpenAbout }: { onOpenAbout: () => void }) {
             src={`${import.meta.env.BASE_URL}pwa/icon.svg`}
             alt=""
             className="size-7 rounded-md"
+            draggable="false"
           />
         </TooltipTrigger>
         <TooltipContent>{t("app.title")}</TooltipContent>
