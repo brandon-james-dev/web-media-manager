@@ -16,7 +16,7 @@ import {
   isInsideWindow,
   placementWindow,
   validateSync,
-} from "./lrc";
+} from ".";
 
 describe("parseLrc", () => {
   it("reads timestamps and text", () => {
