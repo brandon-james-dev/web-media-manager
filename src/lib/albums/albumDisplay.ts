@@ -31,3 +31,12 @@ export function albumGenre(album: Album): string | undefined {
 export function albumYear(album: Album): number | undefined {
   return album.songs.find((s) => s.year)?.year;
 }
+
+/**
+ * Deterministic gradient for an artist or album with no artwork, keyed off the
+ * name so the same entry always gets the same colors.
+ */
+export function artistGradient(name: string): string {
+  const hue = [...name].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
+  return `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 40) % 360} 70% 35%))`;
+}
