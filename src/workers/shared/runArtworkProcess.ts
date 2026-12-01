@@ -24,7 +24,14 @@ async function resolvePictureBytes(
   const source = sources.find((s) => s.id === song.sourceId);
   if (!source) return null;
 
-  const collector = getStrategy(source.kind);
+  // A plugin source has no built-in strategy: the descriptor crosses into the
+  // worker in the job payload, and the plugin id keys its stored tokens.
+  // Resolving by kind alone returned null and every remote cover was skipped.
+  const collector = getStrategy(
+    source.kind,
+    musicSourceConfig?.sourceProvider,
+    source.kind === "plugin" ? source.pluginId : undefined
+  );
   if (!collector) return null;
   return collector.resolvePictureBytes(pic, song, musicSourceConfig);
 }
