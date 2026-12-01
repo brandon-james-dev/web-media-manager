@@ -16,7 +16,7 @@ import {
   type TrackMeta,
 } from "itunesdb-ts";
 import { trackIdentity } from "../helpers";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/lib/offline";
+import { resolveSongBytesWithCache, resolveThroughSource } from "@/modules/offline";
 
 /**
  * Convert an iPod track location to a path the filesystem port understands.

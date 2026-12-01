@@ -4,7 +4,7 @@ import {
   getOfflineDownloadSnapshot,
   onOfflineDownloadsChanged,
   type OfflineDownloadBatch,
-} from "@/lib/offline";
+} from "@/modules/offline";
 
 /** How long a finished batch's tick stays on screen. */
 const COMPLETED_VISIBLE_MS = 5000;

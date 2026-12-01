@@ -4,6 +4,7 @@ import { registerDbTables } from "@/lib/persistence/dexie/dbTables";
 import type { ModuleManifest } from "./types";
 import { lyricsModule } from "./lyrics/module";
 import { metadataProvidersModule } from "./metadata-providers/module";
+import { offlineModule } from "./offline/module";
 import { syncModule } from "./sync/module";
 import { visualizersModule } from "./visualizers/module";
 
@@ -25,12 +26,12 @@ import { visualizersModule } from "./visualizers/module";
 export const APP_MODULES: readonly ModuleManifest[] = [
   lyricsModule,
   metadataProvidersModule,
+  offlineModule,
   syncModule,
   visualizersModule,
   // themesModule,
   // pluginsModule,
   // sourcesModule,
-  // offlineModule,
   // metadataModule,
 ];
 

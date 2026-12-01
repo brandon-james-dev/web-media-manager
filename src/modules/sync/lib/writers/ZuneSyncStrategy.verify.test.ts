@@ -102,7 +102,7 @@ vi.mock("../helpers", () => ({
     [title ?? "", album ?? "", artist ?? ""].join("\u0000"),
 }));
 
-vi.mock("@/lib/offline", () => ({
+vi.mock("@/modules/offline", () => ({
   resolveSongBytesWithCache: async () => new ArrayBuffer(8),
   resolveThroughSource: async () => null,
 }));

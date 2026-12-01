@@ -5,7 +5,7 @@ import type { Song } from "@/models";
 import type { UseTranslationResult, WmmResourceKey } from "@/i18n";
 import { formatTrackDuration } from "@/core/format";
 import { isSongOffline } from "@/core/offline";
-import { OfflineCell } from "./OfflineCell";
+import { OfflineCell } from "@/modules/offline";
 
 /** Header text of each song column, resolved through the active language. */
 export const SONG_COLUMN_LABEL_KEYS = {

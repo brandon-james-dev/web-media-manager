@@ -1,5 +1,5 @@
 import type { SyncDevice } from "@/models";
-import type { UsbDeviceInfo } from "./usb/UsbDeviceInfo";
+import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 import { SyncService } from "./SyncService";
 import { mapUsbDevice, USB_DEVICE_FILTERS } from "./usb";
 

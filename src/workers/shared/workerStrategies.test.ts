@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { registerWorkerStrategies } from "@/core/jobs";
+import { offlineModule } from "@/modules/offline/module";
 import { syncModule } from "@/modules/sync/module";
 import { workerStrategies } from "./workerStrategies";
 import type { WorkerJobType } from "@/workers/WorkerJob";
@@ -14,10 +15,11 @@ const ALL_TYPES: WorkerJobType[] = [
   "Offline Download",
 ];
 
-// The device jobs are contributed by the sync module, so register them the way
-// bootstrap does before asserting the merged table.
+// The device and offline jobs are contributed by their modules, so register
+// them the way bootstrap does before asserting the merged table.
 beforeAll(() => {
   registerWorkerStrategies(syncModule.workers ?? {});
+  registerWorkerStrategies(offlineModule.workers ?? {});
 });
 
 describe("workerStrategies", () => {

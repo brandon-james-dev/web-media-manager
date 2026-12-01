@@ -15,3 +15,4 @@ export type {
   OfflineAudioRecord,
   ThemeRow,
 } from "./records";
+export type { UsbDeviceInfo } from "./UsbDeviceInfo";

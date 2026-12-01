@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
-import { useOfflineDownload } from "@/hooks";
+import {  } from "@/hooks";
+import { useOfflineDownload } from "@/modules/offline";
 import { cn } from "cn";
 
 const SIZE = 40;

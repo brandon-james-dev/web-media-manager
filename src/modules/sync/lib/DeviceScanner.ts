@@ -2,7 +2,7 @@ import type { SyncDevice } from "@/models";
 import { getDetectors } from "./detectors";
 import type { DeviceReadProgress } from "./detectors/DeviceDetector";
 import { mapUsbDevice, USB_DEVICE_FILTERS } from "./usb";
-import type { UsbDeviceInfo } from "./usb/UsbDeviceInfo";
+import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 
 export class DeviceScanner {
   async scan(

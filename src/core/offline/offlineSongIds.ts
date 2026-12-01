@@ -35,13 +35,39 @@ export function isSongOffline(songId: string): boolean {
   return snapshot.has(songId);
 }
 
+/**
+ * Where the snapshot's cached ids come from. The offline module binds this at
+ * boot, so core never imports the module that owns the Dexie cache.
+ */
+let listCachedIds: (() => Promise<readonly string[]>) | null = null;
+let subscribeToCacheChanges: ((listener: () => void) => () => void) | null = null;
+
+/**
+ * Binds the cached-id source and its change subscription. Called by the offline
+ * module at bootstrap. Returns a disposer that unbinds both.
+ *
+ * @example
+ * ```ts
+ * setOfflineSongIdSource(listOfflineSongIds, onOfflineAudioChanged);
+ * ```
+ */
+export function setOfflineSongIdSource(
+  source: () => Promise<readonly string[]>,
+  subscribe?: (listener: () => void) => () => void
+): () => void {
+  listCachedIds = source;
+  subscribeToCacheChanges = subscribe ?? null;
+  return () => {
+    if (listCachedIds === source) listCachedIds = null;
+    subscribeToCacheChanges = null;
+  };
+}
+
 /** Reload the snapshot from the cache and notify subscribers. */
 export async function reloadOfflineSongIds(): Promise<void> {
-  // Imported lazily so this module stays dependency-free: the persistence
-  // layer reads the snapshot from a sort selector, and it should not pull the
-  // Dexie cache into its module graph.
-  const { listOfflineSongIds } = await import("./offlineAudioStore");
-  const ids = new Set(await listOfflineSongIds());
+  const ids = new Set<string>(
+    listCachedIds ? await listCachedIds() : []
+  );
 
   // A local folder and a sync device already hold their own audio, so their
   // songs count as available without being cached. Without this a drag from a
@@ -80,12 +106,11 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
   let unsubscribeCache: (() => void) | undefined;
   let cancelled = false;
 
-  void import("./offlineAudioStore").then(({ onOfflineAudioChanged }) => {
-    if (cancelled) return;
-    unsubscribeCache = onOfflineAudioChanged(() => {
+  if (subscribeToCacheChanges) {
+    unsubscribeCache = subscribeToCacheChanges(() => {
       void reloadOfflineSongIds();
     });
-  });
+  }
 
   // A source added mid-session brings songs that are already on disk, so the
   // snapshot has to be rebuilt or those songs read as unavailable.

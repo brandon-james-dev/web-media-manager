@@ -8,7 +8,7 @@ import { createDbSession } from "./ISyncStrategy";
 import { Zune, type ZuneTrackUpload } from "zunesync-ts";
 import { findUsbDevice, WebUsbMtpTransport } from "../zune";
 import { trackIdentity } from "../helpers";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/lib/offline";
+import { resolveSongBytesWithCache, resolveThroughSource } from "@/modules/offline";
 import { getArtworkForSong } from "@/lib/metadata/artwork/getArtworkForSong";
 
 /** Reads a song's audio, whatever source it comes from. */

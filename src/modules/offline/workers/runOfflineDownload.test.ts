@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const putOfflineAudio = vi.fn(async () => ({ size: 1 }));
 
-vi.mock("@/lib/offline/offlineAudioStore", () => ({ putOfflineAudio }));
+vi.mock("../lib/offlineAudioStore", () => ({ putOfflineAudio }));
 
 const { runOfflineDownload } = await import("./runOfflineDownload");
 

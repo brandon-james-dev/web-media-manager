@@ -9,7 +9,6 @@ import {
   runArtworkProcess,
   runBulkEdit,
   runBulkImport,
-  runOfflineDownload,
   runSourceRemove,
 } from ".";
 
@@ -42,10 +41,6 @@ const CORE_STRATEGIES: Record<string, WorkerStrategy> = {
   },
   "Source Remove": {
     run: runSourceRemove,
-    resume: fromCheckpoint,
-  },
-  "Offline Download": {
-    run: runOfflineDownload,
     resume: fromCheckpoint,
   },
 };

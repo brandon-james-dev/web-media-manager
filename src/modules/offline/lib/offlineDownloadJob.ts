@@ -7,7 +7,7 @@ import {
   startOfflineBatch,
 } from "./offlineDownloads";
 import { resolveThroughSource } from "./songOffline";
-import { reloadOfflineSongIds } from "./offlineSongIds";
+import { reloadOfflineSongIds } from "@/core/offline";
 import { notification$ } from "@/events/notification-events";
 import { i18n } from "@/i18n";
 

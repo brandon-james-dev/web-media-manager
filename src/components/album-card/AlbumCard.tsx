@@ -3,7 +3,7 @@ import type { Album } from "@/models";
 import { AlbumArtImage } from "../album-art-image";
 import { ThumbnailSize } from "@/core/media";
 import { SongContextMenu } from "../song-context-menu";
-import { albumOfflineBatchId } from "@/core/offline";
+import { albumOfflineBatchId } from "@/modules/offline";
 import { AlbumOfflineRing } from "./AlbumOfflineRing";
 
 export function AlbumCard({

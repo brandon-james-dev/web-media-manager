@@ -44,7 +44,7 @@ import {
 } from "@/modules/lyrics/core";
 import type { ILyricLine } from "@/modules/lyrics/core";
 import { computeWaveformPeaks } from "@/modules/lyrics/core";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/core/offline";
+import { resolveSongBytesWithCache, resolveThroughSource } from "@/modules/offline";
 import { WaveformScrubber } from "../waveform-scrubber/WaveformScrubber";
 import { SyncedLyricsView } from "@/modules/lyrics/components/lyrics-view";
 import type { SyncedLyricsEditorDialogProps } from "./SyncedLyricsEditorDialogProps";

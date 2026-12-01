@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerWorkerStrategies } from "@/core/jobs";
+import { offlineModule } from "@/modules/offline/module";
 import { syncModule } from "@/modules/sync/module";
 
 const { enqueue, takeInterruptedJobs, forgetJob, getSources, sync } =
@@ -16,6 +17,7 @@ vi.mock("./BackgroundService", () => ({ backgroundService: { enqueue } }));
 // Device jobs come from the sync module; register them as bootstrap does.
 beforeAll(() => {
   registerWorkerStrategies(syncModule.workers ?? {});
+  registerWorkerStrategies(offlineModule.workers ?? {});
 });
 vi.mock("./jobPersistence", () => ({ takeInterruptedJobs, forgetJob }));
 vi.mock("@/core/ports", () => ({

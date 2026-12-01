@@ -1,9 +1,10 @@
 import { Download, HardDriveDownload, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/toast";
-import { useOfflineDownloads, useOfflineSongs } from "@/hooks";
+import { useOfflineDownloads } from "../hooks/useOfflineDownload";
+import { useOfflineSongs } from "../hooks/useOfflineSongs";
 import { useTranslation } from "@/i18n";
-import { cacheSongsOffline, removeSongOffline } from "@/core/offline";
+import { cacheSongsOffline, removeSongOffline } from "@/modules/offline";
 import type { Song } from "@/models";
 
 interface OfflineDownloadButtonProps {

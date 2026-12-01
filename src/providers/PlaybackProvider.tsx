@@ -11,7 +11,7 @@ import { getStore } from "@/core/system";
 import { getPlayHistoryStore, getSourcesStore } from "@/core/ports";
 import { ScrobbleTracker } from "@/core/playback/scrobble";
 import { getStrategyForSource } from "@/lib/sources";
-import { resolveSongBytesWithCache } from "@/lib/offline";
+import { resolveSongBytesWithCache } from "@/modules/offline";
 import { ArtworkType } from "@/kernel/contracts";
 import type { Song } from "@/models";
 import { restoreVolume, VOLUME_STORAGE_KEY } from "./volume";

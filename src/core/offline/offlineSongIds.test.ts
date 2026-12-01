@@ -12,11 +12,6 @@ const getAll = vi.fn(async () => [
   { id: "remote-song", sourceId: "sub-a" },
 ]);
 
-vi.mock("./offlineAudioStore", () => ({
-  listOfflineSongIds,
-  onOfflineAudioChanged: () => () => undefined,
-}));
-
 vi.mock("@/core/ports", () => ({
   getSourcesStore: () => ({ getSources }),
   getStore: () => ({ getAll }),
@@ -28,7 +23,12 @@ const {
   isSongOffline,
   reloadOfflineSongIds,
   resetOfflineSongIds,
+  setOfflineSongIdSource,
 } = await import("./offlineSongIds");
+
+// The offline module binds the cached-id source at bootstrap; bind it here the
+// same way so the snapshot has a cache to read.
+setOfflineSongIdSource(listOfflineSongIds, () => () => undefined);
 
 /**
  * The snapshot answers "is this song's audio on this device?" for the Offline

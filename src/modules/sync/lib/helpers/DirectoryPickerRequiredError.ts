@@ -1,4 +1,4 @@
-import type { UsbDeviceInfo } from "../usb/UsbDeviceInfo";
+import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 
 export class DirectoryPickerRequiredError extends Error {
   private _usbInfo: UsbDeviceInfo;

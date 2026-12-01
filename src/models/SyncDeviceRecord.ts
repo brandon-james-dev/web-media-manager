@@ -1,4 +1,4 @@
-import type { UsbDeviceInfo } from "@/modules/sync/lib";
+import type { UsbDeviceInfo } from "@/core/contracts";
 import type { SyncDeviceType } from "./SyncDevice";
 
 export interface SyncDeviceRecord {

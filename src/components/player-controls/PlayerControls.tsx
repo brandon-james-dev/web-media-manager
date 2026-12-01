@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { ThumbnailSize } from "@/core/media";
 import { Slider } from "@/components/ui/slider";
 import { RepeatState, ShuffleState, usePlayback } from "@/hooks/usePlayback";
-import { useOfflineSongs } from "@/hooks/useOfflineSongs";
+import { useOfflineSongs } from "@/modules/offline";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

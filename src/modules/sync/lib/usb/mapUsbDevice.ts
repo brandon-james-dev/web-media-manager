@@ -1,4 +1,4 @@
-import type { UsbDeviceInfo } from "./UsbDeviceInfo";
+import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 
 export function mapUsbDevice(device: USBDevice): UsbDeviceInfo {
   return {

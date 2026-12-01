@@ -24,14 +24,11 @@ import {
   PlusCircle,
   Trash2,
 } from "lucide-react";
-import { useFavorites, useHiddenSongs, useOfflineSongs, usePlayback, useSourceKinds } from "@/hooks";
+import { useFavorites, useHiddenSongs, usePlayback, useSourceKinds } from "@/hooks";
+import { useOfflineSongs } from "@/modules/offline";
 import { useSync } from "@/modules/sync";
-import {
-  albumOfflineBatchId,
-  cacheSongsOffline,
-  isAlwaysOfflineKind,
-  removeSongOffline,
-} from "@/core/offline";
+import { isAlwaysOfflineKind } from "@/core/offline";
+import { albumOfflineBatchId, cacheSongsOffline, removeSongOffline } from "@/modules/offline";
 import { hideTracks, unhideTracks } from "@/core/ui";
 import { getStore } from "@/core/system";
 import { getPlaylistStore, getSourcesStore } from "@/core/ports";

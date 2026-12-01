@@ -1,5 +1,5 @@
-import { putOfflineAudio } from "@/lib/offline/offlineAudioStore";
-import type { WorkerProgress } from "../WorkerJob";
+import { putOfflineAudio } from "../lib/offlineAudioStore";
+import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /** Thrown from the progress callback to stop a run that was cancelled. */
 class DownloadCanceled extends Error {}

@@ -1,4 +1,4 @@
-import type { UsbDeviceInfo } from "../usb/UsbDeviceInfo";
+import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 
 /**
  * The `USBDevice` for a device the user has already granted this origin.

@@ -1,9 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
-import {
-  getOfflineSongIdsSnapshot,
-  onOfflineSongIdsChanged,
-  reloadOfflineSongIds,
-} from "@/lib/offline";
+import { getOfflineSongIdsSnapshot, onOfflineSongIdsChanged, reloadOfflineSongIds } from "@/core/offline";
 
 /**
  * The ids of songs whose audio is cached for offline use, kept current as the

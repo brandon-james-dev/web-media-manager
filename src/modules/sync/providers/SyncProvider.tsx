@@ -34,10 +34,7 @@ import type { DeviceRemoveResult } from "../workers/runDeviceRemove";
 import { runJobWithProgress } from "@/lib/background-jobs/runJobWithProgress";
 import { notification$ } from "@/events/notification-events";
 import { i18n } from "@/i18n";
-import {
-  getOfflineSongIdsSnapshot,
-  reloadOfflineSongIds,
-} from "@/lib/offline";
+import { getOfflineSongIdsSnapshot, reloadOfflineSongIds } from "@/core/offline";
 import { uuidv7 } from "uuidv7";
 
 export function SyncProvider({ children }: { children: ReactNode }) {
