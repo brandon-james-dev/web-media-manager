@@ -7,6 +7,22 @@ import type { QueryOptions } from "../QueryOptions";
 import { sortTieBreaker } from "../QueryOptions";
 import type { DataSourceResult } from "../DataSourceResult";
 
+/**
+ * Tables that hold song data, and therefore the only ones a library clear
+ * touches. Installed plugins, their files and settings, themes and jobs are
+ * deliberately absent: they are app state, not library content.
+ */
+const SONG_DATA_TABLES = [
+  "songs",
+  "songArtwork",
+  "songAnalysis",
+  "offlineAudio",
+  "sources",
+  "playlists",
+  "playHistory",
+  "hiddenTracks",
+] as const;
+
 export class DexieMetadataStore implements IMetadataStore {
   private db: WmmMusicDb;
 
@@ -200,9 +216,17 @@ export class DexieMetadataStore implements IMetadataStore {
   }
 
   async clearStore(): Promise<void> {
-    for (const table of this.db.tables) {
-      await table.clear();
+    // Only song data is cleared. The database also holds installed plugins,
+    // their files and settings, themes and jobs, and clearing those would
+    // uninstall every plugin and theme along with the library.
+    for (const name of SONG_DATA_TABLES) {
+      await this.db.table(name).clear();
     }
+
+    // Import jobs describe songs that no longer exist, so they go with the
+    // library. Other job kinds (thumbnail, sync, offline) are left alone.
+    await this.db.jobs.where("type").equals("Bulk Import").delete();
+
     this.emitStoreCleared();
   }
 }
