@@ -8,7 +8,7 @@ import type {
 } from "@/core/plugins";
 import { getPluginManager } from "@/core/plugins";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
-import { refreshPluginMetadataProviders } from "@/lib/metadata-providers/plugin/refreshPluginMetadataProviders";
+import { refreshPluginMetadataProviders } from "@/modules/metadata-providers";
 import { refreshPluginSourceStrategies, removeSourcesForPlugin } from "@/lib/sources";
 import {
   clearPluginSettingSecrets,

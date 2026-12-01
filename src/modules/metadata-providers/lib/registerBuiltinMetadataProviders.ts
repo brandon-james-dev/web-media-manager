@@ -1,7 +1,7 @@
 import type { MetadataProviderRegistry } from "@/core/ports";
 import { ItunesMetadataService } from "./itunes/ItunesMetadataService";
 import { MusicBrainzMetadataService } from "./musicbrainz/MusicBrainsMetadataService";
-import { MetadataProvider } from "./online/MetadataProvider";
+import { MetadataProvider } from "@/core/searching/online/MetadataProvider";
 
 /**
  * Registers the metadata providers that ship with the app.

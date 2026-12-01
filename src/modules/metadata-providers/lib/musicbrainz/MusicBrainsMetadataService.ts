@@ -3,11 +3,11 @@ import type { MetadataLookupOptions, MetadataPicture } from "@/core/contracts";
 import type {
   IOnlineAlbumMetadata,
   IOnlineAlbumTrack,
-} from "../online/IOnlineAlbumMetadata";
-import type { IOnlineAlbumService } from "../online/IOnlineAlbumService";
-import type { IOnlineMetadata } from "../online/IOnlineMetadata";
-import type { IOnlineMetadataService } from "../online/IOnlineMetadataService";
-import { MetadataProvider } from "../online/MetadataProvider";
+} from "@/core/searching/online/IOnlineAlbumMetadata";
+import type { IOnlineAlbumService } from "@/core/searching/online/IOnlineAlbumService";
+import type { IOnlineMetadata } from "@/core/searching/online/IOnlineMetadata";
+import type { IOnlineMetadataService } from "@/core/searching/online/IOnlineMetadataService";
+import { MetadataProvider } from "@/core/searching/online/MetadataProvider";
 import type {
   IMusicBrainzArtistCredit,
   IMusicBrainzRecording,

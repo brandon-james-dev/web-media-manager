@@ -20,5 +20,5 @@ export {
   resizeBitmap,
   ThumbnailSize,
 } from "./metadata";
-export { lookupMetadataOnline } from "./metadata-providers";
+export { lookupMetadataOnline } from "@/core/searching/online/lookupMetadataOnline";
 export { searchLyrics } from "./lyrics-providers";

@@ -8,8 +8,8 @@ import { setPluginManagerProvider } from "@/core/plugins/pluginManagerPort";
 import { getPluginManager } from "@/lib/plugins/getPluginManager";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
 import { registerBuiltinLyricsProviders } from "@/lib/lyrics-providers/registerBuiltinLyricsProviders";
-import { refreshPluginMetadataProviders } from "@/lib/metadata-providers/plugin/refreshPluginMetadataProviders";
-import { registerBuiltinMetadataProviders } from "@/lib/metadata-providers/registerBuiltinMetadataProviders";
+import { refreshPluginMetadataProviders } from "@/modules/metadata-providers/lib/plugin/refreshPluginMetadataProviders";
+import { registerBuiltinMetadataProviders } from "@/modules/metadata-providers/lib/registerBuiltinMetadataProviders";
 import { refreshPluginSourceStrategies } from "@/lib/sources";
 import { ensureExampleVisualizers } from "@/modules/visualizers/lib/seedExampleVisualizers";
 

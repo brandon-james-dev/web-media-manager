@@ -9,7 +9,7 @@ import type {
   PluginMetadataProviderDescriptor,
   PluginMetadataQueryField,
 } from "@/core/plugins";
-import { expandHeaders } from "@/lib/plugins";
+import { expandHeaders } from "@/core/plugins";
 import {
   buildPluginUrl,
   pluginSettingValues,

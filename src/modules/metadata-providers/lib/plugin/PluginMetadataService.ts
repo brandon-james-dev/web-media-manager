@@ -5,9 +5,9 @@ import type {
   PluginMetadataProviderDescriptor,
   PluginMetadataQueryField,
 } from "@/core/plugins";
-import { expandHeaders, expandTemplate } from "@/lib/plugins";
+import { expandHeaders, expandTemplate } from "@/core/plugins";
 import { notification$ } from "@/events/notification-events";
-import type { IOnlineMetadataService } from "../online/IOnlineMetadataService";
+import type { IOnlineMetadataService } from "@/core/searching/online/IOnlineMetadataService";
 import {
   pluginSettingValues,
   readNumberField as readNumber,

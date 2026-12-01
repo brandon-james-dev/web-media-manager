@@ -1,6 +1,7 @@
 import { registerModules, type AppModule } from "@/core/modules";
 import { registerDbTables } from "@/lib/persistence/dexie/dbTables";
 import type { ModuleManifest } from "./types";
+import { metadataProvidersModule } from "./metadata-providers/module";
 import { visualizersModule } from "./visualizers/module";
 
 /**
@@ -19,6 +20,7 @@ import { visualizersModule } from "./visualizers/module";
  * ```
  */
 export const APP_MODULES: readonly ModuleManifest[] = [
+  metadataProvidersModule,
   visualizersModule,
   // syncModule,
   // themesModule,

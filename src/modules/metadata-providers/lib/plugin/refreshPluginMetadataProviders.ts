@@ -1,6 +1,6 @@
 import { getMetadataProviderRegistry } from "@/core/ports";
 import { isPluginMetadataProvider } from "@/core/plugins";
-import { getPluginManager } from "@/lib/plugins";
+import { getPluginManager } from "@/core/plugins";
 import { PluginAlbumMetadataService } from "./PluginAlbumMetadataService";
 import { PluginMetadataService } from "./PluginMetadataService";
 

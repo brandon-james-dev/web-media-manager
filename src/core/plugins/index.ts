@@ -65,6 +65,7 @@ export {
   getPluginManager,
   setPluginManagerProvider,
 } from "./pluginManagerPort";
+export { expandHeaders, expandTemplate } from "./expandTemplate";
 export {
   getVisualizerPluginStore,
   setVisualizerPluginStoreProvider,

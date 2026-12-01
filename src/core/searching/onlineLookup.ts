@@ -1,6 +1,6 @@
-import { lookupMetadataOnline } from "@/lib/metadata-providers/lookupMetadataOnline";
-import type { MetadataProvider } from "@/lib/metadata-providers/online/MetadataProvider";
-import type { IOnlineMetadata } from "@/lib/metadata-providers/online/IOnlineMetadata";
+import { lookupMetadataOnline } from "@/core/searching/online/lookupMetadataOnline";
+import type { MetadataProvider } from "@/core/searching/online/MetadataProvider";
+import type { IOnlineMetadata } from "@/core/searching/online/IOnlineMetadata";
 import type { OnlineLookupParams } from "./types";
 
 /**

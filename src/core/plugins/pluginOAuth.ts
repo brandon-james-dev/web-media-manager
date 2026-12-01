@@ -3,6 +3,7 @@ import type {
   PluginMetadataOAuthDescriptor,
 } from "./contracts";
 import { expandHeaders, expandTemplate } from "./expandTemplate";
+import { getPluginManager } from "./pluginManagerPort";
 import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
 import { readPath, resolvePluginAuthHeader } from "./pluginRequest";
 
@@ -217,7 +218,6 @@ export async function completePluginOAuth(
 
   writePending(null);
 
-  const { getPluginManager } = await import("@/lib/plugins");
   const plugin = await getPluginManager().get(pending.pluginId);
   const provider = plugin?.manifest.provider;
   // A source provider declares the same `oauth` block as a metadata provider,

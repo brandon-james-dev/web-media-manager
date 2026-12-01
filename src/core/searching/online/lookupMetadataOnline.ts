@@ -1,6 +1,6 @@
 import { getMetadataProviderRegistry } from "@/core/ports";
-import type { IOnlineMetadata } from "./online/IOnlineMetadata";
-import type { MetadataProvider } from "./online/MetadataProvider";
+import type { IOnlineMetadata } from "./IOnlineMetadata";
+import type { MetadataProvider } from "./MetadataProvider";
 import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /**
