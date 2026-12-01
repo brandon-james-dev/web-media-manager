@@ -40,7 +40,10 @@ export type SourceFilterProps = {
  * (a device is written by syncing, not by editing its tracks).
  */
 function isEditable(source: MusicSource): boolean {
-  return source.capabilities.playlistWrite;
+  // A source record can arrive without capabilities — a plugin source whose
+  // descriptor is not loaded yet, or a row written by an older build. Treat
+  // that as read-only rather than crashing the whole tree on the lookup.
+  return source.capabilities?.playlistWrite === true;
 }
 
 /**

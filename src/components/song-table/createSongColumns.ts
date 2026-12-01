@@ -85,7 +85,12 @@ export function createSongColumns(
       size: 100,
       minSize: 80,
 
-      cell: (info) => `${info.getValue()} kbps`,
+      // A source that reports no bitrate (a streaming API) leaves the cell
+      // empty rather than printing "undefined kbps".
+      cell: (info) => {
+        const value = info.getValue<number | undefined>();
+        return value === undefined ? "" : `${value} kbps`;
+      },
     }),
 
     columnHelper.accessor((song) => isSongOffline(song.id), {

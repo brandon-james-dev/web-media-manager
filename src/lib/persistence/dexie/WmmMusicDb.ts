@@ -2,6 +2,7 @@ import Dexie, { type Table } from "dexie";
 
 import type { PersistedJob } from "@/core/jobs";
 import type { PackageFileRecord } from "@/core/ports/packageFiles";
+import type { SongAnalysis } from "@/core/visualizers";
 import type { InstalledTheme } from "@/core/ports/themes";
 import type {
   InstalledPlugin,
@@ -37,6 +38,7 @@ export class WmmMusicDb extends Dexie {
   playHistory!: Table<PlayHistoryEntry, string>;
   plugins!: Table<InstalledPlugin, string>;
   pluginFiles!: Table<PackageFileRecord, number>;
+  songAnalysis!: Table<SongAnalysis, string>;
   pluginSettings!: Table<PluginSettingsRecord, string>;
   offlineAudio!: Table<OfflineAudioRecord, string>;
   hiddenTracks!: Table<HiddenTrackRecord, string>;
@@ -105,6 +107,11 @@ export class WmmMusicDb extends Dexie {
         ownerId,
         [ownerId+path],
         path
+      `,
+
+      songAnalysis: `
+        songId,
+        createdAt
       `,
 
       pluginSettings: `

@@ -17,3 +17,4 @@
  */
 export * from "./contracts";
 export { AnalyserFrameSource } from "./analysis/AnalyserFrameSource";
+export { PrecomputedFrameSource } from "./analysis/PrecomputedFrameSource";
