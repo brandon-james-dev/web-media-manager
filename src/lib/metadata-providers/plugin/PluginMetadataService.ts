@@ -14,8 +14,8 @@ import {
   readPath,
   readStringField as readString,
   readYearField,
-  resolvePluginAuthHeader,
 } from "./pluginRequest";
+import { resolvePluginAuthHeaderForProvider } from "./pluginOAuth";
 
 /** Maps one response record through the manifest's field map. */
 function mapRecord(
@@ -212,9 +212,9 @@ export class PluginMetadataService implements IOnlineMetadataService {
 
     const values = await pluginSettingValues(this.pluginId);
     const headers = expandHeaders(search.headers, values) ?? {};
-    const authHeader = await resolvePluginAuthHeader(
-      this.descriptor.auth,
-      this.descriptor.name,
+    const authHeader = await resolvePluginAuthHeaderForProvider(
+      this.pluginId,
+      this.descriptor,
       values
     );
     if (authHeader) {

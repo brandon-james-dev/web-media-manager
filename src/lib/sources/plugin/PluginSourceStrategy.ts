@@ -9,6 +9,7 @@ import { getJobService, type WorkerProgress } from "@/core/jobs";
 import { getSourcesStore } from "@/core/ports";
 import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
 import { expandHeaders } from "@/lib/plugins/expandTemplate";
+import { resolvePluginAuthHeaderForProvider, beginPluginOAuth } from "@/lib/metadata-providers/plugin/pluginOAuth";
 import type {
   IJobHandle,
   IMusicSourceStrategy,
@@ -44,6 +45,9 @@ export async function deletePluginSourceSecret(
   await pluginSourceSecrets.deleteSecret(sourceId);
 }
 
+/** Cap on pages followed in one library read, so a looping `next` cannot hang. */
+const MAX_LIBRARY_PAGES = 200;
+
 /** Capabilities a plugin source starts from; the manifest refines none yet. */
 const PLUGIN_SOURCE_CAPABILITIES: MusicSourceCapabilities = {
   streaming: true,
@@ -78,6 +82,16 @@ function readNumber(record: unknown, key: string | undefined): number | undefine
   if (!key) return undefined;
   const value = readPath(record, key);
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+/** A year from a number, or the leading four digits of an ISO date string. */
+function readYear(record: unknown, key: string | undefined): number | undefined {
+  if (!key) return undefined;
+  const value = readPath(record, key);
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value !== "string") return undefined;
+  const match = /^(\d{4})/.exec(value.trim());
+  return match ? Number(match[1]) : undefined;
 }
 
 /** Escape a string for use inside a RegExp. */
@@ -123,14 +137,16 @@ function parseXmlRecords(
   return records;
 }
 
-/** Substitute `{baseUrl}`, `{id}` and `{path}` in a descriptor URL template. */function expandUrl(
+/** Substitute `{baseUrl}`, `{id}`, `{path}` and `{streamUrl}` in a URL template. */
+function expandUrl(
   template: string,
-  values: { baseUrl?: string; id?: string; path?: string }
+  values: { baseUrl?: string; id?: string; path?: string; streamUrl?: string }
 ): string {
   return template
     .replaceAll("{baseUrl}", values.baseUrl ?? "")
     .replaceAll("{id}", values.id ?? "")
-    .replaceAll("{path}", values.path ?? "");
+    .replaceAll("{path}", values.path ?? "")
+    .replaceAll("{streamUrl}", values.streamUrl ?? "");
 }
 
 /** The non-secret config values a plugin source instance carries. */
@@ -160,10 +176,13 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
 
   private readonly descriptor: PluginSourceProviderDescriptor;
   private readonly pluginIdValue: string;
+  /** Whether the manifest declares an OAuth flow, for the config form. */
+  readonly supportsOAuth: boolean;
 
   constructor(descriptor: PluginSourceProviderDescriptor, pluginId: string) {
     this.descriptor = descriptor;
     this.pluginIdValue = pluginId;
+    this.supportsOAuth = Boolean(descriptor.oauth);
     this.name = descriptor.name;
     this.description = descriptor.description ?? "";
     this.requiresConfig = Boolean(descriptor.config?.length);
@@ -184,6 +203,25 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
   /** Installed plugin that contributed this provider, for the settings row. */
   get pluginId(): string {
     return this.pluginIdValue;
+  }
+
+  /**
+   * Run the authorization-code flow for a source that declares `oauth`.
+   *
+   * The add form calls this before `add()`, so the client id collected in the
+   * form is what the authorize request carries. The redirect leaves the page;
+   * the callback stores the tokens and the user returns to finish adding.
+   */
+  async connect(options: {
+    onSourceAdded?: () => void | Promise<void>;
+    config?: unknown;
+  }): Promise<void> {
+    const oauth = this.descriptor.oauth;
+    if (!oauth) return;
+
+    const values = (options.config ?? {}) as Record<string, string>;
+    const url = await beginPluginOAuth(this.pluginIdValue, oauth, values);
+    globalThis.location?.assign(url);
   }
 
   async add(options: {
@@ -282,11 +320,16 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
       baseUrl: sourceConfig(source).baseUrl,
       id: song.id,
       path: song.relativePath,
+      streamUrl: song.streamUrl,
     });
+    // The URL may come from the record itself, so refuse anything that is not
+    // https rather than fetching a scheme the response chose.
+    if (!url.startsWith("https://")) return null;
 
     try {
+      const values = await this.requestValues(source);
       const response = await fetch(url, {
-        headers: expandHeaders(stream.headers, await this.requestValues(source)),
+        headers: await this.authHeaders(source, stream.headers, values),
       });
       if (!response.ok) return null;
       return await response.arrayBuffer();
@@ -316,6 +359,45 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
       values.secret = secret;
     }
     return values;
+  }
+
+  /**
+   * Request headers for a source, with the OAuth bearer merged in.
+   *
+   * A source plugin that declares `oauth` has no usable library without a
+   * token, so the header is resolved here rather than left to the manifest's
+   * static `headers`. A declared `Authorization` header wins, so a plugin can
+   * still override the default.
+   */
+  private async authHeaders(
+    source: MusicSource,
+    headers: Record<string, string> | undefined,
+    values: Record<string, string | undefined>,
+    carried?: string
+  ): Promise<Record<string, string>> {
+    const expanded = expandHeaders(headers, values) ?? {};
+    const oauth = this.descriptor.oauth;
+    if (!oauth) return expanded;
+
+    // A worker cannot read the secret store, so the main thread resolves the
+    // header and carries it in the job payload. Prefer it over a lookup that
+    // would silently find nothing there.
+    const resolved = carried
+      ? { header: "Authorization", value: carried }
+      : await resolvePluginAuthHeaderForProvider(
+          source.kind === "plugin" ? source.pluginId : undefined,
+          { name: this.descriptor.name, oauth },
+          values
+        );
+    if (!resolved) return expanded;
+
+    const alreadySet = Object.keys(expanded).some(
+      (key) => key.toLowerCase() === resolved.header.toLowerCase()
+    );
+
+    return alreadySet
+      ? expanded
+      : { ...expanded, [resolved.header]: resolved.value };
   }
 
   sync(options: {
@@ -377,46 +459,78 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
       label: `Reading ${this.descriptor.name} library`,
     });
 
+    // Resolve the values and the auth header before the fetch: a missing or
+    // expired token throws here, and reporting that as a CORS failure sent
+    // every auth problem down the wrong path.
+    const values = await this.requestValues(source);
+    const headers = await this.authHeaders(
+      source,
+      library.headers,
+      values,
+      options.musicSourceConfig?.authHeader
+    );
+
     // A cross-origin library request only succeeds when the server answers the
     // preflight with Access-Control-Allow-Origin. The browser rejects the
     // fetch with a bare "Failed to fetch" before any response is readable, so
     // name the cause and the origin the server has to allow.
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        method: library.method ?? "GET",
-        headers: expandHeaders(library.headers, await this.requestValues(source)),
-        ...(library.body ? { body: library.body } : {}),
-      });
-    } catch {
-      throw new Error(
-        `${this.descriptor.name} could not reach ${url}. The server must allow cross-origin requests from ${globalThis.location?.origin ?? "this app"} (Access-Control-Allow-Origin), including a preflight for ${library.method ?? "GET"}.`
-      );
-    }
-    if (!response.ok) {
-      throw new Error(
-        `${this.descriptor.name} library request failed (${response.status})`
-      );
-    }
+    const fetchPage = async (
+      pageUrl: string,
+      withBody: boolean
+    ): Promise<{ list: unknown[]; next?: string }> => {
+      let response: Response;
+      try {
+        response = await fetch(pageUrl, {
+          method: library.method ?? "GET",
+          headers,
+          ...(withBody && library.body ? { body: library.body } : {}),
+        });
+      } catch {
+        throw new Error(
+          `${this.descriptor.name} could not reach ${pageUrl}. The server must allow cross-origin requests from ${globalThis.location?.origin ?? "this app"} (Access-Control-Allow-Origin), including a preflight for ${library.method ?? "GET"}.`
+        );
+      }
+      if (!response.ok) {
+        throw new Error(
+          `${this.descriptor.name} library request failed (${response.status})`
+        );
+      }
 
-    // One read of the body, then either an XML record split or a JSON path.
-    const text = await response.text();
-    if (options.isCancelled?.()) return [];
+      // One read of the body, then either an XML record split or a JSON path.
+      const text = await response.text();
+      if (library.recordTag) {
+        return { list: parseXmlRecords(text, library.recordTag) };
+      }
 
-    let list: unknown[];
-    if (library.recordTag) {
-      list = parseXmlRecords(text, library.recordTag);
-    } else {
       let data: unknown;
       try {
         data = JSON.parse(text);
       } catch {
-        return [];
+        return { list: [] };
       }
       const found = library.resultsPath
         ? readPath(data, library.resultsPath)
         : data;
-      list = Array.isArray(found) ? found : [];
+      const next = readString(data, "next");
+      return {
+        list: Array.isArray(found) ? found : [],
+        // Only an absolute https page is followed: a response must not be able
+        // to steer the next request at another scheme or host.
+        ...(next && next.startsWith("https://") ? { next } : {}),
+      };
+    };
+
+    // A paged endpoint answers one page and names the next. Reading only the
+    // first page silently truncated a library to its first page size.
+    const list: unknown[] = [];
+    let pageUrl: string | undefined = url;
+    let pages = 0;
+    while (pageUrl && pages < MAX_LIBRARY_PAGES) {
+      const page = await fetchPage(pageUrl, pages === 0);
+      list.push(...page.list);
+      pages += 1;
+      if (options.isCancelled?.()) return [];
+      pageUrl = page.next;
     }
     if (!list.length) return [];
 
@@ -435,6 +549,7 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
         readString(record, library.fields.path) ??
         `${artist}/${album ?? "Unknown"}/${title}`;
       const coverArtUrl = readString(record, library.fields.coverArtUrl);
+      const streamUrl = readString(record, library.fields.streamUrl);
 
       songs.push({
         id: sourceUri(source, remoteId),
@@ -449,8 +564,8 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
         ...(readString(record, library.fields.genre)
           ? { genre: readString(record, library.fields.genre) }
           : {}),
-        ...(readNumber(record, library.fields.year) !== undefined
-          ? { year: readNumber(record, library.fields.year) }
+        ...(readYear(record, library.fields.year) !== undefined
+          ? { year: readYear(record, library.fields.year) }
           : {}),
         ...(readNumber(record, library.fields.track) !== undefined
           ? { track: readNumber(record, library.fields.track) }
@@ -459,11 +574,17 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
           ? { discNumber: readNumber(record, library.fields.discNumber) }
           : {}),
         ...(readNumber(record, library.fields.duration) !== undefined
-          ? { duration: readNumber(record, library.fields.duration) }
+          ? {
+              duration:
+                library.durationUnit === "ms"
+                  ? Math.round(readNumber(record, library.fields.duration)! / 1000)
+                  : readNumber(record, library.fields.duration),
+            }
           : {}),
         ...(readNumber(record, library.fields.bitrate) !== undefined
           ? { bitrate: readNumber(record, library.fields.bitrate) }
           : {}),
+        ...(streamUrl ? { streamUrl } : {}),
         ...(coverArtUrl
           ? {
               pictures: [

@@ -4,6 +4,7 @@ import type { PluginSourceProviderDescriptor } from "@/core/plugins";
 import { allMusicSourceStrategies, musicSourceStrategies } from ".";
 import { getPluginSourceProvider } from "./plugin/pluginSourceRegistry";
 import { PluginSourceStrategy } from "./plugin/PluginSourceStrategy";
+import { resolvePluginAuthHeaderForProvider } from "@/lib/metadata-providers/plugin/pluginOAuth";
 import type { IMusicSourceStrategy } from "./IMusicSourceStrategy";
 
 /**
@@ -26,6 +27,17 @@ export interface MusicSourceImportConfig {
    * payload and the worker builds the strategy from it.
    */
   sourceProvider?: PluginSourceProviderDescriptor;
+  /**
+   * A pre-resolved `Authorization` header value, e.g. `Bearer <token>`.
+   *
+   * The OAuth token lives in the encrypted secret store, which is backed by
+   * `localStorage` — unavailable in a worker, where the read silently returns
+   * nothing and the import reported "Connect this provider before searching"
+   * for a source that was in fact connected. Resolving here, on the main
+   * thread, and carrying the header across keeps the worker free of secrets
+   * storage while still authenticating its requests.
+   */
+  authHeader?: string;
 }
 
 /**
@@ -44,7 +56,40 @@ export async function getMusicSourceImportConfig(
         ? source.config
         : undefined,
     secret: await getSecretForSource(source),
+    // A worker has no plugin store, so carry the descriptor across. Without it
+    // the worker cannot build a collector for a plugin source and the import
+    // cancels silently, leaving the source with no songs.
+    ...(source.kind === "plugin"
+      ? {
+          sourceProvider: getPluginSourceProvider(source.providerId)?.descriptor,
+          ...(await resolveImportAuthHeader(source)),
+        }
+      : {}),
   };
+}
+
+/**
+ * Resolve a plugin source's `Authorization` header on the main thread.
+ *
+ * Returns an empty object when the plugin declares no auth, so the spread
+ * adds nothing. A missing token throws here rather than in the worker, where
+ * the message would be misleading.
+ */
+async function resolveImportAuthHeader(
+  source: MusicSource
+): Promise<{ authHeader?: string }> {
+  if (source.kind !== "plugin") return {};
+
+  const entry = getPluginSourceProvider(source.providerId);
+  const oauth = entry?.descriptor.oauth;
+  if (!entry || !oauth) return {};
+
+  const resolved = await resolvePluginAuthHeaderForProvider(
+    entry.pluginId,
+    { name: entry.descriptor.name, oauth },
+    { ...(source.config as Record<string, string> | undefined) }
+  );
+  return resolved ? { authHeader: resolved.value } : {};
 }
 
 /** Resolve a source kind's auth secret via its strategy (main thread). */
@@ -57,11 +102,12 @@ async function getSecretForSource(
 /** Find the strategy for a source kind, or null when unsupported. */
 export function getStrategy(
   kind: MusicSource["kind"],
-  sourceProvider?: PluginSourceProviderDescriptor
+  sourceProvider?: PluginSourceProviderDescriptor,
+  pluginId?: string
 ): IMusicSourceStrategy | null {
   if (kind === "plugin") {
     return sourceProvider
-      ? new PluginSourceStrategy(sourceProvider, "")
+      ? new PluginSourceStrategy(sourceProvider, pluginId ?? "")
       : null;
   }
   return musicSourceStrategies.find((s) => s.kind === kind) ?? null;

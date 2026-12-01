@@ -17,8 +17,8 @@ import {
   readPath,
   readStringField,
   readYearField,
-  resolvePluginAuthHeader,
 } from "./pluginRequest";
+import { resolvePluginAuthHeaderForProvider } from "./pluginOAuth";
 
 /** Maps one album record through the manifest's field map. */
 function mapAlbum(
@@ -105,9 +105,9 @@ export class PluginAlbumMetadataService {
   ): Promise<Record<string, string>> {
     const values = await pluginSettingValues(this.pluginId);
     const resolved = expandHeaders(headers, values) ?? {};
-    const authHeader = await resolvePluginAuthHeader(
-      this.descriptor.auth,
-      this.descriptor.name,
+    const authHeader = await resolvePluginAuthHeaderForProvider(
+      this.pluginId,
+      this.descriptor,
       values
     );
     if (authHeader) {

@@ -98,6 +98,12 @@ export interface PluginSourceProviderDescriptor {
   library: {
     /** Absolute `https://` endpoint, or a template using `{baseUrl}`. */
     url: string;
+    /**
+     * Unit the `duration` field is measured in. Song records carry seconds, so
+     * a provider that reports milliseconds declares `"ms"` and the host
+     * converts. Defaults to `"s"`.
+     */
+    durationUnit?: "s" | "ms";
     /** Request method; defaults to GET. WebDAV listings use PROPFIND. */
     method?: "GET" | "PROPFIND";
     /** Request body sent with the listing request, e.g. a WebDAV propfind. */
@@ -118,6 +124,12 @@ export interface PluginSourceProviderDescriptor {
     url: string;
     headers?: Record<string, string>;
   };
+  /**
+   * Authorization-code flow with PKCE. When present, the host runs the
+   * redirect and stores the tokens; every library and stream request then
+   * carries the access token in `Authorization: Bearer <token>`.
+   */
+  oauth?: PluginMetadataOAuthDescriptor;
 }
 
 /** Query fields a plugin metadata provider can forward to its endpoint. */
@@ -305,6 +317,58 @@ export interface PluginMetadataAuthDescriptor {
 }
 
 /**
+ * Interactive OAuth 2.0 authorization-code flow with PKCE.
+ *
+ * A declarative provider cannot sign a JWT or hold a client secret, so a
+ * provider that needs a user's own account authorizes through the browser
+ * instead: the host opens `authorizeUrl`, receives the code on its own callback
+ * route, and exchanges it at `tokenUrl`. Tokens are kept in the encrypted
+ * secret store, never in the settings row.
+ *
+ * @example
+ * ```json
+ * "oauth": {
+ *   "authorizeUrl": "https://auth.example.com/authorize",
+ *   "tokenUrl": "https://auth.example.com/token",
+ *   "scopes": ["user-read-private"],
+ *   "clientIdSetting": "clientId",
+ *   "tokenBody": "grant_type=authorization_code&code={code}&redirect_uri={redirectUri}&client_id={clientId}&code_verifier={codeVerifier}",
+ *   "refreshBody": "grant_type=refresh_token&refresh_token={refreshToken}&client_id={clientId}"
+ * }
+ * ```
+ */
+export interface PluginMetadataOAuthDescriptor {
+  /** Absolute `https://` authorize endpoint the browser is sent to. */
+  authorizeUrl: string;
+  /** Absolute `https://` token endpoint. */
+  tokenUrl: string;
+  /** Scopes requested at authorize time, joined with spaces. */
+  scopes?: string[];
+  /** Setting key holding the OAuth client id. */
+  clientIdSetting: string;
+  /** Extra authorize query parameters sent verbatim. */
+  authorizeParams?: Record<string, string>;
+  /**
+   * Token request body for the code exchange, expanded from settings plus
+   * `{code}`, `{codeVerifier}` and `{redirectUri}`.
+   */
+  tokenBody: string;
+  /**
+   * Token request body for a refresh, expanded from settings plus
+   * `{refreshToken}`.
+   */
+  refreshBody: string;
+  /** Headers for both token requests, expanded from settings. */
+  tokenHeaders?: Record<string, string>;
+  /** Dot path to the access token; defaults to `access_token`. */
+  tokenPath?: string;
+  /** Dot path to the refresh token; defaults to `refresh_token`. */
+  refreshTokenPath?: string;
+  /** Dot path to the lifetime in seconds; defaults to `expires_in`. */
+  expiresInPath?: string;
+}
+
+/**
  * How to search one metadata endpoint and read its response.
  *
  * `role` marks the descriptor as a metadata provider: a lyrics descriptor also
@@ -327,8 +391,8 @@ export interface PluginMetadataProviderDescriptor {
     /**
      * Literal query parameters sent verbatim on every search.
      *
-     * Providers that require a fixed discriminator need this: Apple Music
-     * rejects a search without `types`, Spotify without `type`.
+     * Providers that require a fixed discriminator need this: one may reject a
+     * search without `types`, another without `type`.
      */
     query?: Record<string, string>;
     /** Request method; defaults to `GET`. */
@@ -361,6 +425,11 @@ export interface PluginMetadataProviderDescriptor {
   };
   /** Token exchange performed before the search request. */
   auth?: PluginMetadataAuthDescriptor;
+  /**
+   * Interactive authorization performed before the search request. Takes
+   * precedence over `auth` when both are declared.
+   */
+  oauth?: PluginMetadataOAuthDescriptor;
 }
 
 export type PluginProviderDescriptor =

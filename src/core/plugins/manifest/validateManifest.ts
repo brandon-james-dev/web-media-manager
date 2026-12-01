@@ -13,6 +13,7 @@ import type {
   PluginLyricsQueryField,
   PluginMetadataFieldMap,
   PluginMetadataAuthDescriptor,
+  PluginMetadataOAuthDescriptor,
   PluginMetadataDetailDescriptor,
   PluginMetadataDetailFieldMap,
   PluginMetadataProviderDescriptor,
@@ -173,7 +174,14 @@ const ALBUM_TRACK_FIELD_KEYS: readonly (keyof PluginAlbumTrackFieldMap)[] = [
 
 /** True when a URL is absolute https, or a template over `{baseUrl}`. */
 function isHttpsOrTemplateUrl(url: string): boolean {
-  return url.startsWith("https://") || url.includes("{baseUrl}");
+  return (
+    url.startsWith("https://") ||
+    url.includes("{baseUrl}") ||
+    // A stream URL taken from the record itself, e.g. a provider's preview
+    // link. The value comes from the library response, not from the manifest,
+    // and `resolveSongBytes` refuses a non-https result.
+    url.includes("{streamUrl}")
+  );
 }
 
 function validateSourceConfig(
@@ -309,6 +317,8 @@ function validateSourceProvider(
   );
   const resultsPath = readString(library, "resultsPath");
   const recordTag = readString(library, "recordTag");
+  const durationUnit =
+    readString(library, "durationUnit") === "ms" ? ("ms" as const) : undefined;
   const body = readString(library, "body");
 
   let method: "GET" | "PROPFIND" | undefined;
@@ -405,6 +415,7 @@ function validateSourceProvider(
   }
 
   const description = readString(raw, "description");
+  const oauth = validateMetadataOAuth(raw.oauth, issues);
 
   return {
     id,
@@ -418,9 +429,11 @@ function validateSourceProvider(
       ...(libraryHeaders ? { headers: libraryHeaders } : {}),
       ...(resultsPath ? { resultsPath } : {}),
       ...(recordTag ? { recordTag } : {}),
+      ...(durationUnit ? { durationUnit } : {}),
       fields: fields as PluginSourceFieldMap,
     },
     ...(stream ? { stream } : {}),
+    ...(oauth ? { oauth } : {}),
   };
 }
 
@@ -1411,6 +1424,7 @@ function validateMetadataProvider(
   }
 
   const auth = validateMetadataAuth(raw.auth, issues);
+  const oauth = validateMetadataOAuth(raw.oauth, issues);
   const albumSearch = validateAlbumSearch(raw.albumSearch, issues);
   const detail = validateMetadataDetail(search.detail, issues);
 
@@ -1436,6 +1450,7 @@ function validateMetadataProvider(
       ...(detail ? { detail } : {}),
     },
     ...(auth ? { auth } : {}),
+    ...(oauth ? { oauth } : {}),
   };
 }
 
@@ -1605,6 +1620,125 @@ function validateMetadataAuth(
     tokenPath,
     ...(header ? { header } : {}),
     ...(prefix !== undefined ? { prefix } : {}),
+  };
+}
+
+/**
+ * Validate the optional interactive OAuth block on a metadata provider.
+ *
+ * Both endpoints must be absolute `https://` URLs: a token exchange over plain
+ * HTTP would leak the code and the refresh token. The three body templates are
+ * required because the host cannot guess a provider's grant encoding.
+ */
+function validateMetadataOAuth(
+  raw: unknown,
+  issues: ManifestIssue[]
+): PluginMetadataOAuthDescriptor | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (!isRecord(raw)) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth",
+      message: "`provider.oauth` must be an object.",
+    });
+    return undefined;
+  }
+
+  const authorizeUrl = readString(raw, "authorizeUrl");
+  if (!authorizeUrl || !authorizeUrl.startsWith("https://")) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth.authorizeUrl",
+      message: "`provider.oauth.authorizeUrl` must be an absolute https:// URL.",
+    });
+  }
+
+  const tokenUrl = readString(raw, "tokenUrl");
+  if (!tokenUrl || !tokenUrl.startsWith("https://")) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth.tokenUrl",
+      message: "`provider.oauth.tokenUrl` must be an absolute https:// URL.",
+    });
+  }
+
+  const clientIdSetting = readString(raw, "clientIdSetting");
+  if (!clientIdSetting) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth.clientIdSetting",
+      message: "`provider.oauth.clientIdSetting` is required.",
+    });
+  }
+
+  const tokenBody = readString(raw, "tokenBody");
+  if (!tokenBody) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth.tokenBody",
+      message: "`provider.oauth.tokenBody` is required.",
+    });
+  }
+
+  const refreshBody = readString(raw, "refreshBody");
+  if (!refreshBody) {
+    issues.push({
+      code: "provider-invalid",
+      severity: "error",
+      field: "provider.oauth.refreshBody",
+      message: "`provider.oauth.refreshBody` is required.",
+    });
+  }
+
+  const scopes = Array.isArray(raw.scopes)
+    ? raw.scopes.filter(
+        (scope): scope is string => typeof scope === "string" && !!scope.trim()
+      )
+    : [];
+
+  const authorizeParams = isRecord(raw.authorizeParams)
+    ? Object.fromEntries(
+        Object.entries(raw.authorizeParams).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string"
+        )
+      )
+    : undefined;
+
+  const tokenHeaders = readHeaders(
+    raw.tokenHeaders,
+    "provider.oauth.tokenHeaders",
+    issues
+  );
+
+  const tokenPath = readString(raw, "tokenPath");
+  const refreshTokenPath = readString(raw, "refreshTokenPath");
+  const expiresInPath = readString(raw, "expiresInPath");
+
+  if (!authorizeUrl || !tokenUrl || !clientIdSetting || !tokenBody || !refreshBody) {
+    return undefined;
+  }
+
+  return {
+    authorizeUrl,
+    tokenUrl,
+    ...(scopes.length ? { scopes } : {}),
+    clientIdSetting,
+    ...(authorizeParams && Object.keys(authorizeParams).length
+      ? { authorizeParams }
+      : {}),
+    tokenBody,
+    refreshBody,
+    ...(tokenHeaders ? { tokenHeaders } : {}),
+    ...(tokenPath ? { tokenPath } : {}),
+    ...(refreshTokenPath ? { refreshTokenPath } : {}),
+    ...(expiresInPath ? { expiresInPath } : {}),
   };
 }
 

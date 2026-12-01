@@ -13,6 +13,7 @@ import { useIsTv } from "./hooks/useIsMobile";
 import { NavBar } from "./layout";
 import { SongProvider, SyncProvider, VisualizerProvider } from "./providers";
 import { AddDeviceProvider } from "./components/sync";
+import { OAuthCallback } from "./components/oauth-callback";
 import { ThemeProvider } from "./components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { ThemeTrialBar } from "./components/theme-provider/ThemeTrialBar";
@@ -258,6 +259,10 @@ function App() {
                       )}
 
                       <Route path="/settings" element={<Settings />} />
+                      <Route
+                        path="/oauth/callback"
+                        element={<OAuthCallback />}
+                      />
                     </Routes>
 
                     <AboutDialog

@@ -64,6 +64,13 @@ export interface IMusicSourceStrategy {
   readonly providerId?: string;
   /** Installed plugin that contributed this provider, when it is a plugin. */
   readonly pluginId?: string;
+  /**
+   * Whether this source kind authorizes through an OAuth redirect.
+   *
+   * The config form shows the same connect/disconnect panel the metadata
+   * provider settings show, so both surfaces read the same way.
+   */
+  readonly supportsOAuth?: boolean;
   /** Whether this source kind can run on the current platform. E.g. the
    *  on-device source needs the File System Access API (showDirectoryPicker),
    *  which Safari lacks — the chooser disables it there. Default true. */

@@ -54,7 +54,10 @@ export async function runBulkImport(
 
   const collector = getStrategy(
     source.kind,
-    payload.musicSourceConfig?.sourceProvider
+    payload.musicSourceConfig?.sourceProvider,
+    // The plugin id keys the stored OAuth tokens. Without it the strategy
+    // resolves an empty id, finds no tokens, and the import fails.
+    source.kind === "plugin" ? source.pluginId : undefined
   );
   if (!collector) return { cancelled: true };
 

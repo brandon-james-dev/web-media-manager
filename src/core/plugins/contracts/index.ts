@@ -20,6 +20,7 @@ export type {
   PluginLyricsProviderDescriptor,
   PluginLyricsQueryField,
   PluginMetadataAuthDescriptor,
+  PluginMetadataOAuthDescriptor,
   PluginMetadataDetailDescriptor,
   PluginMetadataDetailFieldMap,
   PluginMetadataFieldMap,

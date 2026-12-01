@@ -28,6 +28,13 @@ export interface Song extends Metadata {
   filesize: number;
 
   /**
+   * Direct audio URL for a song served by a streaming source, when the
+   * provider exposes one. Playback fetches this instead of reading a file
+   * from disk; a source without it cannot be played.
+   */
+  streamUrl?: string;
+
+  /**
    * When the app first imported this song (epoch ms). Set by the import,
    * unrelated to any date in the tags.
    */

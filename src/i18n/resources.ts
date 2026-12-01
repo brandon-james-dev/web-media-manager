@@ -50,6 +50,7 @@ export const WMM_RESOURCE_NAMESPACES = [
   "search",
   "source",
   "notification",
+  "oauth",
   "tv",
 ] as const;
 
@@ -467,6 +468,24 @@ export const WMM_RESOURCES = {
   "sync.readingDeviceProgress": template(
     "Shown while a named device's library is being read, with the tracks read so far.",
     ["device", "completed", "total"]
+  ),
+  "oauth.connect": text("Button that starts a plugin's OAuth authorization."),
+  "oauth.disconnect": text("Button that forgets a plugin's stored OAuth tokens."),
+  "oauth.statusConnected": text("OAuth status: the plugin holds tokens."),
+  "oauth.statusDisconnected": text(
+    "OAuth status: the plugin has not been authorized yet."
+  ),
+  "oauth.finishing": text(
+    "Shown on the OAuth callback page while the code is exchanged."
+  ),
+  "oauth.connected": text("OAuth callback succeeded."),
+  "oauth.failed": text("OAuth callback failed."),
+  "oauth.backToSettings": text("Returns from the OAuth callback to Settings."),
+  "oauth.missingCode": text(
+    "OAuth callback error: the provider returned no authorization code."
+  ),
+  "oauth.noPending": text(
+    "OAuth callback error: no authorization was in progress in this browser."
   ),
   "sync.readingDeviceTracks": template(
     "Track counter under the device reading message.",

@@ -248,6 +248,18 @@ export const enUS = {
     "sync.readingDevices": "Reading device library…",
     "sync.readingDevice": "Reading {0}…",
     "sync.readingDeviceProgress": "Reading {0} ({1}/{2} tracks)...",
+    "oauth.connect": "Connect",
+    "oauth.disconnect": "Disconnect",
+    "oauth.statusConnected": "Connected",
+    "oauth.statusDisconnected": "Not connected",
+    "oauth.finishing": "Finishing authorization...",
+    "oauth.connected": "Authorization complete.",
+    "oauth.failed": "Authorization failed.",
+    "oauth.backToSettings": "Back to Settings",
+    "oauth.missingCode":
+      "The provider returned no authorization code.",
+    "oauth.noPending":
+      "No authorization was in progress in this browser. Start again from the plugin's settings.",
     "sync.readingDeviceTracks": "{0}/{1} tracks",
     "sync.readingDeviceHint":
       "Large libraries take longer. Keep the device connected.",

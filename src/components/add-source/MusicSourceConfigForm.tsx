@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, FolderOpen, FolderPlus, X } from "lucide-react";
+import {
+  CheckCircle2,
+  FolderOpen,
+  FolderPlus,
+  Link2,
+  Unlink,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { showDirectoryPicker, isApiSupported } from "use-fs-access/core";
 import { i18n, useTranslation } from "@/i18n";
+import {
+  clearPluginOAuthTokens,
+  hasPluginOAuthTokens,
+} from "@/lib/metadata-providers/plugin/pluginOAuth";
 import type {
   IMusicSourceStrategy,
   MusicSourceConfigField,
@@ -83,6 +94,51 @@ export function MusicSourceConfigForm({
   // the form can show its capabilities before the source is added.
   const [probe, setProbe] = useState<MusicSourceProbe | null>(null);
   const [probing, setProbing] = useState(false);
+
+  // OAuth state, mirroring the metadata provider settings: the token lives in
+  // the encrypted store, so presence is read from there rather than the form.
+  const oauthPluginId = strategy.supportsOAuth ? strategy.pluginId : undefined;
+  const [connected, setConnected] = useState(false);
+  const [connectingOAuth, setConnectingOAuth] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!oauthPluginId) {
+      setConnected(false);
+      return;
+    }
+    let cancelled = false;
+    hasPluginOAuthTokens(oauthPluginId)
+      .then((has) => {
+        if (!cancelled) setConnected(has);
+      })
+      .catch(() => {
+        if (!cancelled) setConnected(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [oauthPluginId]);
+
+  async function connectOAuth() {
+    if (!oauthPluginId || !strategy.connect) return;
+    setConnectError(null);
+    const config = validate();
+    if (!config) return;
+    setConnectingOAuth(true);
+    try {
+      await strategy.connect({ config });
+    } catch (error) {
+      setConnectError(error instanceof Error ? error.message : String(error));
+      setConnectingOAuth(false);
+    }
+  }
+
+  async function disconnectOAuth() {
+    if (!oauthPluginId) return;
+    await clearPluginOAuthTokens(oauthPluginId);
+    setConnected(false);
+  }
 
   const probeConfig = useMemo(
     () => ({ ...values, ...folderHandles, ...folderLists }),
@@ -360,6 +416,54 @@ export function MusicSourceConfigForm({
             )}
           </div>
         )
+      )}
+
+      {oauthPluginId && (
+        <div className="flex flex-col gap-2 rounded-lg border p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm">
+              {connected ? (
+                <CheckCircle2 className="size-4 text-accent" aria-hidden="true" />
+              ) : (
+                <Link2
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              )}
+              {connected
+                ? t("oauth.statusConnected")
+                : t("oauth.statusDisconnected")}
+            </div>
+
+            {connected ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void disconnectOAuth()}
+              >
+                <Unlink />
+                {t("oauth.disconnect")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                disabled={connectingOAuth}
+                onClick={() => void connectOAuth()}
+              >
+                <Link2 />
+                {t("oauth.connect")}
+              </Button>
+            )}
+          </div>
+
+          {connectError && (
+            <p className="text-xs text-destructive" role="alert">
+              {connectError}
+            </p>
+          )}
+        </div>
       )}
 
       {strategy.probe && (

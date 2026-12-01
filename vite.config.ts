@@ -126,6 +126,15 @@ export default defineConfig(({ mode }) => {
 
     plugins: [react({ compiler: true }), tailwindcss(), PWA(base)],
 
+    server: {
+      /**
+       * Bind the IPv4 loopback literal. Some providers reject `localhost` as a
+       * redirect URI and accept http only for `127.0.0.1`, so the dev origin
+       * has to answer on that host for the OAuth callback to land.
+       */
+      host: "127.0.0.1",
+    },
+
     resolve: {
       alias: {
         "@": path.resolve(import.meta.dirname, "./src"),

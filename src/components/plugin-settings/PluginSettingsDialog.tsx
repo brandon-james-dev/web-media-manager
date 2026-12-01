@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { CheckCircle2, Link2, RotateCcw, Unlink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
@@ -8,6 +8,7 @@ import type {
   PluginSettingValue,
   PluginSettingsValues,
 } from "@/core/plugins";
+import { isPluginMetadataProvider, isPluginSourceProvider } from "@/core/plugins";
 import {
   useInstalledPlugins,
   usePluginSettings,
@@ -36,6 +37,12 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/i18n";
+import {
+  beginPluginOAuth,
+  clearPluginOAuthTokens,
+  hasPluginOAuthTokens,
+} from "@/lib/metadata-providers/plugin/pluginOAuth";
+import { pluginSettingValues } from "@/lib/metadata-providers/plugin/pluginRequest";
 import type { PluginSettingsDialogProps } from "./PluginSettingsDialogProps";
 
 function formatNumber(value: number, step: number): string {
@@ -186,6 +193,70 @@ export function PluginSettingsDialog({
 
   const plugin = plugins?.find((entry) => entry.id === pluginId);
   const descriptors = plugin?.manifest.settings ?? [];
+  const provider = plugin?.manifest.provider;
+  const oauth =
+    provider && isPluginMetadataProvider(provider)
+      ? provider.oauth
+      : provider && isPluginSourceProvider(provider)
+        ? provider.oauth
+        : undefined;
+  const [connected, setConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+
+  // Token presence is read from the encrypted store, not the settings row, so
+  // it is refreshed whenever the dialog opens or the plugin changes.
+  useEffect(() => {
+    if (!pluginId) {
+      setConnected(false);
+      return;
+    }
+    let cancelled = false;
+    hasPluginOAuthTokens(pluginId)
+      .then((has) => {
+        if (!cancelled) setConnected(has);
+      })
+      .catch(() => {
+        if (!cancelled) setConnected(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pluginId, open]);
+
+  /** Persist the draft now, so the client id is stored before the redirect. */
+  function flushDraft() {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    const values = pending.current;
+    pending.current = null;
+    if (values) {
+      saveRef.current(values);
+    }
+  }
+
+  async function connect() {
+    if (!pluginId || !oauth) return;
+    setConnectError(null);
+    setConnecting(true);
+    try {
+      flushDraft();
+      const values = await pluginSettingValues(pluginId);
+      const url = await beginPluginOAuth(pluginId, oauth, values);
+      window.location.assign(url);
+    } catch (error) {
+      setConnectError(error instanceof Error ? error.message : String(error));
+      setConnecting(false);
+    }
+  }
+
+  async function disconnect() {
+    if (!pluginId) return;
+    await clearPluginOAuthTokens(pluginId);
+    setConnected(false);
+  }
 
   function update(key: string, value: PluginSettingValue) {
     const next = { ...draft, [key]: value };
@@ -264,6 +335,55 @@ export function PluginSettingsDialog({
                   )}
                 </div>
               ))}
+
+              {oauth && (
+                <div className="flex flex-col gap-2 rounded-lg border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm">
+                      {connected ? (
+                        <CheckCircle2
+                          className="size-4 text-accent"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Link2
+                          className="size-4 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {connected
+                        ? t("oauth.statusConnected")
+                        : t("oauth.statusDisconnected")}
+                    </div>
+
+                    {connected ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void disconnect()}
+                      >
+                        <Unlink />
+                        {t("oauth.disconnect")}
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled={connecting}
+                        onClick={() => void connect()}
+                      >
+                        <Link2 />
+                        {t("oauth.connect")}
+                      </Button>
+                    )}
+                  </div>
+
+                  {connectError && (
+                    <p className="text-xs text-destructive" role="alert">
+                      {connectError}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <Button
                 size="sm"
