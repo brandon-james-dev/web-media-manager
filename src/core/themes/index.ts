@@ -52,12 +52,12 @@ export {
   setThemeNavigationHandler,
 } from "./themeNavigation";
 export type { ThemeNavigationHandler } from "./themeNavigation";
-export type { InstalledTheme } from "./themeStore";
-export {
-  getThemeStore,
-  setThemeStoreProvider,
+export { getThemeStore, setThemeStoreProvider } from "./themeStore";
+export type {
+  InstalledTheme,
+  PackageFileRecordInput,
+  ThemeStore,
 } from "./themeStore";
-export type { PackageFileRecordInput, ThemeStore } from "./themeStore";
 export {
   attrBool,
   attrList,

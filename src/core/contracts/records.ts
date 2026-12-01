@@ -53,3 +53,27 @@ export interface OfflineAudioRecord {
   /** When the bytes were cached (epoch ms). */
   cachedAt: number;
 }
+
+/**
+ * One installed theme's stored columns.
+ *
+ * The schema owns the `themes` table, so the row shape lives here rather than
+ * in `core/themes`: the schema must not depend on a feature. The compiled IR
+ * and the validated manifest are stored as opaque payloads — persistence only
+ * round-trips them, and `DexieThemeStore` narrows them back to `InstalledTheme`
+ * on read.
+ */
+export interface ThemeRow {
+  /** The theme id — one row per installed theme. */
+  id: string;
+  /** Display name from the manifest. */
+  name: string;
+  /** Manifest version string. */
+  version: string;
+  /** The validated manifest, stored as-is. */
+  manifest: unknown;
+  /** The compiled theme IR, stored as-is. */
+  ir: unknown;
+  /** When the theme was installed (epoch ms). */
+  installedAt: number;
+}

@@ -31,7 +31,7 @@ import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMeta
 import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
 import { registerBrowserJobService } from "./lib/background-jobs/jobServiceProvider";
 import { registerBrowserVisualizerStoreProvider } from "@/lib/persistence/browser/visualizerStoreProvider";
-import { registerBrowserThemeStoreProvider } from "@/lib/persistence/browser/themeStoreProvider";
+import { registerBrowserThemeStoreProvider } from "@/lib/themes/store/themeStoreProvider";
 import { registerBrowserLyricsSettingsStoreProvider } from "@/lib/persistence/browser/lyricsSettingsProvider";
 import { initializePlugins } from "./lib/plugins";
 import { resumeInterruptedJobs } from "./lib/background-jobs";

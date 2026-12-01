@@ -1,10 +1,7 @@
 import { useTranslation } from "@/i18n";
 import { IssueSeverity, ThemeInstallChange } from "@/core/themes";
-import type {
-  InstalledTheme,
-  PendingThemeInstall,
-  ThemeReviewResult,
-} from "@/core/themes";
+import type { PendingThemeInstall, ThemeReviewResult } from "@/core/themes";
+import type { InstalledTheme } from "@/core/themes";
 import { useCommitTheme } from "@/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

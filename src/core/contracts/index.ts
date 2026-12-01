@@ -10,4 +10,8 @@ export type {
   SongAnalysisRepository,
   SongAnalysisSample,
 } from "./SongAnalysis";
-export type { HiddenTrackRecord, OfflineAudioRecord } from "./records";
+export type {
+  HiddenTrackRecord,
+  OfflineAudioRecord,
+  ThemeRow,
+} from "./records";

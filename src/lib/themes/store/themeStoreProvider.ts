@@ -1,5 +1,5 @@
 import { setThemeStoreProvider } from "@/core/themes";
-import { DexieThemeStore } from "../dexie/DexieThemeStore";
+import { DexieThemeStore } from "./DexieThemeStore";
 
 /**
  * Browser binding for the theme store port. Called during app bootstrap,

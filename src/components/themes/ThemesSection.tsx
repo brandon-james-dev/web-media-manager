@@ -3,7 +3,8 @@ import { useRef, useState } from "react";
 import { cn } from "cn";
 
 import { derivePalette } from "@/core/themes";
-import type { InstalledTheme, ThemeReviewResult } from "@/core/themes";
+import type { ThemeReviewResult } from "@/core/themes";
+import type { InstalledTheme } from "@/core/themes";
 import {
   useActiveThemeId,
   useApplyTheme,

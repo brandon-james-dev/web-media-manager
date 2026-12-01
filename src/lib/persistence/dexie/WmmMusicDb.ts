@@ -7,7 +7,7 @@ import type {
   OfflineAudioRecord,
   SongAnalysis,
 } from "@/core/contracts";
-import type { InstalledTheme } from "@/core/themes";
+import type { ThemeRow } from "@/core/contracts";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,
@@ -153,7 +153,7 @@ export class WmmMusicDb extends Dexie {
   pluginSettings!: Table<PluginSettingsRecord, string>;
   offlineAudio!: Table<OfflineAudioRecord, string>;
   hiddenTracks!: Table<HiddenTrackRecord, string>;
-  themes!: Table<InstalledTheme, string>;
+  themes!: Table<ThemeRow, string>;
   themeFiles!: Table<PackageFileRecord, number>;
   themeSettings!: Table<{ key: string; value: string }, string>;
   appSettings!: Table<{ key: string; value: string }, string>;

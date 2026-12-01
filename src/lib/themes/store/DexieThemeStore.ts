@@ -1,12 +1,9 @@
+import type { ThemeRow } from "@/core/contracts";
 import type { PackageFileStore } from "@/core/ports/packageFiles";
-import type {
-  InstalledTheme,
-  PackageFileRecordInput,
-  ThemeStore,
-} from "@/core/themes";
+import type { InstalledTheme, PackageFileRecordInput, ThemeStore } from "@/core/themes";
 import { mimeTypeOf } from "@/lib/packages";
-import { DexiePackageFileStore } from "./DexiePackageFileStore";
-import { getWmmMusicDb } from "./WmmMusicDb";
+import { DexiePackageFileStore } from "@/lib/persistence/dexie/DexiePackageFileStore";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 const ACTIVE_THEME_KEY = "activeThemeId";
 
@@ -24,6 +21,15 @@ const ACTIVE_THEME_KEY = "activeThemeId";
  * await store.putTheme(theme, [{ path: "theme.xml", bytes }]);
  * ```
  */
+/**
+ * Narrows a stored row back to an installed theme. The schema keeps `manifest`
+ * and `ir` opaque so persistence need not depend on the theme types; the store
+ * is where they are known to be the validated manifest and compiled IR.
+ */
+function asInstalledTheme(row: ThemeRow): InstalledTheme {
+  return row as unknown as InstalledTheme;
+}
+
 export class DexieThemeStore implements ThemeStore {
   private readonly db = getWmmMusicDb();
   readonly files: PackageFileStore = new DexiePackageFileStore(
@@ -31,11 +37,12 @@ export class DexieThemeStore implements ThemeStore {
   );
 
   async listThemes(): Promise<InstalledTheme[]> {
-    return this.db.themes.toArray();
+    return (await this.db.themes.toArray()).map(asInstalledTheme);
   }
 
   async getTheme(id: string): Promise<InstalledTheme | undefined> {
-    return this.db.themes.get(id);
+    const row = await this.db.themes.get(id);
+    return row ? asInstalledTheme(row) : undefined;
   }
 
   async putTheme(
