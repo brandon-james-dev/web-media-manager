@@ -18,3 +18,4 @@ export {
   Metadata,
   type MetadataRating,
 } from "./Metadata";
+export { isFiveStarRated, ratingsForFavorite } from "./rating";

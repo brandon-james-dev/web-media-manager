@@ -3,8 +3,7 @@ import type { IMetadataStore } from "@/core/ports";
 import type { WmmMusicDb } from "./WmmMusicDb";
 import type { DataChangedCallback } from "..";
 import type { UpdateSpec } from "dexie";
-import type { QueryOptions } from "../QueryOptions";
-import { sortTieBreaker } from "../QueryOptions";
+import type { QueryOptions } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /**
@@ -88,8 +87,7 @@ export class DexieMetadataStore implements IMetadataStore {
     let array = await table.toArray();
 
     if (sort) {
-      const { selector, desc } = sort;
-      const tieBreaker = sortTieBreaker(selector);
+      const { selector, desc, tieBreaker } = sort;
 
       if (typeof selector === "string") {
         array.sort((a, b) => {

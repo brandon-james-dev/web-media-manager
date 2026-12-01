@@ -1,11 +1,11 @@
-import { ratingsForFavorite } from "../../metadata/rating";
+import { ratingsForFavorite } from "@/kernel/metadata/rating";
 import type { Song } from "@/models/Song";
 import type { IMetadataStore } from "@/core/ports";
 import type { DexieMetadataStore } from "../dexie";
 import type { FileSystemMetadataStore } from "../file";
 import type { DataChangedCallback } from "..";
 import type { MusicSource } from "@/models";
-import type { QueryOptions } from "../QueryOptions";
+import type { QueryOptions } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /**

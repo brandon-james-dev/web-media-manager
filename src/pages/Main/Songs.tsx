@@ -17,7 +17,7 @@ import {
   selectors,
   type QueryOptions,
   type SortableColumn,
-} from "@/lib/persistence";
+} from "@/core/browsing";
 import { useSourceSongs, useSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
 import type { MusicSource, Song } from "@/models";

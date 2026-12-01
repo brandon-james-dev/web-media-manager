@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { Song } from "@/models";
-import { MemoryStore } from "@/lib/persistence/MemoryStore";
-import { selectors } from "@/lib/persistence/QueryOptions";
+import { MemoryStore } from "@/modules/persistence/lib/MemoryStore";
+import { compareDiscThenTrack, selectors } from "@/core/browsing";
 
 interface Item {
   id: string;
@@ -163,12 +163,20 @@ describe("MemoryStore (IRepository contract)", () => {
     for (const song of songs) await store.save(song.id, song);
 
     const asc = await store.filter({
-      sort: { selector: selectors.album, desc: false },
+      sort: {
+        selector: selectors.album,
+        desc: false,
+        tieBreaker: compareDiscThenTrack,
+      },
     });
     expect(asc.data.map((s) => s.id)).toEqual(["a1", "a2", "a3", "b1", "b2"]);
 
     const desc = await store.filter({
-      sort: { selector: selectors.album, desc: true },
+      sort: {
+        selector: selectors.album,
+        desc: true,
+        tieBreaker: compareDiscThenTrack,
+      },
     });
     expect(desc.data.map((s) => s.id)).toEqual(["b1", "b2", "a1", "a2", "a3"]);
   });

@@ -1,4 +1,4 @@
-import { getSongArtworkStore } from "@/lib/persistence/songArtworkStore";
+import { getSongArtworkStore } from "@/modules/persistence/lib/songArtworkStore";
 import type { WorkerProgress } from "../WorkerJob";
 import { resizeBitmap, ThumbnailSize } from "@/lib";
 import { getSourcesStore } from "@/core/ports";

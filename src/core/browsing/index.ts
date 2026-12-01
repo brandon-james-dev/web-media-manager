@@ -11,6 +11,10 @@ export {
   artistGradient,
   trackSorted,
 } from "@/lib/albums/albumDisplay";
-export { selectors, compareDiscThenTrack } from "@/lib/persistence";
-export type { SortableColumn } from "@/lib/persistence";
-export type { QueryOptions } from "@/lib/persistence/QueryOptions";
+export {
+  compareDiscThenTrack,
+  selectors,
+  sortTieBreaker,
+} from "./songSelectors";
+export type { SortableColumn } from "./songSelectors";
+export type { QueryOptions } from "@/kernel";

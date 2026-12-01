@@ -1,6 +1,6 @@
 import { FAVORITES_PLAYLIST_ID, type Playlist } from "@/models";
 import { getWmmMusicDb, type WmmMusicDb } from "./WmmMusicDb";
-import type { DataChangedCallback, IRepository, QueryOptions } from "..";
+import type { DataChangedCallback, IRepository, QueryOptions } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /** One observed playlists-table write (Dexie hook payload). */

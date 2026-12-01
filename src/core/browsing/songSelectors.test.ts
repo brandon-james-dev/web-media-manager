@@ -5,7 +5,7 @@ import {
   compareDiscThenTrack,
   selectors,
   sortTieBreaker,
-} from "./QueryOptions";
+} from "./songSelectors";
 
 function makeSong(overrides: Partial<Song> = {}): Song {
   return {

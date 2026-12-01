@@ -1,4 +1,5 @@
 import type { ModuleManifest } from "./types";
+import { persistenceModule } from "./persistence/module";
 import { visualizersModule } from "./visualizers/module";
 
 /**
@@ -17,6 +18,7 @@ import { visualizersModule } from "./visualizers/module";
  * ```
  */
 export const APP_MODULES: readonly ModuleManifest[] = [
+  persistenceModule,
   visualizersModule,
   // syncModule,
   // themesModule,

@@ -12,10 +12,10 @@ import { SOURCE_URI_PREFIX } from "@/core/contracts/sources";
 import type { WorkerProgress } from "../WorkerJob";
 import { initMetadataStore } from "@/lib";
 import type { BackgroundJob } from "@/events/background-job-events";
-import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
+import type { CombinedMetadataStore } from "@/modules/persistence/lib/browser/CombinedMetadataStore";
 import type { MusicSource } from "@/models";
 import { getStrategy } from "@/lib/sources";
-import { getSongArtworkStore } from "@/lib/persistence/songArtworkStore";
+import { getSongArtworkStore } from "@/modules/persistence/lib/songArtworkStore";
 import { stampSong } from "./songChange";
 import type { MusicSourceImportConfig } from "@/lib/sources/config";
 

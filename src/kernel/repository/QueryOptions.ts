@@ -18,6 +18,12 @@ export type QueryOptions<T> = {
   sort?: {
     selector: (item: T) => any;
     desc: boolean;
+    /**
+     * Breaks ties the selector leaves equal — disc then track for an album
+     * sort. Supplied by the caller that knows the column's meaning, so the
+     * store stays free of any particular model.
+     */
+    tieBreaker?: (a: T, b: T) => number;
   };
 
   skip?: number;

@@ -1,7 +1,7 @@
-import { getMetadataStore } from "@/lib/persistence/file";
+import { getMetadataStore } from "@/modules/persistence/lib/file";
 import type { ISyncStrategy, SyncSummary } from "./ISyncStrategy";
 import type { Song, SyncDevice } from "@/models";
-import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
+import type { CombinedMetadataStore } from "@/modules/persistence/lib/browser/CombinedMetadataStore";
 
 export class MtpSyncStrategy implements ISyncStrategy {
   canHandle(device: SyncDevice): boolean {

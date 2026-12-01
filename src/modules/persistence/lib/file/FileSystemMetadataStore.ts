@@ -1,9 +1,9 @@
 import type { Song, MusicSource } from "@/models";
 import type { IMetadataStore } from "@/core/ports";
 import type { MetadataRating } from "@/kernel/metadata/Metadata";
-import { TagLibMetadataWriter } from "../../metadata/writer";
+import { getTagWriter } from "@/core/ports";
 import type { DataChangedCallback, IRepository } from "..";
-import type { QueryOptions } from "../QueryOptions";
+import type { QueryOptions } from "@/kernel";
 import {
   isLocalSource,
   resolveLocalSongFolder,
@@ -188,8 +188,7 @@ export class FileSystemMetadataStore implements IMetadataStore {
     if (!isNew && existingFileHandle) {
       const file = await existingFileHandle.getFile();
 
-      const writer = new TagLibMetadataWriter();
-      const updatedBytes = await writer.writeTags(file, song);
+      const updatedBytes = await getTagWriter().writeTags(file, song);
 
       const writable = await existingFileHandle.createWritable();
       await writable.write(updatedBytes.slice().buffer);
@@ -208,7 +207,7 @@ export class FileSystemMetadataStore implements IMetadataStore {
     if (!handle) return false;
 
     const file = await handle.getFile();
-    const bytes = await new TagLibMetadataWriter().writeRatings(file, ratings);
+    const bytes = await getTagWriter().writeRatings(file, ratings);
 
     const writable = await handle.createWritable();
     await writable.write(bytes.slice().buffer);

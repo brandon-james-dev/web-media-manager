@@ -6,8 +6,8 @@ import type {
   SyncSummary,
 } from "./ISyncStrategy";
 import { createDbSession } from "./ISyncStrategy";
-import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
-import { getMetadataStore } from "@/lib/persistence/initMetadataStore";
+import type { CombinedMetadataStore } from "@/modules/persistence/lib/browser/CombinedMetadataStore";
+import { getMetadataStore } from "@/modules/persistence/lib/initMetadataStore";
 import {
   detectDevice,
   Itdb,

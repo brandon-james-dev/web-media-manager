@@ -1,6 +1,6 @@
 import type { MusicSource } from "@/models";
 import type { DataChangedCallback, IRepository } from "..";
-import type { QueryOptions } from "../QueryOptions";
+import type { QueryOptions } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 export class FileSystemSourceStore implements IRepository<MusicSource> {

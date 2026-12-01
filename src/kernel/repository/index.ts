@@ -19,3 +19,5 @@
 export type { DataSourceResult } from "./DataSourceResult";
 export type { DataChangedCallback, IRepository } from "./IRepository";
 export type { QueryOptions } from "./QueryOptions";
+export { compareDiscThenTrack } from "./ordering";
+export type { DiscTrackOrderable } from "./ordering";

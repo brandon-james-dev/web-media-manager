@@ -15,7 +15,7 @@ const { getBySongAndType } = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("@/lib/persistence/songArtworkStore", () => ({
+vi.mock("@/modules/persistence/lib/songArtworkStore", () => ({
   getSongArtworkStore: () => ({ getBySongAndType }),
 }));
 

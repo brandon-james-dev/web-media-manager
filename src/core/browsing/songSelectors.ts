@@ -1,9 +1,17 @@
 import type { Song } from "@/models";
-import { isSongOffline } from "@/lib/offline";
-import type { QueryOptions } from "@/kernel";
+import { compareDiscThenTrack } from "@/kernel";
+import { isSongOffline } from "@/core/offline";
 
-export type { QueryOptions };
-
+/**
+ * The sortable columns a song list offers, each mapping to the value it sorts
+ * by. A column is sortable exactly when it appears here, so the table and the
+ * store agree on what a sort means.
+ *
+ * @example
+ * ```ts
+ * songs.sort((a, b) => selectors.title(a).localeCompare(selectors.title(b)));
+ * ```
+ */
 export const selectors = {
   title: (s: Song) => s.title,
   artist: (s: Song) => s.artist,
@@ -24,21 +32,6 @@ export const selectors = {
 export type SortableColumn = keyof typeof selectors;
 
 /**
- * Orders two songs by disc, then track, with a missing number last, so one
- * album's songs stay in the order the album lists them.
- *
- * @example
- * ```ts
- * songs.sort(compareDiscThenTrack);
- * ```
- */
-export function compareDiscThenTrack(a: Song, b: Song): number {
-  const byDisc = compareNumbersLast(a.discNumber, b.discNumber);
-  if (byDisc !== 0) return byDisc;
-  return compareNumbersLast(a.track, b.track);
-}
-
-/**
  * The tie-breaker a sort applies when its primary comparison is equal: disc
  * then track for an album sort, and none for any other column.
  *
@@ -54,13 +47,4 @@ export function sortTieBreaker(
   return selector === selectors.album ? compareDiscThenTrack : undefined;
 }
 
-/** Orders two numbers, with a missing one last. */
-function compareNumbersLast(
-  left: number | undefined,
-  right: number | undefined
-): number {
-  if (left === right) return 0;
-  if (left === undefined) return 1;
-  if (right === undefined) return -1;
-  return left - right;
-}
+export { compareDiscThenTrack };

@@ -2,7 +2,7 @@ import type { MusicSource } from "@/models";
 import type { WmmMusicDb } from "./WmmMusicDb";
 import type { IRepository, DataChangedCallback } from "..";
 import type { Collection, UpdateSpec } from "dexie";
-import type { QueryOptions } from "../QueryOptions";
+import type { QueryOptions } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 export class DexieSourceStore implements IRepository<MusicSource> {

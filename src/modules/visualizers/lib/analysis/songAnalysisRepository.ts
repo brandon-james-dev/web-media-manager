@@ -1,5 +1,5 @@
 import type { SongAnalysis, SongAnalysisRepository } from "@/modules/visualizers/core";
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import { getWmmMusicDb } from "@/modules/persistence";
 
 /**
  * Dexie-backed store for precomputed song analysis.

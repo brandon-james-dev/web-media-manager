@@ -119,6 +119,9 @@ module, not the application-wide registry.
 entry drops that feature for the run — the debug switch — with no code deletion
 and no runtime toggle to reset.
 
+Modules so far: `persistence` (`lib/`) and `visualizers` (`core/`, `lib/`,
+`components/`, `hooks/`, `providers/`, `i18n/`).
+
 `src/modules/modules.test.ts` enforces the boundary: module folders must be
 `src` root folders, every module needs an `index.ts`, cross-module imports must
 use the public API, and `APP_MODULES` may only name modules that exist.

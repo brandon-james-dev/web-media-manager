@@ -1,4 +1,7 @@
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import type { OfflineAudioRecord } from "@/core/contracts";
+import { getWmmMusicDb } from "@/modules/persistence/lib/dexie/WmmMusicDb";
+
+export type { OfflineAudioRecord };
 
 /**
  * One cached song's audio, keyed by the app's song id.
@@ -8,20 +11,6 @@ import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
  * source's credentials (localStorage-backed) are out of reach, but IndexedDB
  * is not.
  */
-export interface OfflineAudioRecord {
-  /** The app song id — one cached copy per song. */
-  songId: string;
-  /** The source the bytes came from, so a source's cache can be dropped. */
-  sourceId: string;
-  /** The audio bytes. */
-  bytes: ArrayBuffer;
-  /** Byte length, kept alongside so listings need not read `bytes`. */
-  size: number;
-  /** MIME type reported by the source, when it gave one. */
-  mimeType?: string;
-  /** When the bytes were cached (epoch ms). */
-  cachedAt: number;
-}
 
 type OfflineChangeListener = () => void;
 

@@ -9,6 +9,8 @@
 export { getStore, setStoreProvider } from "./store";
 export type { CatalogStore } from "./catalog";
 export { getMetadataReader, setMetadataReaderProvider } from "./metadataReader";
+export { getTagWriter, setTagWriterProvider } from "./tagWriter";
+export type { TagWriter } from "./tagWriter";
 export type { IMetadataStore } from "./metadataStore";
 export type { IMetadataWriteStrategy } from "./metadataWriter";
 export { getSourcesStore, setSourcesProvider } from "./sources";

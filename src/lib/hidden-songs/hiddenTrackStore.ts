@@ -1,4 +1,7 @@
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import type { HiddenTrackRecord } from "@/core/contracts";
+import { getWmmMusicDb } from "@/modules/persistence/lib/dexie/WmmMusicDb";
+
+export type { HiddenTrackRecord };
 
 /**
  * One hidden song, keyed by the app's song id.
@@ -8,14 +11,6 @@ import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
  * entries can be dropped in one indexed delete. The source id is stored
  * alongside so that delete needs no song lookup.
  */
-export interface HiddenTrackRecord {
-  /** The app song id — a song is hidden at most once. */
-  songId: string;
-  /** The source the song came from, so a source's entries can be dropped. */
-  sourceId: string;
-  /** When the song was hidden (epoch ms). */
-  hiddenAt: number;
-}
 
 type HiddenChangeListener = () => void;
 

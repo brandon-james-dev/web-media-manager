@@ -1,8 +1,8 @@
 import type { WorkerJob } from "@/workers";
 import { workerStrategies } from "./shared";
 import { registerBrowserMetadataReader } from "@/lib/metadata/reader/browserMetadataReader";
-import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
-import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
+import { registerBrowserStoreProvider } from "@/modules/persistence/lib/browser/storeProvider";
+import { registerBrowserSourceProvider } from "@/modules/persistence/lib/browser/sourcesProvider";
 
 // Workers run in their own thread and do not execute App.tsx bootstrap, so
 // the core ports must be registered here before any job dispatches.

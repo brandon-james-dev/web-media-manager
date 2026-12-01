@@ -1,4 +1,4 @@
-import type { QueryOptions } from "@/lib/persistence/QueryOptions";
+import type { QueryOptions } from "@/core/browsing";
 import type { Song } from "@/models/Song";
 import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
 

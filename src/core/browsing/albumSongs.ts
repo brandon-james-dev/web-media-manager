@@ -1,9 +1,9 @@
 import { getStore } from "@/core/system";
 import { songToChild } from "@/core/contracts";
 import type { Child } from "@/core/contracts";
-import { selectors } from "@/lib/persistence";
+import { selectors } from "./songSelectors";
 import type { Song } from "@/models";
-import type { QueryOptions } from "@/lib/persistence";
+import type { QueryOptions } from "@/kernel";
 
 /**
  * Domain: Browsing.

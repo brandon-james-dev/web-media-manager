@@ -2,14 +2,16 @@ import Dexie, { type Table } from "dexie";
 
 import type { PersistedJob } from "@/core/jobs";
 import type { PackageFileRecord } from "@/core/ports/packageFiles";
-import type { SongAnalysis } from "@/core/contracts";
+import type {
+  HiddenTrackRecord,
+  OfflineAudioRecord,
+  SongAnalysis,
+} from "@/core/contracts";
 import type { InstalledTheme } from "@/core/themes";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,
 } from "@/core/plugins/contracts";
-import type { OfflineAudioRecord } from "@/lib/offline/offlineAudioStore";
-import type { HiddenTrackRecord } from "@/lib/hidden-songs/hiddenTrackStore";
 import type {
   MusicSource,
   PlayHistoryEntry,

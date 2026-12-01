@@ -1,5 +1,5 @@
 import type { Song } from "@/models/Song";
-import { getMetadataStore } from "../../persistence/initMetadataStore";
+import { getMetadataStore } from "@/modules/persistence/lib/initMetadataStore";
 
 export async function loadSongMetadata(id: string): Promise<Song | null> {
   const store = getMetadataStore();

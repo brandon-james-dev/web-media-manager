@@ -1,7 +1,7 @@
 import type { Song } from "@/models";
 import { getStore } from "@/core/system";
 import { songToChild } from "@/core/contracts";
-import { selectors } from "@/lib/persistence";
+import { selectors } from "@/core/browsing";
 import type { SearchParams, SearchResult } from "./types";
 
 /**

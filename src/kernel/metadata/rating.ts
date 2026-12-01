@@ -1,4 +1,4 @@
-import type { Metadata, MetadataRating } from "@/kernel/metadata/Metadata";
+import type { Metadata, MetadataRating } from "./Metadata";
 
 const FIVE_STAR_THRESHOLD = 0.99;
 const FIVE_STARS = 1;

@@ -1,8 +1,6 @@
 import type { DataChangedCallback, IRepository } from "@/kernel";
 import type { DataSourceResult } from "@/kernel";
 import type { QueryOptions } from "@/kernel";
-import { sortTieBreaker } from "./QueryOptions";
-import type { Song } from "@/models";
 
 export class MemoryStore<T> implements IRepository<T> {
   private store = new Map<string, T>();
@@ -55,8 +53,7 @@ export class MemoryStore<T> implements IRepository<T> {
     const total = items.length;
 
     if (sort) {
-      const { selector, desc } = sort;
-      const tieBreaker = sortTieBreaker(selector);
+      const { selector, desc, tieBreaker } = sort;
 
       items.sort((a, b) => {
         const av =
@@ -67,7 +64,7 @@ export class MemoryStore<T> implements IRepository<T> {
         if (av < bv) return desc ? 1 : -1;
         if (av > bv) return desc ? -1 : 1;
         if (tieBreaker === undefined) return 0;
-        return tieBreaker(a as unknown as Song, b as unknown as Song);
+        return tieBreaker(a, b);
       });
     }
 

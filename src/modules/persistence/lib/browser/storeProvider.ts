@@ -4,8 +4,10 @@ import {
   setPlaylistStoreProvider,
   setPlaylistWriteProvider,
   setStoreProvider,
+  setTagWriterProvider,
   type CatalogStore,
 } from "@/core/ports";
+import { TagLibMetadataWriter } from "@/lib/metadata/writer";
 import { getMetadataStore } from "../initMetadataStore";
 import { DexiePlaylistStore } from "../dexie/DexiePlaylistStore";
 import { DexiePlayHistoryStore } from "../dexie/DexiePlayHistoryStore";
@@ -31,4 +33,5 @@ export function registerBrowserStoreProvider(): void {
   setPlaylistWriteProvider(() => new LocalPlaylistWriteAdapter());
   setPlaylistEventSink(createBusPlaylistEventSink());
   setPlayHistoryStoreProvider(() => new DexiePlayHistoryStore());
+  setTagWriterProvider(() => new TagLibMetadataWriter());
 }

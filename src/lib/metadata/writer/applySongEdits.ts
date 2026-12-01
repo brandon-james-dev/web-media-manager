@@ -1,5 +1,5 @@
 import type { Song } from "@/models/Song";
-import { getMetadataStore } from "../../persistence/file";
+import { getMetadataStore } from "@/modules/persistence/lib/file";
 import { getPicturesForSongOfType } from "../artwork/getPicturesForSongOfType";
 import { ArtworkType } from "@/kernel/contracts";
 import { resizeBitmap } from "../artwork/resizeBitmap";
