@@ -50,6 +50,12 @@ import { registerAppModules } from "./modules";
 import "./events/job-notifications";
 import "./events/playlist-import-events";
 
+// Register the app's modules first: their Dexie tables must be in the schema
+// before anything opens the database. Every store access below reaches
+// getWmmMusicDb(), which fixes the schema on open, so a later registration
+// would throw.
+const disposeAppModules = registerAppModules();
+
 // Wire the browser persistence adapter behind the core store port for the
 // lifetime of the app, before any component/provider calls into core.
 registerBrowserStoreProvider();
@@ -85,7 +91,6 @@ import.meta.hot?.dispose(disconnectCommandDispatch);
 // list rather than editing a central switch table. A hot reload re-runs this
 // module; drop the old registrations first.
 const disposeModules = registerModules([themeWidgetsModule]);
-const disposeAppModules = registerAppModules();
 import.meta.hot?.dispose(() => {
   disposeAppModules();
   disposeModules();

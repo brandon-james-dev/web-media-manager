@@ -119,6 +119,17 @@ module, not the application-wide registry.
 entry drops that feature for the run — the debug switch — with no code deletion
 and no runtime toggle to reset.
 
+Not every capability is a module. Persistence (`src/lib/persistence`), sources
+(`src/lib/sources`) and metadata (`src/lib/metadata`, `lib/metadata-providers`)
+stay in the application core: they are critical infrastructure every module
+depends on, and the kernel sits around those boundaries. A module depends on
+them; they never depend on a module.
+
+`registerAppModules()` must run before anything opens the database — before
+`registerBrowserStoreProvider()` and before the startup resync — because module
+tables have to be in the Dexie schema when `getWmmMusicDb()` fixes it.
+`src/bootstrapOrder.test.ts` pins that order.
+
 Modules so far: `persistence` (`lib/`) and `visualizers` (`core/`, `lib/`,
 `components/`, `hooks/`, `providers/`, `i18n/`).
 
