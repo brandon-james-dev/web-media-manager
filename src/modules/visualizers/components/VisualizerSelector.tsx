@@ -1,7 +1,7 @@
 import { Check, ImageOff, SlidersHorizontal } from "lucide-react";
 import { cn } from "cn";
 
-import { getRuntimeDescriptor } from "@/core/visualizers";
+import { getRuntimeDescriptor } from "@/modules/visualizers/core";
 import {
   useInstalledPlugins,
   usePluginThumbnail,

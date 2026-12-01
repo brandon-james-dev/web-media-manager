@@ -33,7 +33,7 @@ export * as lyrics from "./lyrics";
 export * as jobs from "./jobs";
 export * as features from "./modules";
 export * as themes from "./themes";
-export * as visualizers from "./visualizers";
+export * as visualizers from "@/modules/visualizers/core";
 export * as plugins from "./plugins";
 export * as offline from "./offline";
 export * as sources from "./sources";

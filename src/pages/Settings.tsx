@@ -52,7 +52,7 @@ import { ThemesSection } from "@/components/themes";
 import {
   VisualizerSelector,
   VisualizerSettings,
-} from "@/components/visualizer";
+} from "@/modules/visualizers/components";
 import {
   PluginManagerDialog,
   PluginThumbnail,

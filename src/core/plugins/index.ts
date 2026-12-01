@@ -61,3 +61,12 @@ export {
 } from "./pluginOAuth";
 export type { PluginOAuthTokens } from "./pluginOAuth";
 export { pluginSettingValues } from "./pluginRequest";
+export {
+  getPluginManager,
+  setPluginManagerProvider,
+} from "./pluginManagerPort";
+export {
+  getVisualizerPluginStore,
+  setVisualizerPluginStoreProvider,
+} from "./pluginStore";
+export type { VisualizerPluginStore } from "./pluginStore";

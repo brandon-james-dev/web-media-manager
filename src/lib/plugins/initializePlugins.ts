@@ -11,7 +11,7 @@ import { registerBuiltinLyricsProviders } from "@/lib/lyrics-providers/registerB
 import { refreshPluginMetadataProviders } from "@/lib/metadata-providers/plugin/refreshPluginMetadataProviders";
 import { registerBuiltinMetadataProviders } from "@/lib/metadata-providers/registerBuiltinMetadataProviders";
 import { refreshPluginSourceStrategies } from "@/lib/sources";
-import { ensureExampleVisualizers } from "@/lib/visualizers/seedExampleVisualizers";
+import { ensureExampleVisualizers } from "@/modules/visualizers/lib/seedExampleVisualizers";
 
 /**
  * Brings the plugin host up after the store providers are registered.

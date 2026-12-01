@@ -1,4 +1,4 @@
-import type { VisualizerPalette } from "@/core/visualizers/contracts";
+import type { VisualizerPalette } from "@/modules/visualizers/core/contracts";
 
 /** Settings the manifest exposes, resolved to concrete values. */
 export interface Settings {

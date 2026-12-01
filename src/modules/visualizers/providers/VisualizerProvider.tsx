@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useInstalledPlugins, visualizerKeys } from "@/hooks/useVisualizerPlugins";
-import { VisualizerContext } from "@/hooks/useVisualizer";
+import { useInstalledPlugins, visualizerKeys } from "@/modules/visualizers/hooks/useVisualizerPlugins";
+import { VisualizerContext } from "@/modules/visualizers/hooks/useVisualizer";
 import { wmmBus } from "@/events";
-import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";
+import { safeStorageGet, safeStorageSet } from "@/core/ui";
 
 const ACTIVE_PLUGIN_STORAGE_KEY = "wmm.visualizer.activePluginId";
 

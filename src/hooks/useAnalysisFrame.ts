@@ -5,9 +5,9 @@ import {
   PrecomputedFrameSource,
   type AnalysisFrame,
   type SongAnalysis,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 import { usePlayback } from "@/hooks/usePlayback";
-import { getSongAnalysisRepository } from "@/lib/visualizers/analysis/songAnalysisRepository";
+import { getSongAnalysisRepository } from "@/modules/visualizers/lib/analysis/songAnalysisRepository";
 
 /**
  * Bridges playback to `AnalysisFrame`s.

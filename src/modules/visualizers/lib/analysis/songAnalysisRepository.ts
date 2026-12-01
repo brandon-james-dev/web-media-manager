@@ -1,4 +1,4 @@
-import type { SongAnalysis, SongAnalysisRepository } from "@/core/visualizers";
+import type { SongAnalysis, SongAnalysisRepository } from "@/modules/visualizers/core";
 import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 /**

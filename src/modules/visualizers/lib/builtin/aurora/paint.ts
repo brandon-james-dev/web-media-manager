@@ -1,7 +1,7 @@
 import type {
   AnalysisFrame,
   VisualizerPalette,
-} from "@/core/visualizers/contracts";
+} from "@/modules/visualizers/core/contracts";
 import type { AnalysisState } from "./analysis";
 import { toRgba } from "./color";
 import {

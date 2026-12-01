@@ -3,12 +3,12 @@ import type {
   VisualizationApi,
   VisualizerPlugin,
   VisualizerPluginModule,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 import {
   VisualizerRuntimeError,
   type RuntimeHostContext,
   type VisualizerRuntimeHost,
-} from "@/core/visualizers/VisualizerRuntimeHost";
+} from "@/modules/visualizers/core/VisualizerRuntimeHost";
 
 /**
  * CanvasHost — loads a plugin's TypeScript/JavaScript entry as an ES module and

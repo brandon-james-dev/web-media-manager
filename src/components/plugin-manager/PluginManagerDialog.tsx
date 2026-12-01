@@ -15,7 +15,7 @@ import {
   type ManifestIssue,
   type PluginKind,
 } from "@/core/plugins";
-import { getRuntimeDescriptor } from "@/core/visualizers";
+import { getRuntimeDescriptor } from "@/modules/visualizers/core";
 import {
   useInstallPlugin,
   useStoredPlugins,
@@ -44,7 +44,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { VisualizerSelector } from "@/components/visualizer";
+import { VisualizerSelector } from "@/modules/visualizers/components";
 import { PluginThumbnail } from "./PluginThumbnail";
 import type { PluginManagerDialogProps } from "./PluginManagerDialogProps";
 

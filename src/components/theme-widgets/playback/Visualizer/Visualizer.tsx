@@ -7,7 +7,7 @@ import {
   VisualizationHost,
   VisualizerSelector,
   VisualizerSettings,
-} from "@/components/visualizer";
+} from "@/modules/visualizers/components";
 import { attrBool, attrString } from "@/core/themes";
 import { usePlayback, useVisualizer } from "@/hooks";
 import { useTranslation } from "@/i18n";

@@ -1,4 +1,4 @@
-import type { VisualizerRuntime } from "@/core/visualizers";
+import type { VisualizerRuntime } from "@/modules/visualizers/core";
 import { CanvasHost } from "./CanvasHost";
 import { ShaderHost } from "./ShaderHost";
 import {
@@ -6,7 +6,7 @@ import {
   type RuntimeHostContext,
   type RuntimeHostFactory,
   type VisualizerRuntimeHost,
-} from "@/core/visualizers/VisualizerRuntimeHost";
+} from "@/modules/visualizers/core/VisualizerRuntimeHost";
 
 /**
  * Runtime registry: the one place that maps a manifest's `runtime` to an

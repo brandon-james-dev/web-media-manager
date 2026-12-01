@@ -24,4 +24,4 @@ export type {
   SongAnalysis,
   SongAnalysisRepository,
   SongAnalysisSample,
-} from "./SongAnalysis";
+} from "@/core/contracts/SongAnalysis";

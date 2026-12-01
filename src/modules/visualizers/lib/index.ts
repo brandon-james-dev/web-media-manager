@@ -3,10 +3,10 @@ export {
   getVisualizerPalette,
   setVisualizerPalette,
   subscribeVisualizerPalette,
-} from "@/core/visualizers/paletteStore";
+} from "@/modules/visualizers/core/paletteStore";
 export {
   VisualizerRuntimeError,
   type RuntimeHostContext,
   type RuntimeHostFactory,
   type VisualizerRuntimeHost,
-} from "@/core/visualizers/VisualizerRuntimeHost";
+} from "@/modules/visualizers/core/VisualizerRuntimeHost";

@@ -3,7 +3,7 @@ import type {
   VisualizationApi,
   VisualizerPalette,
   VisualizerPlugin,
-} from "@/core/visualizers/contracts";
+} from "@/modules/visualizers/core/contracts";
 import { createAnalysisState } from "./analysis";
 import {
   paintBlob,

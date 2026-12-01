@@ -2,7 +2,7 @@ import {
   ANALYSIS_FFT_SIZE,
   type SongAnalysis,
   type SongAnalysisSample,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 
 /** Samples stored per second of audio. 20 Hz is smooth enough to interpolate. */
 export const SONG_ANALYSIS_RATE = 20;

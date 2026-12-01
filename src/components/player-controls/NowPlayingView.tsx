@@ -37,9 +37,9 @@ import {
   VisualizationHost,
   VisualizerSelector,
   VisualizerSettings,
-} from "@/components/visualizer";
+} from "@/modules/visualizers/components";
 import { useVisualizer } from "@/hooks";
-import { setVisualizerPalette } from "@/core/visualizers";
+import { setVisualizerPalette } from "@/modules/visualizers/core";
 import { NowPlayingBackdrop } from "./NowPlayingBackdrop";
 import { SyncedLyricsView } from "@/components/lyrics-view";
 import { parseLrc } from "@/core/lyrics";

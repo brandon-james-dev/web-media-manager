@@ -102,6 +102,21 @@ A module is a **vertical slice**: `src/modules/<feature>/` holds that feature's
 added or expanded inside one folder rather than spread across the top-level
 layers.
 
+A module may contain **any folder found at the root of `src`** — `assets`,
+`components`, `core`, `dto`, `events`, `hooks`, `i18n`, `kernel`, `layout`,
+`lib`, `models`, `pages`, `providers`, `styles`, `workers` — declared in
+`MODULE_FOLDERS`. Its `index.ts` is its only public API: code outside the module
+imports `@/modules/<id>` and nothing deeper, so the surface a component may
+reach is exactly what that file exports.
+
+`src/modules/registry.ts` holds `APP_MODULES`, the boot list. Commenting out an
+entry drops that feature for the run — the debug switch — with no code deletion
+and no runtime toggle to reset.
+
+`src/modules/modules.test.ts` enforces the boundary: module folders must be
+`src` root folders, every module needs an `index.ts`, cross-module imports must
+use the public API, and `APP_MODULES` may only name modules that exist.
+
 ### `src/core/ports` — the platform seam
 
 Each port is a module-level provider slot with a getter and a setter:

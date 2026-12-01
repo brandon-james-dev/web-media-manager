@@ -1,4 +1,4 @@
-import type { AnalysisFrame } from "@/core/visualizers/contracts";
+import type { AnalysisFrame } from "@/modules/visualizers/core/contracts";
 import { BANDS } from "./types";
 
 /**

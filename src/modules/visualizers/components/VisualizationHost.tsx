@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 
 import type { PluginSettingsValues } from "@/core/plugins";
-import type { VisualizationApi } from "@/core/visualizers";
+import type { VisualizationApi } from "@/modules/visualizers/core";
 import {
   useAnalysisFrameReader,
   useLoadedPlugin,
@@ -13,7 +13,7 @@ import {
 import {
   getVisualizerPalette,
   type VisualizerRuntimeHost,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useIsTv } from "@/hooks/useIsMobile";
@@ -29,7 +29,7 @@ import {
   TV_INITIAL_RENDER_SCALE,
   TV_MIN_RENDER_SCALE,
   type RenderScaleState,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 
 /**
  * Owns the canvas and the plugin lifecycle.

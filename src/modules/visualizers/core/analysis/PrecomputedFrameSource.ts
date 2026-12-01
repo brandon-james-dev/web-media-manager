@@ -4,7 +4,7 @@ import {
   resetAnalysisFrame,
   type AnalysisFrame,
 } from "@/core/contracts/AnalysisFrame";
-import type { SongAnalysis } from "../contracts/SongAnalysis";
+import type { SongAnalysis } from "@/core/contracts/SongAnalysis";
 
 /**
  * Turns a stored `SongAnalysis` into `AnalysisFrame`s.

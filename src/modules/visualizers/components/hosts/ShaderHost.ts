@@ -1,12 +1,12 @@
 import {
   ANALYSIS_FFT_SIZE,
   type AnalysisFrame,
-} from "@/core/visualizers";
+} from "@/modules/visualizers/core";
 import {
   VisualizerRuntimeError,
   type RuntimeHostContext,
   type VisualizerRuntimeHost,
-} from "@/core/visualizers/VisualizerRuntimeHost";
+} from "@/modules/visualizers/core/VisualizerRuntimeHost";
 
 /**
  * ShaderHost — compiles a plugin's GLSL fragment shader and renders it to a
