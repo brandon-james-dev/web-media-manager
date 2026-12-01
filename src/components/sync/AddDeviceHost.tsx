@@ -6,7 +6,7 @@ import { commandDispatcher } from "@/events";
 import { notification$ } from "@/events/notification-events";
 import { useSync } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { DevicePromptOrchestrator } from "@/lib/sync";
+import { DevicePromptOrchestrator } from "@/core/sync";
 
 interface AddDeviceContextValue {
   openAddDevice(): void;

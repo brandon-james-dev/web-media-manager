@@ -1,5 +1,5 @@
 import type { MusicSource, Playlist } from "@/models";
-import type { IRepository } from "@/lib/persistence";
+import type { IRepository } from "@/kernel";
 
 /**
  * Playlist store port: the persistence subset the core playlist functions

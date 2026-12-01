@@ -1,6 +1,6 @@
 import { getArtworkForSong } from "@/lib/metadata/artwork/getArtworkForSong";
-import type { IPicture } from "@/lib/contracts/IPicture";
-import type { ArtworkType } from "@/lib/contracts/ArtworkType";
+import type { IPicture } from "@/kernel/artwork/IPicture";
+import type { ArtworkType } from "@/kernel/artwork/ArtworkType";
 
 export interface CoverArtResult {
   songId: string;

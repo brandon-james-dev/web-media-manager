@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useTranslation } from "@/i18n";
 import type { WmmResourceKey } from "@/i18n";
-import { attrRef, attrString } from "../../attributes";
+import { attrRef, attrString } from "@/core/themes/componentModel/attributes";
 import type { ElementProps } from "../elementProps";
 import { useThemeRender } from "../ThemeRenderContext";
 

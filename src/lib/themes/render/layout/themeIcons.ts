@@ -36,7 +36,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { IconName } from "../../componentModel/iconNames";
+import type { IconName } from "@/core/themes/componentModel/iconNames";
 
 /**
  * The vector icon each `@icon/...` name draws. Every name in the host set

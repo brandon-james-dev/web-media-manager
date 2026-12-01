@@ -2,7 +2,7 @@ import type { AppNotificationEvent } from "@/events/notification-events";
 import { useTranslation } from "@/i18n";
 import { ItemContent } from "../ui/item";
 import { Progress } from "../ui/progress";
-import type { ProgressPayload } from "@/lib/background-jobs/callbacks";
+import type { ProgressPayload } from "@/core/jobs";
 import type { BackgroundJobState } from "@/events/background-job-events";
 
 type BulkImportPayload = {

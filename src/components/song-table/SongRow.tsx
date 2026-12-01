@@ -1,6 +1,6 @@
 import React from "react";
 import type { Song } from "@/models";
-import type { SortableColumn } from "@/lib/persistence";
+import type { SortableColumn } from "@/core/browsing";
 import { OfflineCell } from "./OfflineCell";
 
 export const SongRow = React.memo(function SongRow({

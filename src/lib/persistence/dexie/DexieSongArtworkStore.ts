@@ -1,5 +1,5 @@
 import type { SongArtwork } from "@/models";
-import type { ArtworkType } from "../../contracts";
+import type { ArtworkType } from "@/kernel/contracts";
 import type { ISongArtworkStore } from "../ISongArtworkStore";
 import { getWmmMusicDb, type WmmMusicDb } from "./WmmMusicDb";
 

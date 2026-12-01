@@ -57,7 +57,7 @@ const resolveStoredArtwork: SongArtworkResolver = async (song) => {
   try {
     const [{ getPictureOfType }, { ArtworkType }] = await Promise.all([
       import("@/core/media"),
-      import("@/lib/contracts"),
+      import("@/kernel/contracts"),
     ]);
     const picture = await getPictureOfType(song.id, ArtworkType.FrontCover);
     return picture?.data ?? null;

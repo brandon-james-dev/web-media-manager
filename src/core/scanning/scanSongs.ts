@@ -2,7 +2,7 @@ import type { Song } from "@/models";
 import { readSongFiles } from "@/lib/metadata/reader/readSongFiles";
 import { importSongs } from "@/lib/metadata/reader/importSongs";
 import { isPlaylistFile } from "@/lib/playlists";
-import type { IMetadataReader } from "@/lib/contracts/IMetadataReader";
+import type { IMetadataReader } from "@/kernel/contracts/IMetadataReader";
 import { ensureStore } from "./ensureStore";
 import { importPlaylists } from "./importPlaylists";
 

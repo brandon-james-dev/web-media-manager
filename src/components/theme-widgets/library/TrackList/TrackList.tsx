@@ -10,8 +10,8 @@ import type { IRNode } from "@/core/themes";
 import { wmmBus } from "@/events";
 import { usePlayback, useSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { compareDiscThenTrack, selectors } from "@/lib/persistence";
-import type { SortableColumn } from "@/lib/persistence";
+import { compareDiscThenTrack, selectors } from "@/core/browsing";
+import type { SortableColumn } from "@/core/browsing";
 import {
   useThemeLayoutSnapshot,
   useThemeRender,

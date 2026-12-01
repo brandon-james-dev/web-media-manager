@@ -3,7 +3,7 @@ import {
   createAnalysisFrame,
   resetAnalysisFrame,
   type AnalysisFrame,
-} from "../contracts/AnalysisFrame";
+} from "@/core/contracts/AnalysisFrame";
 
 /** Frequency bands the shader/canvas plugins receive as scalar uniforms. */
 const BANDS = {

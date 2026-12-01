@@ -1,11 +1,11 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { ReferenceKind } from "../../componentModel";
-import { THEME_IR_VERSION } from "../../ir";
-import type { IRColor, IRNode, IRStyle, ThemeIR } from "../../ir";
-import { validateThemePackage } from "../../pipeline";
-import { classicBlueDesktop } from "../../testing/classicBlueDesktop";
-import { classicBlueTheme } from "../../testing/classicBlueTheme";
+import { ReferenceKind } from "@/core/themes/componentModel";
+import { THEME_IR_VERSION } from "@/core/themes/ir";
+import type { IRColor, IRNode, IRStyle, ThemeIR } from "@/core/themes/ir";
+import { validateThemePackage } from "@/core/themes/pipeline";
+import { classicBlueDesktop } from "@/lib/themes/testing/classicBlueDesktop";
+import { classicBlueTheme } from "@/lib/themes/testing/classicBlueTheme";
 import { buildThemeStylesheet } from "./buildThemeStylesheet";
 
 const manifest = {

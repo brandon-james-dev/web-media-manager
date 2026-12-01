@@ -1,4 +1,4 @@
-import type { IRValue, ThemeIR } from "../../../ir";
+import type { IRValue, ThemeIR } from "@/core/themes/ir";
 import { serializeTextStyle } from "../serializeValues";
 import { referenceOf } from "./irValues";
 import type { StyleContext } from "./styleContext";

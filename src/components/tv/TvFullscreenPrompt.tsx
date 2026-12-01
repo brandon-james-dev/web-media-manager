@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useIsTv } from "@/hooks/useIsMobile";
-import { isHostedShell } from "@/lib/tv/detectTv";
+import { isHostedShell } from "@/core/ui";
 
 const DISMISSED_KEY = "wmm.tv-fullscreen-dismissed";
 

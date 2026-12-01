@@ -5,11 +5,11 @@ import { Checkbox } from "../ui/checkbox";
 import type {
   IOnlineAlbumMetadata,
   IOnlineAlbumTrack,
-} from "@/lib/metadata-providers/online/IOnlineAlbumMetadata";
-import { MetadataProvider } from "@/lib/metadata-providers/online/MetadataProvider";
+} from "@/core/searching";
+import { MetadataProvider } from "@/core/searching";
 import { getMetadataProviderRegistry } from "@/core/ports";
 import { useMetadataProviderSelection, useMetadataProviders } from "@/hooks";
-import { buildMetadataSearchQuery } from "@/lib/metadata-providers/online/buildMetadataSearchQuery";
+import { buildMetadataSearchQuery } from "@/core/searching";
 import { useTranslation } from "@/i18n";
 import type { AlbumOnlineSearchPanelProps } from "./AlbumOnlineSearchPanelProps";
 import { OnlineSearchQueryForm } from "./OnlineSearchQueryForm";

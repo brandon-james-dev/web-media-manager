@@ -1,6 +1,6 @@
 import type { Song, MusicSource } from "@/models";
-import type { IMetadataStore } from "../../contracts";
-import type { MetadataRating } from "../../metadata/Metadata";
+import type { IMetadataStore } from "@/core/ports";
+import type { MetadataRating } from "@/kernel/metadata/Metadata";
 import { TagLibMetadataWriter } from "../../metadata/writer";
 import type { DataChangedCallback, IRepository } from "..";
 import type { QueryOptions } from "../QueryOptions";
@@ -8,7 +8,7 @@ import {
   isLocalSource,
   resolveLocalSongFolder,
 } from "@/core/contracts/sources";
-import type { DataSourceResult } from "../DataSourceResult";
+import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 export class FileSystemMetadataStore implements IMetadataStore {
   private backingStore?: IMetadataStore;

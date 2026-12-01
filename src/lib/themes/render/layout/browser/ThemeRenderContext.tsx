@@ -5,8 +5,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
-import type { FormFactor } from "../../../componentModel";
-import type { ThemeIR } from "../../../ir";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { ThemeIR } from "@/core/themes/ir";
 import type { ThemeImageResolver, ThemeStylesheet } from "../../styles";
 import type { LayoutAnalysis } from "../layoutAnalysis";
 import type {

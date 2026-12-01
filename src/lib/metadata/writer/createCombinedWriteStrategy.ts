@@ -1,5 +1,6 @@
 import type { Song } from "@/models/Song";
-import type { IMetadataWriteStrategy, ITagData } from "../../contracts";
+import type { ITagData } from "@/kernel/contracts";
+import type { IMetadataWriteStrategy } from "@/core/ports";
 
 export function createCombinedWriteStrategy(
   ...strategies: IMetadataWriteStrategy[]

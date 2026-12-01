@@ -1,5 +1,5 @@
-import type { FormFactor } from "../../../componentModel";
-import { PALETTE_VARIABLES } from "../../../runtime";
+import type { FormFactor } from "@/core/themes/componentModel";
+import { PALETTE_VARIABLES } from "@/lib/themes/runtime";
 import { rule } from "./cssRules";
 
 /**

@@ -1,10 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { beforeEach, describe, expect, it } from "vitest";
-import type {
-  InstalledTheme,
-  PackageFileRecord,
-  ThemeStore,
-} from "@/core/ports";
+import type { PackageFileRecord } from "@/core/ports";
+import type { InstalledTheme, ThemeStore } from "@/core/themes";
 import { classicBlueDesktop } from "@/lib/themes/testing/classicBlueDesktop";
 import { classicBlueTheme } from "@/lib/themes/testing/classicBlueTheme";
 import { ThemeInstallChange, ThemeManager, isSafeMode } from "./ThemeManager";

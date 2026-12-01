@@ -19,7 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { Slider } from "@/components/ui/slider";
 import { RepeatState, ShuffleState, usePlayback } from "@/hooks/usePlayback";
 import { useOfflineSongs } from "@/hooks/useOfflineSongs";
@@ -37,7 +37,7 @@ import { useTranslation } from "@/i18n";
 import { useIsCompact, useIsTv } from "@/hooks/useIsMobile";
 import { useNowPlayingUi } from "@/hooks/useNowPlayingUi";
 import { isBackgroundClick } from "@/components/player-controls/backgroundClick";
-import { formatTrackDuration } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
 import { cn } from "cn";
 import { NowPlayingView } from "./NowPlayingView";
 

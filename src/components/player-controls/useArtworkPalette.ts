@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getPictureOfType } from "@/core/media";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 
 export interface ArtworkPalette {
   primary: string;

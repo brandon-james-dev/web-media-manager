@@ -1,6 +1,6 @@
 import { uuidv7 } from "uuidv7";
 import type { MusicSource, PluginMusicSource } from "@/models";
-import { ArtworkType } from "@/lib/contracts";
+import { ArtworkType } from "@/kernel/contracts";
 import type { Song } from "@/models/Song";
 import type { MusicSourceCapabilities } from "@/core/contracts";
 import { sourceUri } from "@/core/contracts/sources";
@@ -8,8 +8,8 @@ import type { PluginSourceProviderDescriptor } from "@/core/plugins";
 import { getJobService, type WorkerProgress } from "@/core/jobs";
 import { getSourcesStore } from "@/core/ports";
 import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
-import { expandHeaders } from "@/lib/plugins/expandTemplate";
-import { resolvePluginAuthHeaderForProvider, beginPluginOAuth } from "@/lib/metadata-providers/plugin/pluginOAuth";
+import { expandHeaders } from "@/core/plugins/expandTemplate";
+import { resolvePluginAuthHeaderForProvider, beginPluginOAuth } from "@/core/plugins/pluginOAuth";
 import type {
   IJobHandle,
   IMusicSourceStrategy,

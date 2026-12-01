@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { THEME_IR_VERSION, derivePalette } from "../ir";
-import type { ThemeIR } from "../ir";
+import { THEME_IR_VERSION, derivePalette } from "@/core/themes/ir";
+import type { ThemeIR } from "@/core/themes/ir";
 import {
   PALETTE_VARIABLES,
   buildThemeTokens,
   resolveColorScheme,
   themeFontFaces,
   themeFontFamilyName,
-} from "./buildThemeTokens";
+} from "@/lib/themes/runtime/buildThemeTokens";
 
 function themeIr(overrides: Partial<ThemeIR> = {}): ThemeIR {
   return {

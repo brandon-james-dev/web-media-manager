@@ -13,7 +13,7 @@ import type {
   ITagData,
   IAudioProperties,
   IMetadata,
-} from "@/lib/contracts";
+} from "@/kernel/contracts";
 import { mapProperties, mapTags } from "./mapTaglib";
 
 export class TagLibMetadataReader implements IMetadataReader {

@@ -1,6 +1,6 @@
 import { AlbumArtImage } from "@/components/album-art-image";
 import { TvTrackList } from "@/components/tv/TvTrackList";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { Play } from "lucide-react";
 import { wmmBus } from "@/events";
 import type { Song } from "@/models";

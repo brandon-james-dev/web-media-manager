@@ -1,5 +1,5 @@
 import type { SongArtwork } from "@/models";
-import type { ArtworkType } from "../contracts";
+import type { ArtworkType } from "@/kernel/contracts";
 
 export interface ISongArtworkStore {
   getBySong(songId: string): Promise<SongArtwork[]>;

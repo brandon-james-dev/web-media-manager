@@ -41,8 +41,8 @@ import {
   beginPluginOAuth,
   clearPluginOAuthTokens,
   hasPluginOAuthTokens,
-} from "@/lib/metadata-providers/plugin/pluginOAuth";
-import { pluginSettingValues } from "@/lib/metadata-providers/plugin/pluginRequest";
+} from "@/core/plugins";
+import { pluginSettingValues } from "@/core/plugins";
 import type { PluginSettingsDialogProps } from "./PluginSettingsDialogProps";
 
 function formatNumber(value: number, step: number): string {

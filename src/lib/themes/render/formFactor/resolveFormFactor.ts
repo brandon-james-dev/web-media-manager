@@ -1,4 +1,4 @@
-import { FormFactor } from "../../componentModel";
+import { FormFactor } from "@/core/themes/componentModel";
 
 /**
  * Everything the form-factor resolver needs. The caller gathers the viewport

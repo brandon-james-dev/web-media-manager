@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "../ui/button";
-import type { IOnlineMetadata } from "@/lib/metadata-providers/online/IOnlineMetadata";
-import { MetadataProvider } from "@/lib/metadata-providers/online/MetadataProvider";
+import type { IOnlineMetadata } from "@/core/searching";
+import { MetadataProvider } from "@/core/searching";
 import { getMetadataProviderRegistry } from "@/core/ports";
 import { useMetadataProviderSelection, useMetadataProviders } from "@/hooks";
-import { buildMetadataSearchQuery } from "@/lib/metadata-providers/online/buildMetadataSearchQuery";
+import { buildMetadataSearchQuery } from "@/core/searching";
 import type { MetadataPicture } from "@/core/contracts";
 import { useTranslation } from "@/i18n";
 import type { OnlineSearchPanelProps } from "./OnlineSearchPanelProps";

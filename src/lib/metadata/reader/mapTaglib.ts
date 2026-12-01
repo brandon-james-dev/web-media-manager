@@ -1,6 +1,6 @@
 import type { AudioProperties, ExtendedTag } from "taglib-wasm/simple";
 
-import type { IAudioProperties, ITagData } from "@/lib/contracts";
+import type { IAudioProperties, ITagData } from "@/kernel/contracts";
 import { splitTimedLyrics } from "@/lib/lyrics";
 
 function first(value: string[] | string | undefined): string | undefined {

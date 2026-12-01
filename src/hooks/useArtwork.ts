@@ -1,7 +1,7 @@
 import { ThumbnailSize } from "../lib/metadata/artwork/resizeBitmap";
 import { useState, useEffect } from "react";
 import { getPictureOfType } from "@/core/media";
-import { ArtworkType, type IPicture } from "../lib/contracts";
+import { ArtworkType, type IPicture } from "@/kernel/contracts";
 
 export function useArtwork(
   songId: string,

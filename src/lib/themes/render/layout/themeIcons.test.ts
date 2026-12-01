@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ICON_NAMES } from "../../componentModel/iconNames";
+import { ICON_NAMES } from "@/core/themes/componentModel/iconNames";
 import { ICON_SWAPS, resolveThemeIcon, THEME_ICONS } from "./themeIcons";
 
 describe("THEME_ICONS", () => {

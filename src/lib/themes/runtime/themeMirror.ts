@@ -1,9 +1,9 @@
-import type { FormFactor } from "../componentModel";
-import { THEME_IR_VERSION } from "../ir";
-import type { ThemeIR } from "../ir";
-import type { ColorScheme } from "../package";
-import { buildThemeTokens } from "./buildThemeTokens";
-import type { ThemeTokens } from "./buildThemeTokens";
+import type { FormFactor } from "@/core/themes/componentModel";
+import { THEME_IR_VERSION } from "@/core/themes/ir";
+import type { ThemeIR } from "@/core/themes/ir";
+import type { ColorScheme } from "@/core/themes/package";
+import { buildThemeTokens } from "@/lib/themes/runtime/buildThemeTokens";
+import type { ThemeTokens } from "@/lib/themes/runtime/buildThemeTokens";
 
 /**
  * The localStorage key the active theme's tokens are mirrored under, so the

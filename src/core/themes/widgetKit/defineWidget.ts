@@ -1,11 +1,11 @@
-import { COMMON_ATTRIBUTES } from "@/lib/themes/componentModel/commonAttributes";
+import { COMMON_ATTRIBUTES } from "@/core/themes/componentModel/commonAttributes";
 import {
   NO_CHILDREN,
   THEME_SPEC_VERSION,
-} from "@/lib/themes/componentModel/constants";
-import { ElementCategory } from "@/lib/themes/componentModel/elementCategory";
-import type { ChildRule, ElementDef } from "@/lib/themes/componentModel/types";
-import { WIDGET_ATTRIBUTES } from "@/lib/themes/componentModel/widgetAttributes";
+} from "@/core/themes/componentModel/constants";
+import { ElementCategory } from "@/core/themes/componentModel/elementCategory";
+import type { ChildRule, ElementDef } from "@/core/themes/componentModel/types";
+import { WIDGET_ATTRIBUTES } from "@/core/themes/componentModel/widgetAttributes";
 
 /**
  * What a widget's `definition.ts` writes: the element name, its own

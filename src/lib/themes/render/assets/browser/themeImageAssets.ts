@@ -1,5 +1,5 @@
 import { mimeTypeOf } from "@/lib/packages";
-import type { IRImage, IRNode, IRValue, ThemeIR } from "../../../ir";
+import type { IRImage, IRNode, IRValue, ThemeIR } from "@/core/themes/ir";
 import { escapeUrl } from "../../styles/serializeValues";
 import type {
   ResolvedThemeImage,

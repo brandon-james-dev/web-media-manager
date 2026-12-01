@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IRNode, IRValue } from "../../ir";
+import type { IRNode, IRValue } from "@/core/themes/ir";
 import {
   clampPanelWidth,
   PANEL_MAX_WIDTH,

@@ -1,7 +1,7 @@
-import { getElementDef } from "@/lib/themes/componentModel";
-import type { Size } from "@/lib/themes/componentModel/types";
-import type { IRNode } from "@/lib/themes/ir";
-import { resolveWidgetMinSize } from "@/lib/themes/render/layout/widgetSize";
+import { getElementDef } from "@/core/themes/componentModel";
+import type { Size } from "@/core/themes/componentModel/types";
+import type { IRNode } from "@/core/themes/ir";
+import { resolveWidgetMinSize } from "./componentModel/widgetSize";
 
 /**
  * The minimum size a layout node's element declares for it. A definition

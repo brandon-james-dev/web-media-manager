@@ -1,4 +1,4 @@
-import { fnv1aBase36 } from "../../runtime/hash";
+import { fnv1aBase36 } from "@/lib/themes/runtime/hash";
 
 /**
  * The host-generated class name of one theme style or layout node. The name

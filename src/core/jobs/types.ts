@@ -10,6 +10,8 @@
  * stripped of the browser-only WorkerPool and kept free of RxJS.
  */
 
+export type ProgressPayload = WorkerProgress;
+
 export type WorkerJobState =
   "pending" | "running" | "completed" | "failed" | "canceled";
 

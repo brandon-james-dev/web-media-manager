@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ElementCategory, LAYOUT_ELEMENTS } from "@/lib/themes/componentModel";
 import registrySource from "./index.ts?raw";
 
 const WIDGET_KIT_SOURCES = [
@@ -13,6 +12,10 @@ const DEFINITION_SOURCES = import.meta.glob("./*/*/definition.ts", {
   import: "default",
   eager: true,
 }) as Record<string, string>;
+
+const DEFINITION_MODULES = import.meta.glob("./*/*/definition.ts", {
+  eager: true,
+}) as Record<string, Record<string, unknown>>;
 
 const WIDGET_COMPONENTS = import.meta.glob("./*/*/*.tsx", { eager: false });
 
@@ -40,6 +43,35 @@ function specifiersOf(source: string): string[] {
   );
 }
 
+/** The element name each definition module declares, read from its export. */
+function declaredNames(): string[] {
+  const names: string[] = [];
+  for (const [path, module] of Object.entries(DEFINITION_MODULES)) {
+    const def = Object.values(module).find(
+      (value) =>
+        typeof value === "object" &&
+        value !== null &&
+        typeof (value as { name?: unknown }).name === "string" &&
+        "category" in value
+    ) as { name: string } | undefined;
+    expect(def, path).toBeDefined();
+    names.push(def!.name);
+  }
+  return names.sort();
+}
+
+/** The keys of the `THEME_WIDGET_ELEMENTS` record in the registry source. */
+function registeredElementNames(): string[] {
+  const start = registrySource.indexOf("export const THEME_WIDGET_ELEMENTS");
+  expect(start).toBeGreaterThan(-1);
+  const block = registrySource.slice(start);
+  const end = block.indexOf("\n};");
+  expect(end).toBeGreaterThan(-1);
+  return [...block.slice(0, end).matchAll(/^\s{2}(\w+):/gm)]
+    .map((match) => match[1])
+    .sort();
+}
+
 describe("theme widget definitions", () => {
   it("imports only the widget kit barrel", () => {
     const paths = Object.keys(DEFINITION_SOURCES);
@@ -57,13 +89,13 @@ describe("theme widget definitions", () => {
       expect(specifiers.length).toBeGreaterThan(0);
       for (const specifier of specifiers) {
         if (specifier === "./defineWidget") continue;
-        expect(specifier).toMatch(/^@\/lib\/themes\/componentModel\/\w+$/);
-        expect(specifier).not.toBe("@/lib/themes/componentModel");
+        expect(specifier).toMatch(/^@\/core\/themes\/componentModel\/\w+$/);
+        expect(specifier).not.toBe("@/core/themes/componentModel");
         expect(specifier).not.toBe("@/core/themes");
         for (const leaf of FORBIDDEN_LEAVES) {
           expect(specifier).not.toContain(leaf);
         }
-        expect(specifier).not.toBe("@/lib/themes/componentModel/index");
+        expect(specifier).not.toBe("@/core/themes/componentModel/index");
       }
     }
   });
@@ -94,13 +126,13 @@ describe("theme widget definitions", () => {
     const folders = Object.keys(DEFINITION_SOURCES)
       .map((path) => path.split("/").at(-2) ?? "")
       .sort();
-    const declared = Object.entries(LAYOUT_ELEMENTS)
-      .filter(([, def]) => def.category === ElementCategory.Widget)
-      .map(([name]) => name)
-      .sort();
-    expect(folders).toEqual(declared);
-    for (const name of declared) {
+    expect(folders).toEqual(declaredNames());
+    for (const name of declaredNames()) {
       expect(registrySource, name).toContain(`${name}: Theme${name},`);
     }
+  });
+
+  it("registers every widget element definition", () => {
+    expect(registeredElementNames()).toEqual(declaredNames());
   });
 });

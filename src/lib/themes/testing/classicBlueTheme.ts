@@ -10,7 +10,7 @@
  * ```
  * @example
  * ```ts
- * import { parseThemeXml } from "@/lib/themes/parser";
+ * import { parseThemeXml } from "@/core/themes/parser";
  * import { CLASSIC_BLUE_THEME_FILE, classicBlueTheme } from "@/lib/themes/testing/classicBlueTheme";
  *
  * const { root } = parseThemeXml(classicBlueTheme, {

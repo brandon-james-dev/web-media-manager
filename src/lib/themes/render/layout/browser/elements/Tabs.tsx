@@ -8,8 +8,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import type { IconName } from "../../../../componentModel/iconNames";
-import { attrBool, attrRef, attrString } from "../../attributes";
+import type { IconName } from "@/core/themes/componentModel/iconNames";
+import { attrBool, attrRef, attrString } from "@/core/themes/componentModel/attributes";
 import { FILL_PLACEMENT } from "../../layoutStyle";
 import { THEME_ICONS } from "../../themeIcons";
 import type { ElementProps } from "../elementProps";

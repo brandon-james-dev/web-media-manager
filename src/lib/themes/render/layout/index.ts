@@ -27,8 +27,8 @@ export {
   elementCategory,
   isWidget,
   readAttr,
-} from "./attributes";
-export { resolveWidgetMinSize } from "./widgetSize";
+} from "@/core/themes/componentModel/attributes";
+export { resolveWidgetMinSize } from "@/core/themes/componentModel/widgetSize";
 export {
   commonStyle,
   FILL_PLACEMENT,

@@ -15,12 +15,12 @@ import { i18n, useTranslation } from "@/i18n";
 import {
   clearPluginOAuthTokens,
   hasPluginOAuthTokens,
-} from "@/lib/metadata-providers/plugin/pluginOAuth";
+} from "@/core/plugins";
 import type {
   IMusicSourceStrategy,
   MusicSourceConfigField,
   MusicSourceProbe,
-} from "@/lib/sources";
+} from "@/core/sources";
 
 export interface MusicSourceConfigFormProps {
   strategy: IMusicSourceStrategy;

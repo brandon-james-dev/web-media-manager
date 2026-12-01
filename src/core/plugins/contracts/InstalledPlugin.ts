@@ -2,7 +2,7 @@ import type {
   PluginSettingsValues,
   VisualizerPluginManifest,
 } from "./PluginManifest";
-import type { VisualizerPluginModule } from "@/core/visualizers/contracts";
+import type { VisualizerPluginModule } from "./VisualizerPlugin";
 
 /**
  * An installed plugin row. The manifest is denormalized onto the row so the

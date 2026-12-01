@@ -4,7 +4,7 @@ import type { PluginSourceProviderDescriptor } from "@/core/plugins";
 import { allMusicSourceStrategies, musicSourceStrategies } from ".";
 import { getPluginSourceProvider } from "./plugin/pluginSourceRegistry";
 import { PluginSourceStrategy } from "./plugin/PluginSourceStrategy";
-import { resolvePluginAuthHeaderForProvider } from "@/lib/metadata-providers/plugin/pluginOAuth";
+import { resolvePluginAuthHeaderForProvider } from "@/core/plugins/pluginOAuth";
 import type { IMusicSourceStrategy } from "./IMusicSourceStrategy";
 
 /**

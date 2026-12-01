@@ -1,5 +1,5 @@
 import type { PackageFileRecord } from "@/core/ports/packageFiles";
-import type { VisualizerPluginStore } from "@/core/ports/visualizers";
+import type { VisualizerPluginStore } from "./pluginStore";
 import {
   PLUGIN_MANIFEST_FILE,
   type InstalledPlugin,
@@ -8,7 +8,7 @@ import {
   type PluginSettingsValues,
   type VisualizerPluginManifest,
 } from "./contracts";
-import type { VisualizerPluginModule } from "@/core/visualizers";
+import type { VisualizerPluginModule } from "./contracts/VisualizerPlugin";
 import { coerceSettingsValues, getDefaultSettings } from "./manifest/settings";
 import {
   parsePluginManifestJson,

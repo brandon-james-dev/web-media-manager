@@ -18,6 +18,6 @@ export {
   ThemeTokenApplier,
   applyColorSchemeClass,
   getRootTokenApplier,
-} from "./applyThemeTokens";
-export { applyThemeMirrorAtBoot } from "./bootThemeMirror";
-export { ThemeFontLoader } from "./themeFontLoader";
+} from "@/lib/themes/runtime/browser/applyThemeTokens";
+export { applyThemeMirrorAtBoot } from "@/lib/themes/runtime/browser/bootThemeMirror";
+export { ThemeFontLoader } from "@/lib/themes/runtime/browser/themeFontLoader";

@@ -17,8 +17,8 @@ import {
   readPath,
   readStringField,
   readYearField,
-} from "./pluginRequest";
-import { resolvePluginAuthHeaderForProvider } from "./pluginOAuth";
+} from "@/core/plugins/pluginRequest";
+import { resolvePluginAuthHeaderForProvider } from "@/core/plugins/pluginOAuth";
 
 /** Maps one album record through the manifest's field map. */
 function mapAlbum(

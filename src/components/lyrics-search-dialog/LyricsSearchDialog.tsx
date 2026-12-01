@@ -25,7 +25,7 @@ import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import { SplitButton } from "../split-button/SplitButton";
 import { useTranslation } from "@/i18n";
-import { formatTrackDuration } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
 import { rankLyricsResults, searchLyrics } from "@/core/lyrics";
 import type { IRankedLyricsResult } from "@/core/lyrics";
 import { useLyricsProviders } from "@/hooks";

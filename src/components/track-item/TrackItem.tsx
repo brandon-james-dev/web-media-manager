@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { SongContextMenu } from "@/components/song-context-menu";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { MoreHorizontal, Pause, Play } from "lucide-react";
 import { cn } from "cn";
-import { formatTrackDuration } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
 import type { TrackItemProps } from "./TrackItemProps";
 import { ExplicitBadge } from "@/components/explicit-badge";
 import { FavoriteButton } from "@/components/favorite-button";

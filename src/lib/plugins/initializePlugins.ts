@@ -4,6 +4,8 @@ import {
   setLyricsProviderRegistryProvider,
   setMetadataProviderRegistryProvider,
 } from "@/core/ports";
+import { setPluginManagerProvider } from "@/core/plugins/pluginManagerPort";
+import { getPluginManager } from "@/lib/plugins/getPluginManager";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
 import { registerBuiltinLyricsProviders } from "@/lib/lyrics-providers/registerBuiltinLyricsProviders";
 import { refreshPluginMetadataProviders } from "@/lib/metadata-providers/plugin/refreshPluginMetadataProviders";
@@ -35,6 +37,10 @@ export async function initializePlugins(): Promise<void> {
   const metadataProviderRegistry = createMetadataProviderRegistry();
   registerBuiltinMetadataProviders(metadataProviderRegistry);
   setMetadataProviderRegistryProvider(() => metadataProviderRegistry);
+
+  // Core's plugin helpers read the manager through this port, so it must be
+  // bound before any plugin OAuth or settings call.
+  setPluginManagerProvider(getPluginManager);
 
   try {
     await ensureExampleVisualizers();

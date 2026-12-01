@@ -1,12 +1,12 @@
 import { ratingsForFavorite } from "../../metadata/rating";
 import type { Song } from "@/models/Song";
-import type { IMetadataStore } from "../../contracts";
+import type { IMetadataStore } from "@/core/ports";
 import type { DexieMetadataStore } from "../dexie";
 import type { FileSystemMetadataStore } from "../file";
 import type { DataChangedCallback } from "..";
 import type { MusicSource } from "@/models";
 import type { QueryOptions } from "../QueryOptions";
-import type { DataSourceResult } from "../DataSourceResult";
+import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /**
  * This store uses both the file system and Dexie. It resolves retrieval and delete to Dexie, but

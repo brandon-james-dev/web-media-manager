@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createCombinedWriteStrategy } from "@/lib/metadata/writer/createCombinedWriteStrategy";
-import type { IMetadataWriteStrategy } from "@/lib/contracts";
+import type { IMetadataWriteStrategy } from "@/core/ports";
 import type { Song } from "@/models";
 
 function makeSong(partial: Partial<Song> = {}): Song {

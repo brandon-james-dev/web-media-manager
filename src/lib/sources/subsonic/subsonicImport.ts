@@ -23,7 +23,7 @@ import { getSubsonicSecret } from "./subsonicSecrets";
 import { getStore } from "@/core/system";
 import { getPlaylistStore } from "@/core/ports";
 import { parseSourceUri, sourceUri } from "@/core/contracts/sources";
-import { ArtworkType } from "@/lib/contracts";
+import { ArtworkType } from "@/kernel/contracts";
 import { serializeLrc } from "@/lib/lyrics/lrc";
 
 /** The Open Subsonic `<song>`/`<child>` shape we read. */

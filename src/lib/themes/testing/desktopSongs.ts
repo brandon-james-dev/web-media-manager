@@ -11,7 +11,7 @@
  * ```
  * @example
  * ```ts
- * import { parseThemeXml } from "@/lib/themes/parser";
+ * import { parseThemeXml } from "@/core/themes/parser";
  * import { DESKTOP_SONGS_FILE, desktopSongs } from "@/lib/themes/testing/desktopSongs";
  *
  * const { root } = parseThemeXml(desktopSongs, {

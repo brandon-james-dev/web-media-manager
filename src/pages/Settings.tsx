@@ -44,7 +44,7 @@ import { getStrategyForSource, musicSourceStrategies } from "@/lib/sources";
 import { runSourceRefresh } from "@/lib/sources/runSourceRefresh";
 import { useIsCompact, useIsTv } from "@/hooks/useIsMobile";
 import { cn } from "cn"
-import { sourceKindBadge, sourceKindIcon } from "@/lib/sources/source-ui";
+import { sourceKindBadge, sourceKindIcon } from "@/components/source-kind/sourceKindUi";
 import type { MusicSource } from "@/models";
 import { toast } from "@/components/ui/toast";
 import { AccentColorSelector } from "@/components/theme-provider";

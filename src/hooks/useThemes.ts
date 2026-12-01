@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
-import { getThemeStore } from "@/core/ports";
-import type { InstalledTheme } from "@/core/ports";
+import { getThemeStore } from "@/core/themes";
+import type { InstalledTheme } from "@/core/themes";
 import { shouldStartThemeTrial, themeTrial } from "@/core/themes";
 import type { PendingThemeInstall } from "@/core/themes";
 import {

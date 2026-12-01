@@ -3,7 +3,7 @@ import {
   createAnalysisFrame,
   resetAnalysisFrame,
   type AnalysisFrame,
-} from "../contracts/AnalysisFrame";
+} from "@/core/contracts/AnalysisFrame";
 import type { SongAnalysis } from "../contracts/SongAnalysis";
 
 /**

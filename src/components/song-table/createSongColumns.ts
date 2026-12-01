@@ -3,8 +3,8 @@ import { createColumnHelper } from "@tanstack/react-table";
 
 import type { Song } from "@/models";
 import type { UseTranslationResult, WmmResourceKey } from "@/i18n";
-import { formatTrackDuration } from "@/lib/format";
-import { isSongOffline } from "@/lib/offline";
+import { formatTrackDuration } from "@/core/format";
+import { isSongOffline } from "@/core/offline";
 import { OfflineCell } from "./OfflineCell";
 
 /** Header text of each song column, resolved through the active language. */

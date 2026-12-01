@@ -1,6 +1,6 @@
 import { getMetadataStore } from "../initMetadataStore";
 import type { CombinedMetadataStore } from "../browser/CombinedMetadataStore";
-import type { IMetadataWriteStrategy } from "../../contracts";
+import type { IMetadataWriteStrategy } from "@/core/ports";
 import { DexieWriteStrategy } from "./DexieWriteStrategy";
 
 export function createDexieWriteStrategy(): IMetadataWriteStrategy {

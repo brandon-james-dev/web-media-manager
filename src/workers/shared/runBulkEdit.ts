@@ -1,6 +1,6 @@
 import { updateTags } from "@/core/metadata";
 import { getStore } from "@/core/system";
-import type { ITagData } from "@/lib/contracts";
+import type { ITagData } from "@/kernel/contracts";
 import type { Song } from "@/models/Song";
 import type { WorkerProgress } from "../WorkerJob";
 

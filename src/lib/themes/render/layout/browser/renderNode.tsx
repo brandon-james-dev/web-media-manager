@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { IRNode } from "../../../ir";
+import type { IRNode } from "@/core/themes/ir";
 import { isVisible } from "../layoutStyle";
 import { commonStyle } from "../layoutStyle";
 import { elementRegistry } from "./elementRegistry";

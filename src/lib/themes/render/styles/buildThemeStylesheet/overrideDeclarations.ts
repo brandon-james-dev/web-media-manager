@@ -1,4 +1,4 @@
-import type { IRValue } from "../../../ir";
+import type { IRValue } from "@/core/themes/ir";
 import {
   serializeBrush,
   serializeColor,

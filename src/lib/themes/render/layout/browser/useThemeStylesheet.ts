@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { getThemeStore } from "@/core/ports/themes";
-import type { FormFactor } from "../../../componentModel";
-import type { ThemeIR } from "../../../ir";
+import { getThemeStore } from "@/core/themes";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { ThemeIR } from "@/core/themes/ir";
 import { ThemeImageAssets } from "../../assets/browser/themeImageAssets";
 import { buildThemeStylesheet } from "../../styles";
 import type { ThemeImageResolver, ThemeStylesheet } from "../../styles";

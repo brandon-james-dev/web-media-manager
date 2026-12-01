@@ -11,7 +11,7 @@ import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { SongContextMenu } from "@/components/song-context-menu";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import type { Song } from "@/models";
 import { moveIndexWithin, reorderTarget } from "./playlistOrder";
 import {

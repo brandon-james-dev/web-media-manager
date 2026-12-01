@@ -2,8 +2,8 @@ import { Info } from "lucide-react";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import type { Song } from "@/models";
-import { formatTrackDuration } from "@/lib/format";
-import { formatBytes } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
+import { formatBytes } from "@/core/format";
 import { useTranslation } from "@/i18n";
 
 function Row({ label, value }: { label: string; value?: string | number }) {

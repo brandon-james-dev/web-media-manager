@@ -1,4 +1,4 @@
-import type { ArtworkType } from "../lib/contracts";
+import type { ArtworkType } from "@/kernel/contracts";
 
 export interface SongArtwork {
   id?: number;

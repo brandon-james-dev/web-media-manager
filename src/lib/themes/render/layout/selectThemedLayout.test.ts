@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { InstalledTheme } from "@/core/ports";
-import type { ThemeIR } from "../../ir";
+import type { InstalledTheme } from "@/core/themes";
+import type { ThemeIR } from "@/core/themes/ir";
 import {
   isThemedLayoutPending,
   selectThemedLayout,

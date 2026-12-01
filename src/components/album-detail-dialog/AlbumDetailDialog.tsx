@@ -4,8 +4,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ThumbnailSize } from "@/lib";
-import { formatTrackDuration } from "@/lib/format";
+import { ThumbnailSize } from "@/core/media";
+import { formatTrackDuration } from "@/core/format";
 import { Input } from "../ui/input";
 import { useRef, useState } from "react";
 import { Label } from "../ui/label";
@@ -28,8 +28,8 @@ import { useTranslation } from "@/i18n";
 import AlbumOnlineSearchPanel from "../online-search-panel/AlbumOnlineSearchPanel";
 import AlbumArtSearchPanel from "../online-search-panel/AlbumArtSearchPanel";
 import type { MetadataPicture } from "@/core/contracts";
-import type { IOnlineAlbumMetadata } from "@/lib/metadata-providers/online/IOnlineAlbumMetadata";
-import { fetchCoverBlob } from "@/lib/metadata-providers/online/fetchCoverBlob";
+import type { IOnlineAlbumMetadata } from "@/core/searching";
+import { fetchCoverBlob } from "@/core/searching";
 import { matchAlbumTracks } from "./matchAlbumTracks";
 import { TrackInfoPopover } from "./TrackInfoPopover";
 import { useSourceEditable } from "@/hooks/useSourceEditable";

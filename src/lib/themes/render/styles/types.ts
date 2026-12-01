@@ -1,5 +1,5 @@
-import type { FormFactor } from "../../componentModel";
-import type { IRNode } from "../../ir";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { IRNode } from "@/core/themes/ir";
 
 /**
  * One package image the host has turned into a URL it owns. The URL is a

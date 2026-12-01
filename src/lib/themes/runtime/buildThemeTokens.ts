@@ -1,9 +1,9 @@
-import { PALETTE_SLOTS } from "../componentModel";
-import type { PaletteSlot } from "../componentModel";
-import { derivePalette } from "../ir";
-import type { IRRef, IRValue, ThemeIR } from "../ir";
-import type { ColorScheme } from "../package";
-import { fnv1aHex } from "./hash";
+import { PALETTE_SLOTS } from "@/core/themes/componentModel";
+import type { PaletteSlot } from "@/core/themes/componentModel";
+import { derivePalette } from "@/core/themes/ir";
+import type { IRRef, IRValue, ThemeIR } from "@/core/themes/ir";
+import type { ColorScheme } from "@/core/themes/package";
+import { fnv1aHex } from "@/lib/themes/runtime/hash";
 
 /**
  * The CSS generic family a theme font falls back to when none of its faces

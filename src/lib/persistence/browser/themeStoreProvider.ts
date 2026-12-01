@@ -1,4 +1,4 @@
-import { setThemeStoreProvider } from "@/core/ports";
+import { setThemeStoreProvider } from "@/core/themes";
 import { DexieThemeStore } from "../dexie/DexieThemeStore";
 
 /**

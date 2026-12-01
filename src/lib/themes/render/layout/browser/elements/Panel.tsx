@@ -6,7 +6,7 @@ import type {
 } from "react";
 import { cn } from "cn";
 import { useTranslation } from "@/i18n";
-import { attrBool, attrNumber, attrRef, attrString } from "../../attributes";
+import { attrBool, attrNumber, attrRef, attrString } from "@/core/themes/componentModel/attributes";
 import { FILL_PLACEMENT } from "../../layoutStyle";
 import {
   clampPanelWidth,

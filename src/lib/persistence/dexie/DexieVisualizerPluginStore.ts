@@ -1,5 +1,5 @@
 import type { PackageFileStore } from "@/core/ports/packageFiles";
-import type { VisualizerPluginStore } from "@/core/ports/visualizers";
+import type { VisualizerPluginStore } from "@/core/plugins/pluginStore";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,

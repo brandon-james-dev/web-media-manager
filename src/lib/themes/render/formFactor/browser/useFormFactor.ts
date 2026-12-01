@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { isTvOverride, isTvUserAgent } from "@/lib/tv/detectTv";
 import { resolveFormFactor } from "../resolveFormFactor";
-import type { FormFactor } from "../../../componentModel";
+import type { FormFactor } from "@/core/themes/componentModel";
 
 const COARSE_POINTER = "(pointer: coarse)";
 const NO_POINTER = "(pointer: none)";

@@ -9,6 +9,8 @@
 export { getStore, setStoreProvider } from "./store";
 export type { CatalogStore } from "./catalog";
 export { getMetadataReader, setMetadataReaderProvider } from "./metadataReader";
+export type { IMetadataStore } from "./metadataStore";
+export type { IMetadataWriteStrategy } from "./metadataWriter";
 export { getSourcesStore, setSourcesProvider } from "./sources";
 export type { MusicSourceRepository } from "./sources";
 export { getPlaylistStore, setPlaylistStoreProvider } from "./playlists";
@@ -16,15 +18,15 @@ export type { PlaylistStore } from "./playlists";
 export { getPlaylistWriteAdapter, setPlaylistWriteProvider } from "./playlists";
 export type { PlaylistWriteAdapter } from "./playlists";
 export {
+  getPlaylistEventSink,
+  setPlaylistEventSink,
+} from "./playlistEvents";
+export type { PlaylistEventSink } from "./playlistEvents";
+export {
   getPlayHistoryStore,
   setPlayHistoryStoreProvider,
 } from "./playHistory";
 export type { PlayHistoryStore } from "./playHistory";
-export {
-  getVisualizerPluginStore,
-  setVisualizerPluginStoreProvider,
-} from "./visualizers";
-export type { VisualizerPluginStore } from "./visualizers";
 export type { PackageFileRecord, PackageFileStore } from "./packageFiles";
 export {
   getLyricsSettingsStore,
@@ -48,9 +50,4 @@ export type {
   MetadataProviderRegistry,
   MetadataServiceFactory,
 } from "./metadataProviders";
-export { getThemeStore, setThemeStoreProvider } from "./themes";
-export type {
-  InstalledTheme,
-  PackageFileRecordInput,
-  ThemeStore,
-} from "./themes";
+

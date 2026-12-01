@@ -1,5 +1,5 @@
 import type { Song } from "@/models/Song";
-import type { IMetadataReader } from "@/lib/contracts";
+import type { IMetadataReader } from "@/kernel/contracts";
 import { readSongFile } from "./readSongFile";
 import { isPlaylistFile } from "@/lib/playlists";
 import { uuidv7 } from "uuidv7";

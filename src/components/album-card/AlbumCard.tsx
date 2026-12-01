@@ -1,9 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import type { Album } from "@/models";
 import { AlbumArtImage } from "../album-art-image";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { SongContextMenu } from "../song-context-menu";
-import { albumOfflineBatchId } from "@/lib/offline";
+import { albumOfflineBatchId } from "@/core/offline";
 import { AlbumOfflineRing } from "./AlbumOfflineRing";
 
 export function AlbumCard({

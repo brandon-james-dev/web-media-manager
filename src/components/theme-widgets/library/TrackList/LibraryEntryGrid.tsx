@@ -6,7 +6,7 @@ import type { LucideIcon } from "lucide-react";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { SongContextMenu } from "@/components/song-context-menu";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import type { Playlist, Song } from "@/models";
 import { songsForSelection } from "../shared/filterSongs";
 import { viewLabelKey } from "../shared/libraryEntries";

@@ -1,6 +1,6 @@
-import type { FormFactor } from "../../componentModel";
-import type { IRNode } from "../../ir";
-import { attrNumber } from "./attributes";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { IRNode } from "@/core/themes/ir";
+import { attrNumber } from "@/core/themes/componentModel/attributes";
 
 /**
  * The narrowest width a resizable panel shrinks to when it declares no

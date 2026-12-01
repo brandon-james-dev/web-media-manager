@@ -3,14 +3,14 @@ import { cn } from "cn";
 import { Play, Pencil, Shuffle } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import { wmmBus } from "@/events";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import {
   albumGenre,
   albumPictureSong,
   albumYear,
   artistGradient,
   trackSorted,
-} from "@/lib/albums/albumDisplay";
+} from "@/core/browsing";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { MoreActionsButton } from "@/components/more-actions-button";
 import { SongContextMenu } from "@/components/song-context-menu";

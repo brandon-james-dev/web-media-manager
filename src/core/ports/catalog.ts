@@ -1,5 +1,5 @@
 import type { MusicSource } from "@/models";
-import type { IMetadataStore } from "@/lib/contracts";
+import type { IMetadataStore } from "./metadataStore";
 
 /**
  * Catalog store port: the subset of store capabilities the core domain

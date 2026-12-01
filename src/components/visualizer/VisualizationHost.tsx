@@ -11,15 +11,15 @@ import {
   useVisualizer,
 } from "@/hooks";
 import {
-  createRuntimeHost,
   getVisualizerPalette,
   type VisualizerRuntimeHost,
-} from "@/lib/visualizers";
+} from "@/core/visualizers";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useIsTv } from "@/hooks/useIsMobile";
 import { useTranslation } from "@/i18n";
 import type { VisualizationHostProps } from "./VisualizationHostProps";
+import { createRuntimeHost } from "./hosts/createRuntimeHost";
 import {
   adaptRenderScale,
   FRAME_SAMPLE_SIZE,
@@ -29,7 +29,7 @@ import {
   TV_INITIAL_RENDER_SCALE,
   TV_MIN_RENDER_SCALE,
   type RenderScaleState,
-} from "@/lib/visualizers/renderScale";
+} from "@/core/visualizers";
 
 /**
  * Owns the canvas and the plugin lifecycle.

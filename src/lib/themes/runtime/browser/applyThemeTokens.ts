@@ -1,5 +1,5 @@
-import type { ColorScheme } from "../../package";
-import type { ThemeTokens } from "../buildThemeTokens";
+import type { ColorScheme } from "@/core/themes/package";
+import type { ThemeTokens } from "@/lib/themes/runtime/buildThemeTokens";
 
 /**
  * Writes a theme's tokens onto one element's inline style and removes the

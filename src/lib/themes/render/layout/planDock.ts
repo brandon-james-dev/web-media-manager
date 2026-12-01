@@ -1,5 +1,5 @@
-import type { IRNode } from "../../ir";
-import { attrString } from "./attributes";
+import type { IRNode } from "@/core/themes/ir";
+import { attrString } from "@/core/themes/componentModel/attributes";
 
 /**
  * The four edges a `DockPanel` child can peel off. `start` and `end` follow

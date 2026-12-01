@@ -8,12 +8,12 @@ import type {
   IRShadowLayer,
   IRValue,
   ThemeIR,
-} from "../../ir";
+} from "@/core/themes/ir";
 import {
   PALETTE_VARIABLES,
   THEME_FONT_FALLBACKS,
   themeFontFamilyName,
-} from "../../runtime";
+} from "@/lib/themes/runtime";
 import type { ResolvedThemeImage, ThemeImageResolver } from "./types";
 
 /**

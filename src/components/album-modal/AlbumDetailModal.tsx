@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { TrackItem } from "@/components/track-item";
 import { ItemGroup } from "@/components/ui/item";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { wmmBus } from "@/events";
 import { usePlayback } from "@/hooks/usePlayback";
 import { ShuffleState } from "@/hooks/usePlayback";
 import { useIsCompact, useIsMobile, useIsPhoneLandscape } from "@/hooks/useIsMobile";
 import { useTranslation } from "@/i18n";
 import { cn } from "cn";
-import { albumGenre, albumPictureSong, albumYear, trackSorted } from "@/lib/albums/albumDisplay";
+import { albumGenre, albumPictureSong, albumYear, trackSorted } from "@/core/browsing";
 import type { Album } from "@/models";
 import type { AlbumDetailModalProps } from "./AlbumDetailModalProps";
 

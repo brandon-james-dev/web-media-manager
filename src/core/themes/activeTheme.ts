@@ -1,4 +1,4 @@
-import type { InstalledTheme } from "@/core/ports";
+import type { InstalledTheme } from "@/core/themes";
 
 /**
  * What the app knows about the active theme: whether the first load has

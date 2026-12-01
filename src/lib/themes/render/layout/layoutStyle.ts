@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import type { IRGridTrack, IRNode, IRValue } from "../../ir";
-import { attrBool, attrNumber, attrString, readAttr } from "./attributes";
+import type { IRGridTrack, IRNode, IRValue } from "@/core/themes/ir";
+import { attrBool, attrNumber, attrString, readAttr } from "@/core/themes/componentModel/attributes";
 
 /**
  * The cross-axis alignment keywords of `Stack align` and the common

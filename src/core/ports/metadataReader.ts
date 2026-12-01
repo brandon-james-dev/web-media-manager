@@ -1,4 +1,4 @@
-import type { IMetadataReader } from "@/lib/contracts/IMetadataReader";
+import type { IMetadataReader } from "@/kernel/contracts/IMetadataReader";
 
 /**
  * Port the application core depends on to obtain a metadata reader.

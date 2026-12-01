@@ -1,7 +1,7 @@
 import type { Song } from "@/models/Song";
 import { getMetadataStore } from "../../persistence/file";
 import { getPicturesForSongOfType } from "../artwork/getPicturesForSongOfType";
-import { ArtworkType } from "../../contracts";
+import { ArtworkType } from "@/kernel/contracts";
 import { resizeBitmap } from "../artwork/resizeBitmap";
 
 /** Cover updates handed to applySongEdits apart from the tag updates. */

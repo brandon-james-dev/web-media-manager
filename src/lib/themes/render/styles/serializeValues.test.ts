@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ReferenceKind } from "../../componentModel";
-import type { PaletteSlot } from "../../componentModel";
-import type { IRBrush, IRColor, IRShadowLayer } from "../../ir";
-import { themeFontFamilyName } from "../../runtime";
+import { ReferenceKind } from "@/core/themes/componentModel";
+import type { PaletteSlot } from "@/core/themes/componentModel";
+import type { IRBrush, IRColor, IRShadowLayer } from "@/core/themes/ir";
+import { themeFontFamilyName } from "@/lib/themes/runtime";
 import {
   serializeBrush,
   serializeColor,

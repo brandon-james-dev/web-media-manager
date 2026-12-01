@@ -23,17 +23,17 @@ export {
   resolveColorScheme,
   themeFontFaces,
   themeFontFamilyName,
-} from "./buildThemeTokens";
+} from "@/lib/themes/runtime/buildThemeTokens";
 export type {
   BuildThemeTokensOptions,
   ThemeFontFaceEntry,
   ThemeTokens,
-} from "./buildThemeTokens";
+} from "@/lib/themes/runtime/buildThemeTokens";
 export {
   THEME_MIRROR_KEY,
   createThemeMirror,
   mirrorTokens,
   readThemeMirror,
   writeThemeMirror,
-} from "./themeMirror";
-export type { MirrorStorage, ThemeMirror } from "./themeMirror";
+} from "@/lib/themes/runtime/themeMirror";
+export type { MirrorStorage, ThemeMirror } from "@/lib/themes/runtime/themeMirror";

@@ -1,4 +1,5 @@
 import {
+  getPlaylistEventSink,
   getPlaylistStore,
   getPlaylistWriteAdapter,
   getStore,
@@ -7,7 +8,6 @@ import {
 import type { Playlist, PlaylistEntry } from "@/models";
 import { FAVORITES_PLAYLIST_ID } from "@/models";
 import { uuidv7 } from "uuidv7";
-import { wmmBus } from "@/events";
 import { isPlaylistReadOnly } from "./readOnly";
 
 /**
@@ -55,7 +55,7 @@ export async function savePlaylist(
       };
       await store.save(saved.id, saved);
       await writeThroughSource(saved);
-      wmmBus.publish("wmm.playlists.updated", { playlistId: saved.id });
+      getPlaylistEventSink()?.playlistUpdated({ playlistId: saved.id });
       return saved;
     }
   }
@@ -70,7 +70,7 @@ export async function savePlaylist(
 
   await store.save(saved.id, saved);
   await writeThroughSource(saved);
-  wmmBus.publish("wmm.playlists.created", { playlistId: saved.id });
+  getPlaylistEventSink()?.playlistCreated({ playlistId: saved.id });
   return saved;
 }
 
@@ -136,10 +136,7 @@ export async function addSongToPlaylist(
   };
 
   await store.save(updated.id, updated);
-  wmmBus.publish("wmm.playlists.songsAdded", {
-    playlistId: updated.id,
-    songIds: [songId],
-  });
+  getPlaylistEventSink()?.songsAdded({ playlistId: updated.id, songIds: [songId] });
   return updated;
 }
 
@@ -171,7 +168,7 @@ export async function addSongsToPlaylist(
   };
 
   await store.save(updated.id, updated);
-  wmmBus.publish("wmm.playlists.songsAdded", {
+  getPlaylistEventSink()?.songsAdded({
     playlistId: updated.id,
     songIds: added.map((e) => e.songId),
   });
@@ -204,7 +201,7 @@ export async function moveSongInPlaylist(
 
   const updated: Playlist = { ...playlist, songs, updatedAt: Date.now() };
   await store.save(updated.id, updated);
-  wmmBus.publish("wmm.playlists.songMoved", {
+  getPlaylistEventSink()?.songMoved({
     playlistId: updated.id,
     songId,
     toIndex: to,
@@ -230,7 +227,7 @@ export async function removeSongFromPlaylist(
   };
 
   await store.save(updated.id, updated);
-  wmmBus.publish("wmm.playlists.songRemoved", {
+  getPlaylistEventSink()?.songRemoved({
     playlistId: updated.id,
     songId,
   });
@@ -259,10 +256,7 @@ export async function removeSongsFromPlaylist(
 
   await store.save(updated.id, updated);
   for (const songId of removing) {
-    wmmBus.publish("wmm.playlists.songRemoved", {
-      playlistId: updated.id,
-      songId,
-    });
+    getPlaylistEventSink()?.songRemoved({ playlistId: updated.id, songId });
   }
   return updated;
 }
@@ -293,5 +287,5 @@ export async function deletePlaylist(playlistId: string): Promise<void> {
   }
 
   await store.delete(playlistId);
-  wmmBus.publish("wmm.playlists.deleted", { playlistId });
+  getPlaylistEventSink()?.playlistDeleted({ playlistId });
 }

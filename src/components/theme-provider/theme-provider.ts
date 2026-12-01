@@ -6,7 +6,7 @@ import {
 } from "react";
 import { activeTheme, isSafeMode } from "@/core/themes";
 import type { ColorScheme } from "@/core/themes";
-import { getThemeStore } from "@/core/ports";
+import { getThemeStore } from "@/core/themes";
 import { reloadActiveTheme } from "@/lib/themes/getThemeManager";
 import {
   buildThemeTokens,
@@ -18,7 +18,7 @@ import {
   applyColorSchemeClass,
   getRootTokenApplier,
 } from "@/lib/themes/runtime/browser";
-import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";
+import { safeStorageGet, safeStorageSet } from "@/core/ui";
 import {
   type ThemeProviderProps,
   type Theme,

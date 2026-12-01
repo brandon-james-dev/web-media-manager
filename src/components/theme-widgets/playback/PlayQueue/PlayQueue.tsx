@@ -14,7 +14,7 @@ import { wmmBus } from "@/events";
 import { usePlayback } from "@/hooks";
 import { RepeatState, ShuffleState } from "@/hooks/usePlayback";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { THEME_ICONS } from "@/lib/themes/render/browser";
 import type { ElementProps } from "@/lib/themes/render/browser";
 import { useThemeRender } from "@/lib/themes/render/browser";

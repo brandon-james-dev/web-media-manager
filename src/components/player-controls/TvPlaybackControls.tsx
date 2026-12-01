@@ -1,7 +1,7 @@
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
-import { formatTrackDuration } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
 import { usePlayback } from "@/hooks/usePlayback";
 import { useTranslation } from "@/i18n";
 import { wmmBus } from "@/events";

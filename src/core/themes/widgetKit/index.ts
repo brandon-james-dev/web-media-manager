@@ -29,13 +29,13 @@ export type { WidgetSpec } from "./defineWidget";
 export {
   DISPLAY_VALUES,
   NO_CHILDREN,
-} from "@/lib/themes/componentModel/constants";
-export { ReferenceKind } from "@/lib/themes/componentModel/referenceKind";
-export { TRACK_COLUMN_VALUES } from "@/lib/themes/componentModel/trackColumnValues";
+} from "@/core/themes/componentModel/constants";
+export { ReferenceKind } from "@/core/themes/componentModel/referenceKind";
+export { TRACK_COLUMN_VALUES } from "@/core/themes/componentModel/trackColumnValues";
 export type {
   AttributeDef,
   ChildRule,
   ElementDef,
   Size,
-} from "@/lib/themes/componentModel/types";
-export { ValueType } from "@/lib/themes/componentModel/valueType";
+} from "@/core/themes/componentModel/types";
+export { ValueType } from "@/core/themes/componentModel/valueType";

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Button } from "../ui/button";
-import { formatTimecode } from "@/lib/lyrics";
+import { formatTimecode } from "@/core/lyrics";
 
 export type WaveformMarker = {
   /** Where the marker sits on the timeline. */
@@ -161,9 +161,8 @@ export function WaveformScrubber(props: WaveformScrubberProps) {
         aria-valuemax={Math.round(durationMs)}
         aria-valuenow={Math.round(cursorMs)}
         aria-valuetext={formatTimecode(cursorMs)}
-        className={`relative h-20 w-full touch-none select-none rounded-md border bg-muted/20 ${
-          disabled ? "cursor-not-allowed opacity-60" : "cursor-crosshair"
-        }`}
+        className={`relative h-20 w-full touch-none select-none rounded-md border bg-muted/20 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-crosshair"
+          }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -185,9 +184,8 @@ export function WaveformScrubber(props: WaveformScrubberProps) {
                 type="button"
                 aria-label={formatTimecode(marker.timeMs)}
                 aria-pressed={marker.selected ?? false}
-                className={`absolute inset-y-0 z-10 w-1.5 -translate-x-1/2 cursor-pointer ${
-                  marker.selected ? "bg-foreground/50" : "bg-foreground/20"
-                }`}
+                className={`absolute inset-y-0 z-10 w-1.5 -translate-x-1/2 cursor-pointer ${marker.selected ? "bg-foreground/50" : "bg-foreground/20"
+                  }`}
                 style={{ left: `${left}%` }}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => {

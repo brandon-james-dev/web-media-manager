@@ -52,17 +52,28 @@ export {
   setThemeNavigationHandler,
 } from "./themeNavigation";
 export type { ThemeNavigationHandler } from "./themeNavigation";
-export type { InstalledTheme } from "@/core/ports/themes";
+export type { InstalledTheme } from "./themeStore";
+export {
+  getThemeStore,
+  setThemeStoreProvider,
+} from "./themeStore";
+export type { PackageFileRecordInput, ThemeStore } from "./themeStore";
 export {
   attrBool,
   attrList,
   attrRef,
   attrString,
   readAttr,
-} from "@/lib/themes/render/layout/attributes";
-export { derivePalette } from "@/lib/themes/ir";
-export type { IRNode, IRValue } from "@/lib/themes/ir";
-export { IssueSeverity } from "@/lib/themes/issues";
-export type { ThemeIssue } from "@/lib/themes/issues";
-export type { ColorScheme } from "@/lib/themes/package";
+} from "./componentModel/attributes";
+export { derivePalette } from "@/core/themes/ir";
+export type { IRNode, IRValue } from "@/core/themes/ir";
+export { IssueSeverity } from "@/core/themes/issues";
+export type { ThemeIssue } from "@/core/themes/issues";
+export type { ColorScheme } from "@/core/themes/package";
 export { getWidgetMinSize } from "./widgetMinSize";
+export {
+  LAYOUT_ELEMENTS,
+  STRUCTURAL_ELEMENTS,
+  registerLayoutElements,
+} from "@/core/themes/componentModel/layoutElements";
+export type { ElementDef } from "@/core/themes/componentModel/types";

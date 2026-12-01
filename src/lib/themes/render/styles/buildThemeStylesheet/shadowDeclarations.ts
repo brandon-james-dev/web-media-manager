@@ -1,4 +1,4 @@
-import type { IRBrushValue, IRValue } from "../../../ir";
+import type { IRBrushValue, IRValue } from "@/core/themes/ir";
 import { serializeBrush, serializeShadow } from "../serializeValues";
 import { referenceOf } from "./irValues";
 import type { StyleContext } from "./styleContext";

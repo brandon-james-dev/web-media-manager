@@ -1,4 +1,4 @@
-import type { IRBrushValue, IRColor, IRRef, IRValue } from "../../../ir";
+import type { IRBrushValue, IRColor, IRRef, IRValue } from "@/core/themes/ir";
 
 /** Whether a compiled value is a reference of the given kind. */
 export function referenceOf(

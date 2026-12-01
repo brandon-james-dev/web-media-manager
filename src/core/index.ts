@@ -13,7 +13,9 @@
  *   media      — cover art / artwork retrieval
  *   metadata   — tag read/write, rename
  *   playlists  — play queue + playlist (Open Subsonic playQueue)
+ *   playback   — scrobble rule and tracker (Open Subsonic scrobble)
  *   jobs       — background-job contract (types, progress aggregation, IJobRunner port)
+ *   features   — module registration: each module owns a namespace
  *   events     — event/command taxonomy + WmmBus (Step 1/2 of the event layer)
  *
  * Contracts (ID3-aligned JSON view types + mappers) live in `./contracts`.
@@ -26,8 +28,18 @@ export * as scanning from "./scanning";
 export * as media from "./media";
 export * as metadata from "./metadata";
 export * as playlists from "./playlists";
+export * as playback from "./playback";
 export * as lyrics from "./lyrics";
 export * as jobs from "./jobs";
+export * as features from "./modules";
+export * as themes from "./themes";
+export * as visualizers from "./visualizers";
+export * as plugins from "./plugins";
+export * as offline from "./offline";
+export * as sources from "./sources";
+export * as sync from "./sync";
+export * as format from "./format";
+export * as ui from "./ui";
 export * as events from "../events";
 
 export * from "./contracts";

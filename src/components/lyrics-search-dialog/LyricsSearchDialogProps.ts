@@ -1,4 +1,4 @@
-import type { ILyricsResult } from "@/lib/lyrics-providers/ILyricsService";
+import type { ILyricsResult } from "@/core/lyrics";
 import type { Song } from "@/models";
 
 export type LyricsSearchDialogProps = {

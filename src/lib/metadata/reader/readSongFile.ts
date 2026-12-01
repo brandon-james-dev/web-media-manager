@@ -1,5 +1,5 @@
 import type { Song } from "@/models/Song";
-import type { IMetadataReader } from "../../contracts";
+import type { IMetadataReader } from "@/kernel/contracts";
 import { applyTagDataToSong } from "@/core/contracts/mappers";
 import { uuidv7 } from "uuidv7";
 

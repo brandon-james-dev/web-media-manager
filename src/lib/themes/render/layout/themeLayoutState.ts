@@ -1,4 +1,4 @@
-import type { FormFactor } from "../../componentModel";
+import type { FormFactor } from "@/core/themes/componentModel";
 
 /**
  * The page facts the layout state needs: its id and whether it covers the

@@ -1,5 +1,5 @@
 import { AlbumArtImage } from "@/components/album-art-image";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { cn } from "cn";
 import { Music } from "lucide-react";
 
@@ -42,7 +42,7 @@ export function TvMosaicCard({
         // An empty library has no artwork to mosaic, so the tile carries the
         // same accent panel the desktop empty state uses instead of a grid of
         // grey placeholders.
-        <div className="relative flex aspect-[5/2] items-center justify-center overflow-hidden rounded-lg bg-accent text-accent-foreground shadow-lg">
+        <div className="relative flex aspect-5/2 items-center justify-center overflow-hidden rounded-lg bg-accent text-accent-foreground shadow-lg">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgb(255_255_255/0.28),transparent_55%),radial-gradient(circle_at_90%_100%,rgb(0_0_0/0.25),transparent_50%)]"

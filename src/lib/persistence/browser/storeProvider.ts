@@ -1,5 +1,6 @@
 import {
   setPlayHistoryStoreProvider,
+  setPlaylistEventSink,
   setPlaylistStoreProvider,
   setPlaylistWriteProvider,
   setStoreProvider,
@@ -9,6 +10,7 @@ import { getMetadataStore } from "../initMetadataStore";
 import { DexiePlaylistStore } from "../dexie/DexiePlaylistStore";
 import { DexiePlayHistoryStore } from "../dexie/DexiePlayHistoryStore";
 import { LocalPlaylistWriteAdapter } from "../playlists/LocalPlaylistWriteAdapter";
+import { createBusPlaylistEventSink } from "./playlistEventSink";
 
 /**
  * Browser store provider.
@@ -27,5 +29,6 @@ export function registerBrowserStoreProvider(): void {
   setStoreProvider(() => getMetadataStore() as CatalogStore);
   setPlaylistStoreProvider(() => new DexiePlaylistStore());
   setPlaylistWriteProvider(() => new LocalPlaylistWriteAdapter());
+  setPlaylistEventSink(createBusPlaylistEventSink());
   setPlayHistoryStoreProvider(() => new DexiePlayHistoryStore());
 }

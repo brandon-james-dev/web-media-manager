@@ -1,4 +1,4 @@
-import { selectors, type SortableColumn } from "@/lib/persistence";
+import { selectors, type SortableColumn } from "@/core/browsing";
 import { useTranslation, type WmmResourceKey } from "@/i18n";
 import { SongRow } from "./SongRow";
 import type { SongTableProps } from "./SongTableProps";

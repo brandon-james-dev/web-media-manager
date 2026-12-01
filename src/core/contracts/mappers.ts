@@ -1,5 +1,5 @@
 import type { Song, MusicSource } from "@/models";
-import type { IAudioProperties, ITagData } from "@/lib/contracts";
+import type { IAudioProperties, ITagData } from "@/kernel/contracts";
 import type { Child, MusicFolder, AlbumID3 } from "./models";
 
 /**

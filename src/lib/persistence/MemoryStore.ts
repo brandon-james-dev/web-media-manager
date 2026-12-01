@@ -1,6 +1,6 @@
-import type { DataChangedCallback, IRepository } from ".";
-import type { DataSourceResult } from "./DataSourceResult";
-import type { QueryOptions } from "./QueryOptions";
+import type { DataChangedCallback, IRepository } from "@/kernel";
+import type { DataSourceResult } from "@/kernel";
+import type { QueryOptions } from "@/kernel";
 import { sortTieBreaker } from "./QueryOptions";
 import type { Song } from "@/models";
 

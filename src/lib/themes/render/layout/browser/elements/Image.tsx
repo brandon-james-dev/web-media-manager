@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "@/i18n";
 import type { WmmResourceKey } from "@/i18n";
-import { attrBool, attrRef, attrString } from "../../attributes";
+import { attrBool, attrRef, attrString } from "@/core/themes/componentModel/attributes";
 import type { ElementProps } from "../elementProps";
 import { useThemeRender } from "../ThemeRenderContext";
 

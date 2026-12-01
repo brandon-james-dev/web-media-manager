@@ -44,7 +44,8 @@ import {
   useThemedLayoutPending,
   useThemedLayoutSelection,
 } from "./lib/themes/render/browser";
-import { registerAppThemeWidgets } from "./components/theme-widgets";
+import { themeWidgetsModule } from "./components/theme-widgets/module";
+import { registerModules } from "./core/modules";
 import "./events/job-notifications";
 import "./events/playlist-import-events";
 
@@ -78,10 +79,12 @@ const disconnectCommandDispatch = connectCommandDispatch();
 // dispatched once (two links would run play/pause twice and cancel out).
 import.meta.hot?.dispose(disconnectCommandDispatch);
 
-// Register the app's theme widgets so a themed layout renders them instead of
-// a placeholder. A hot reload re-runs this module; drop the old entries first.
-const disposeAppThemeWidgets = registerAppThemeWidgets();
-import.meta.hot?.dispose(disposeAppThemeWidgets);
+// Register the app's modules. Each module owns a namespace and publishes its
+// contributions here, so adding a capability means adding a module to this
+// list rather than editing a central switch table. A hot reload re-runs this
+// module; drop the old registrations first.
+const disposeModules = registerModules([themeWidgetsModule]);
+import.meta.hot?.dispose(disposeModules);
 
 /**
  * The root route: a television gets the tile grid, everything else the song

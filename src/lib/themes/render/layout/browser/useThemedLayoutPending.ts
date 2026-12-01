@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { activeTheme } from "@/core/themes/activeTheme";
 import { isSafeMode } from "@/core/themes";
-import { readThemeMirror } from "../../../runtime";
-import type { ThemeMirror } from "../../../runtime";
+import { readThemeMirror } from "@/lib/themes/runtime";
+import type { ThemeMirror } from "@/lib/themes/runtime";
 import { useFormFactor } from "../../formFactor/browser/useFormFactor";
 import { isThemedLayoutPending } from "../selectThemedLayout";
 

@@ -1,5 +1,5 @@
-import type { IRNode, ThemeIR } from "../../../ir";
-import { PALETTE_VARIABLES } from "../../../runtime";
+import type { IRNode, ThemeIR } from "@/core/themes/ir";
+import { PALETTE_VARIABLES } from "@/lib/themes/runtime";
 import { serializeTextStyle } from "../serializeValues";
 import { themeClassName } from "../styleClassNames";
 import type { BuildThemeStylesheetOptions, ThemeStylesheet } from "../types";

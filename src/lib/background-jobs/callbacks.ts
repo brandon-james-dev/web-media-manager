@@ -1,5 +1,8 @@
 import type { BackgroundJob } from "@/events/background-job-events";
-import type { WorkerProgress, WorkerJobState } from "@/workers";
+import type { WorkerJobState } from "@/workers";
+import type { ProgressPayload } from "@/core/jobs/types";
+
+export type { ProgressPayload };
 
 export type JobCompletedCallback = (job: BackgroundJob) => void;
 
@@ -8,8 +11,6 @@ export type JobProgressCallback = (event: {
   jobType: string;
   payload: any;
 }) => void;
-
-export type ProgressPayload = WorkerProgress;
 
 export type ChildAggregatePayload = {
   parent: ProgressPayload;

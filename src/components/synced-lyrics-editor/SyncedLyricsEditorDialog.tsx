@@ -41,10 +41,10 @@ import {
   staticLines,
   syncPlacementsToLyrics,
   validateSync,
-} from "@/lib/lyrics";
-import type { ILyricLine } from "@/lib/lyrics";
-import { computeWaveformPeaks } from "@/lib/waveform";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/lib/offline";
+} from "@/core/lyrics";
+import type { ILyricLine } from "@/core/lyrics";
+import { computeWaveformPeaks } from "@/core/lyrics";
+import { resolveSongBytesWithCache, resolveThroughSource } from "@/core/offline";
 import { WaveformScrubber } from "../waveform-scrubber/WaveformScrubber";
 import { SyncedLyricsView } from "@/components/lyrics-view";
 import type { SyncedLyricsEditorDialogProps } from "./SyncedLyricsEditorDialogProps";

@@ -1,11 +1,18 @@
-import { wmmBus } from "@/events";
+import { getPlaylistEventSink } from "@/core/ports";
 import type { Song } from "@/models";
 
 /**
  * Domain: Play Queue.
- * Low-level: emit a `songAdded` signal on the WmmBus when a song is enqueued.
- * Payload carries ids only — the provider/store resolve them to `Song`.
+ * Low-level: announce that a song was enqueued. The payload carries the id
+ * only — the provider and store resolve it to a `Song`. Publishing goes
+ * through the playlist event sink port, so core never imports the client
+ * event bus.
+ *
+ * @example
+ * ```ts
+ * enqueue(song);
+ * ```
  */
 export function enqueue(song: Song): void {
-  wmmBus.publish("wmm.playlists.songAdded", { songId: song.id });
+  getPlaylistEventSink()?.songEnqueued({ songId: song.id });
 }

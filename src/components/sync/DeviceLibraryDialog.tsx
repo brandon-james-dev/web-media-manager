@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Search, Trash2 } from "lucide-react";
 import type { SyncDevice } from "@/models";
-import { formatTrackDuration } from "@/lib/format";
+import { formatTrackDuration } from "@/core/format";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";

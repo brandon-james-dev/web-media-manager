@@ -1,4 +1,4 @@
-import type { IOnlineAlbumMetadata } from "@/lib/metadata-providers/online/IOnlineAlbumMetadata";
+import type { IOnlineAlbumMetadata } from "@/core/searching";
 import type { Album } from "@/models";
 
 export interface AlbumOnlineSearchPanelProps {

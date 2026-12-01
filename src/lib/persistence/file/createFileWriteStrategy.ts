@@ -1,6 +1,6 @@
 import { getMetadataStore } from ".";
 import type { CombinedMetadataStore } from "../browser/CombinedMetadataStore";
-import type { IMetadataWriteStrategy } from "../../contracts";
+import type { IMetadataWriteStrategy } from "@/core/ports";
 import { FileWriteStrategy } from "./FileWriteStrategy";
 
 export function createFileWriteStrategy(): IMetadataWriteStrategy {

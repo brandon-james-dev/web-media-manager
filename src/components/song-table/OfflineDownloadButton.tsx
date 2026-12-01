@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { useOfflineDownloads, useOfflineSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { cacheSongsOffline, removeSongOffline } from "@/lib/offline";
+import { cacheSongsOffline, removeSongOffline } from "@/core/offline";
 import type { Song } from "@/models";
 
 interface OfflineDownloadButtonProps {

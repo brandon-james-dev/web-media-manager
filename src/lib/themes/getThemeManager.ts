@@ -1,4 +1,4 @@
-import { getThemeStore } from "@/core/ports";
+import { getThemeStore } from "@/core/themes";
 import { WMM_VERSION } from "@/core/system/types";
 import { ThemeManager, activeTheme } from "@/core/themes";
 

@@ -14,3 +14,20 @@
  * @module
  */
 export type { NowPlayingUiState, NowPlayingUiStore } from "./nowPlayingUi";
+export { ALPHABET_LETTERS } from "@/lib/alphabet";
+export {
+  getShortcuts,
+  handleKey,
+  usesCommandMeta,
+} from "@/lib/keyboard-shortcuts";
+export type { Shortcut } from "@/lib/keyboard-shortcuts";
+export {
+  safeStorageGet,
+  safeStorageSet,
+} from "@/lib/persistence/browser/safeStorage";
+export {
+  loadSongTableColumns,
+  saveSongTableColumns,
+} from "@/lib/song-table";
+export { isHostedShell } from "@/lib/tv/detectTv";
+export { hideTracks, unhideTracks } from "@/lib/hidden-songs";

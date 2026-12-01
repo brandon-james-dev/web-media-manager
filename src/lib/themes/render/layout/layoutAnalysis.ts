@@ -1,5 +1,5 @@
-import type { IRNode } from "../../ir";
-import { attrBool, attrString } from "./attributes";
+import type { IRNode } from "@/core/themes/ir";
+import { attrBool, attrString } from "@/core/themes/componentModel/attributes";
 
 /**
  * One page of a compiled layout, with the presentation facts the renderer

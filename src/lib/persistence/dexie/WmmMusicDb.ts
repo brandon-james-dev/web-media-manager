@@ -3,7 +3,7 @@ import Dexie, { type Table } from "dexie";
 import type { PersistedJob } from "@/core/jobs";
 import type { PackageFileRecord } from "@/core/ports/packageFiles";
 import type { SongAnalysis } from "@/core/visualizers";
-import type { InstalledTheme } from "@/core/ports/themes";
+import type { InstalledTheme } from "@/core/themes";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,

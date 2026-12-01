@@ -14,7 +14,10 @@ import {
 import { setStoreProvider } from "@/core/ports/store";
 import type { CatalogStore } from "@/core/ports/catalog";
 import type { Playlist } from "@/models";
-import { wmmBus } from "@/events";
+import {
+  setPlaylistEventSink,
+  type PlaylistEventSink,
+} from "@/core/ports/playlistEvents";
 
 /** Minimal in-memory playlist store for the write paths under test. */
 function makeStore(seed: Playlist[] = []): PlaylistStore {
@@ -161,21 +164,27 @@ describe("moveSongInPlaylist", () => {
 });
 
 describe("playlist events", () => {
-  it("publishes each playlist change on the bus", async () => {
+  it("announces each playlist change through the event sink", async () => {
     const store = makeStore();
     setPlaylistStoreProvider(() => store);
     useEmptyCatalog();
     const seen: string[] = [];
-    const subs = [
-      "wmm.playlists.created",
-      "wmm.playlists.updated",
-      "wmm.playlists.songsAdded",
-      "wmm.playlists.songMoved",
-      "wmm.playlists.songRemoved",
-      "wmm.playlists.deleted",
-    ].map((name) =>
-      wmmBus.on(name as "wmm.playlists.created", () => seen.push(name))
-    );
+    const record =
+      (name: string) =>
+      (): void => {
+        seen.push(name);
+      };
+    const sink: PlaylistEventSink = {
+      playlistCreated: record("created"),
+      playlistUpdated: record("updated"),
+      songsAdded: record("songsAdded"),
+      songMoved: record("songMoved"),
+      songRemoved: record("songRemoved"),
+      playlistDeleted: record("deleted"),
+      queueChanged: record("queueChanged"),
+      songEnqueued: record("songEnqueued"),
+    };
+    setPlaylistEventSink(sink);
 
     const { id } = await savePlaylist({ name: "Mix" });
     await savePlaylist({ id, name: "Mix 2" });
@@ -183,15 +192,24 @@ describe("playlist events", () => {
     await moveSongInPlaylist(id, "a", "b");
     await removeSongFromPlaylist(id, "a");
     await deletePlaylist(id);
-    subs.forEach((off) => off());
 
     expect(seen).toEqual([
-      "wmm.playlists.created",
-      "wmm.playlists.updated",
-      "wmm.playlists.songsAdded",
-      "wmm.playlists.songMoved",
-      "wmm.playlists.songRemoved",
-      "wmm.playlists.deleted",
+      "created",
+      "updated",
+      "songsAdded",
+      "songMoved",
+      "songRemoved",
+      "deleted",
     ]);
+  });
+
+  it("still mutates when no event sink is registered", async () => {
+    const store = makeStore();
+    setPlaylistStoreProvider(() => store);
+    useEmptyCatalog();
+    setPlaylistEventSink(undefined);
+
+    const saved = await savePlaylist({ name: "Silent" });
+    expect(saved.name).toBe("Silent");
   });
 });

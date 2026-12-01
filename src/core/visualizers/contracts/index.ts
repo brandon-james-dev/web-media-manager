@@ -2,24 +2,24 @@ export {
   ANALYSIS_FFT_SIZE,
   createAnalysisFrame,
   resetAnalysisFrame,
-} from "./AnalysisFrame";
-export type { AnalysisFrame } from "./AnalysisFrame";
+} from "@/core/contracts/AnalysisFrame";
+export type { AnalysisFrame } from "@/core/contracts/AnalysisFrame";
 export {
   VISUALIZER_RUNTIMES,
   getRuntimeDescriptor,
   isVisualizerRuntime,
-} from "./VisualizerRuntime";
+} from "@/core/plugins/contracts/VisualizerRuntime";
 export type {
   VisualizerRuntime,
   VisualizerRuntimeDescriptor,
-} from "./VisualizerRuntime";
+} from "@/core/plugins/contracts/VisualizerRuntime";
 export type {
   VisualizationApi,
   VisualizationSize,
   VisualizerPalette,
   VisualizerPlugin,
   VisualizerPluginModule,
-} from "./VisualizerPlugin";
+} from "@/core/plugins/contracts/VisualizerPlugin";
 export type {
   SongAnalysis,
   SongAnalysisRepository,

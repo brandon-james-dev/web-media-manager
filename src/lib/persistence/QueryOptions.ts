@@ -1,25 +1,8 @@
 import type { Song } from "@/models";
 import { isSongOffline } from "@/lib/offline";
+import type { QueryOptions } from "@/kernel";
 
-export type QueryOptions<T> = {
-  filter?: (item: T) => boolean;
-
-  sort?: {
-    selector: (item: T) => any;
-    desc: boolean;
-  };
-
-  skip?: number;
-  take?: number;
-  page?: number;
-
-  /**
-   * List songs the user hid from the library. Off by default: the store drops
-   * them from the result, so no caller can list them by accident. Only the
-   * Songs page's "show hidden" switch turns it on.
-   */
-  includeHidden?: boolean;
-};
+export type { QueryOptions };
 
 export const selectors = {
   title: (s: Song) => s.title,

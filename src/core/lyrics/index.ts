@@ -15,3 +15,24 @@ export { createLyricsProviderRegistry } from "./createLyricsProviderRegistry";
 export { rankLyricsResults } from "./rankLyricsResults";
 export type { IRankedLyricsResult } from "./rankLyricsResults";
 export { searchLyrics } from "./searchLyrics";
+export {
+  activePlacementAt,
+  appendStaticLine,
+  canPlaceAt,
+  formatTimecode,
+  formatTimestamp,
+  isInsideWindow,
+  mapPlacementsToLines,
+  parseLrc,
+  parseTimecode,
+  placementWindow,
+  serializeLrc,
+  splitTimedLyrics,
+  staticLines,
+  syncPlacementsToLyrics,
+  trimPlacementsAfterInsertion,
+  validateSync,
+} from "@/lib/lyrics";
+export type { ILyricLine, ISyncIssue, SyncIssueReason } from "@/lib/lyrics";
+export type { LyricsResult as ILyricsResult } from "@/core/contracts";
+export { computeWaveformPeaks } from "@/lib/waveform";

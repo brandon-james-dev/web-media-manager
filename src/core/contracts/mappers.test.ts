@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Song } from "@/models";
-import type { ITagData, IAudioProperties } from "@/lib/contracts";
+import type { ITagData, IAudioProperties } from "@/kernel/contracts";
 import {
   applyTagDataToSong,
   songToChild,

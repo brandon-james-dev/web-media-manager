@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { getElementDef } from "../../../../componentModel";
-import { attrRef } from "../../attributes";
-import { resolveWidgetMinSize } from "../../widgetSize";
+import { getElementDef } from "@/core/themes/componentModel";
+import { attrRef } from "@/core/themes/componentModel/attributes";
+import { resolveWidgetMinSize } from "@/core/themes/componentModel/widgetSize";
 import type { ElementProps } from "../elementProps";
 import { useThemeRender } from "../ThemeRenderContext";
 

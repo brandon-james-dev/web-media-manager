@@ -5,7 +5,7 @@ import type {
   PackageFileRecord,
   PackageFileStore,
 } from "@/core/ports/packageFiles";
-import type { VisualizerPluginStore } from "@/core/ports/visualizers";
+import type { VisualizerPluginStore } from "./pluginStore";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,

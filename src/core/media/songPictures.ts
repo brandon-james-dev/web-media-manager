@@ -1,5 +1,5 @@
 import { getPicturesForSong } from "@/lib/metadata/artwork/getPicturesForSong";
-import type { IPicture } from "@/lib/contracts/IPicture";
+import type { IPicture } from "@/kernel/artwork/IPicture";
 
 /**
  * Domain: Media.

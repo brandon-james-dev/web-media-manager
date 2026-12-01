@@ -6,7 +6,7 @@ import { useSidebarPlaylists } from "@/components/library-sidebar/useSidebarPlay
 import { attrBool } from "@/core/themes";
 import { useSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import type { ElementProps } from "@/lib/themes/render/browser";
 import type { Playlist } from "@/models";
 import { useThemeTextClass } from "../../shared/themeText";

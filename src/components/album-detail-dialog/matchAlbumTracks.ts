@@ -1,4 +1,4 @@
-import type { IOnlineAlbumTrack } from "@/lib/metadata-providers/online/IOnlineAlbumMetadata";
+import type { IOnlineAlbumTrack } from "@/core/searching";
 
 /**
  * Pair the album's rows with a looked-up track list. Numbered rows match by

@@ -10,7 +10,7 @@ import {
 } from "../ui/dialog";
 import { LyricsSearchDialog } from "../lyrics-search-dialog/LyricsSearchDialog";
 import { SyncedLyricsEditorDialog } from "../synced-lyrics-editor/SyncedLyricsEditorDialog";
-import type { ILyricsResult } from "@/lib/lyrics-providers/ILyricsService";
+import type { ILyricsResult } from "@/core/lyrics";
 import type { ISyncedLyricsResult } from "../synced-lyrics-editor/SyncedLyricsEditorDialogProps";
 import type { Song } from "@/models";
 

@@ -1,4 +1,4 @@
-import { ArtworkType, type IPicture } from "../../contracts";
+import { ArtworkType, type IPicture } from "@/kernel/contracts";
 import type { MetadataLookupOptions } from "@/core/contracts";
 import type {
   IOnlineAlbumMetadata,

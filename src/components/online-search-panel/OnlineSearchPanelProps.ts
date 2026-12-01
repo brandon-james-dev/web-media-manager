@@ -1,4 +1,4 @@
-import type { IOnlineMetadata } from "@/lib/metadata-providers/online/IOnlineMetadata";
+import type { IOnlineMetadata } from "@/core/searching";
 import type { Song } from "@/models";
 
 export type OnlineSearchPanelProps = {

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { MetadataPicture } from "@/core/contracts";
-import { MetadataProvider } from "@/lib/metadata-providers/online/MetadataProvider";
+import { MetadataProvider } from "@/core/searching";
 import { getMetadataProviderRegistry } from "@/core/ports";
 import { useMetadataProviderSelection, useMetadataProviders } from "@/hooks";
-import { buildMetadataSearchQuery } from "@/lib/metadata-providers/online/buildMetadataSearchQuery";
+import { buildMetadataSearchQuery } from "@/core/searching";
 import { useTranslation } from "@/i18n";
 import type { AlbumArtSearchPanelProps } from "./AlbumArtSearchPanelProps";
 import { OnlineSearchQueryForm } from "./OnlineSearchQueryForm";

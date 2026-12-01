@@ -1,4 +1,4 @@
-import type { Metadata } from "@/lib/metadata/Metadata";
+import type { Metadata } from "@/kernel/metadata/Metadata";
 
 /**
  * UI binding model for a song. The tag and audio fields are inherited from

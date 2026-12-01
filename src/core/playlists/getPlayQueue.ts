@@ -1,7 +1,5 @@
-import { wmmBus } from "@/events";
-import { getStore } from "@/core/system";
+import { getStore } from "@/core/ports";
 import { songToChild } from "@/core/contracts";
-import { Observable, filter, from, map, mergeMap, toArray } from "rxjs";
 import type { Song } from "@/models";
 import type { PlayQueue } from "./types";
 
@@ -13,18 +11,21 @@ function toQueue(entries: Song[]): PlayQueue {
  * Domain: Play Queue.
  * Open Subsonic equivalent: getPlayQueue().
  *
- * Live queue via the WmmBus `queueChanged` event; ids are resolved to songs
- * through the store. A persisted PlayQueueStore arrives in a later phase.
+ * Resolve a list of song ids into a `PlayQueue`, dropping ids the catalog no
+ * longer holds. Transport-neutral: the caller supplies the ids and decides
+ * where they came from, so a server can serve the same call from its own
+ * persisted queue.
+ *
+ * @example
+ * ```ts
+ * const queue = await getPlayQueue(["01H...", "01H..."]);
+ * queue.entries.length; // 2
+ * ```
  */
-export function getPlayQueue(): Observable<PlayQueue> {
-  return wmmBus.on$("wmm.playback.queueChanged").pipe(
-    mergeMap((payload) =>
-      from(payload?.songIds ?? []).pipe(
-        mergeMap((id) => from(getStore().get(id))),
-        filter((s): s is Song => !!s),
-        toArray()
-      )
-    ),
-    map(toQueue)
-  );
+export async function getPlayQueue(
+  songIds: readonly string[]
+): Promise<PlayQueue> {
+  const store = getStore();
+  const songs = await Promise.all(songIds.map((id) => store.get(id)));
+  return toQueue(songs.filter((song): song is Song => !!song));
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { QuickEditField } from "./QuickEditField";
 import { quickEditFields } from "./quickEditFields";
 import type { QuickEditFormProps, EditableField } from "./QuickEditFormProps";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { AlbumArtImage } from "../album-art-image";

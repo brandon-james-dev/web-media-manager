@@ -1,5 +1,5 @@
 import { AlbumArtImage } from "@/components/album-art-image";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { usePlayback } from "@/hooks";
 import { wmmBus } from "@/events";
 import { cn } from "cn";

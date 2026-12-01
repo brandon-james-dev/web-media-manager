@@ -7,8 +7,8 @@ import { useTranslation } from "@/i18n";
 import {
   completePluginOAuth,
   pendingPluginOAuthId,
-} from "@/lib/metadata-providers/plugin/pluginOAuth";
-import { pluginSettingValues } from "@/lib/metadata-providers/plugin/pluginRequest";
+} from "@/core/plugins";
+import { pluginSettingValues } from "@/core/plugins";
 
 type Phase = "working" | "done" | "error";
 

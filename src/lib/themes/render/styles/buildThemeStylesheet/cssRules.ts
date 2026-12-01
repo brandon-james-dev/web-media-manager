@@ -1,4 +1,4 @@
-import type { IRNode, ThemeIR } from "../../../ir";
+import type { IRNode, ThemeIR } from "@/core/themes/ir";
 import { themeClassName } from "../styleClassNames";
 
 /** The class map of one style table, keyed by author id. */

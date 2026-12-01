@@ -1,4 +1,4 @@
-import { attrString } from "../../attributes";
+import { attrString } from "@/core/themes/componentModel/attributes";
 import { stackItemStyle, stackStyle } from "../../layoutStyle";
 import type { ElementProps } from "../elementProps";
 import { RenderNode } from "../renderNode";

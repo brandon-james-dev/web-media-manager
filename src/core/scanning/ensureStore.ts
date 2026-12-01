@@ -1,4 +1,4 @@
-import type { IMetadataStore } from "@/lib/contracts/IMetadataStore";
+import type { IMetadataStore } from "@/core/ports/metadataStore";
 import { getStore } from "@/core/ports";
 
 /**

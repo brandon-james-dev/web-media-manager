@@ -50,3 +50,14 @@ export type {
   PackageArchiveErrorCode,
   ReadZipOptions,
 } from "@/lib/packages";
+export {
+  beginPluginOAuth,
+  clearPluginOAuthTokens,
+  completePluginOAuth,
+  getPluginOAuthAccessToken,
+  getPluginOAuthTokens,
+  hasPluginOAuthTokens,
+  pendingPluginOAuthId,
+} from "./pluginOAuth";
+export type { PluginOAuthTokens } from "./pluginOAuth";
+export { pluginSettingValues } from "./pluginRequest";

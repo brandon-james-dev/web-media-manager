@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ThemeTokens } from "../buildThemeTokens";
-import { ThemeTokenApplier } from "./applyThemeTokens";
+import type { ThemeTokens } from "@/lib/themes/runtime/buildThemeTokens";
+import { ThemeTokenApplier } from "@/lib/themes/runtime/browser/applyThemeTokens";
 
 function fakeRoot(): { root: HTMLElement; values: Map<string, string> } {
   const values = new Map<string, string>();

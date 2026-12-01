@@ -3,7 +3,7 @@ import type {
   InstalledTheme,
   PackageFileRecordInput,
   ThemeStore,
-} from "@/core/ports/themes";
+} from "@/core/themes";
 import { mimeTypeOf } from "@/lib/packages";
 import { DexiePackageFileStore } from "./DexiePackageFileStore";
 import { getWmmMusicDb } from "./WmmMusicDb";

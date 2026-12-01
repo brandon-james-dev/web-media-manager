@@ -1,15 +1,12 @@
-export { CanvasHost } from "./CanvasHost";
-export { ShaderHost } from "./ShaderHost";
-export { createRuntimeHost } from "./createRuntimeHost";
 export { ensureExampleVisualizers } from "./seedExampleVisualizers";
 export {
   getVisualizerPalette,
   setVisualizerPalette,
   subscribeVisualizerPalette,
-} from "./paletteStore";
+} from "@/core/visualizers/paletteStore";
 export {
   VisualizerRuntimeError,
   type RuntimeHostContext,
   type RuntimeHostFactory,
   type VisualizerRuntimeHost,
-} from "./VisualizerRuntimeHost";
+} from "@/core/visualizers/VisualizerRuntimeHost";

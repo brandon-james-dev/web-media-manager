@@ -47,7 +47,13 @@ as a namespace from `src/core/index.ts`:
 | `media`       | cover art and per-song artwork retrieval                                            |
 | `metadata`    | tag read/write, rename, bulk tag reads                                              |
 | `playlists`   | play queue, favorites, playlist read/write                                          |
+| `playback`    | scrobble rule and tracker (`scrobble`)                                              |
 | `jobs`        | job contract, progress aggregation, `IJobRunner` port                               |
+| `features`    | module registration: each module owns a namespace and registers at bootstrap       |
+| `format`      | byte-size and duration formatters                                                   |
+| `offline`     | offline audio cache, download job, per-song offline predicates                      |
+| `sources`     | music-source strategy registry and source config shapes                             |
+| `sync`        | device detection, sync service, prompt orchestrator                                 |
 | `themes`      | install/apply/uninstall, trial, crash guard, widget kit                             |
 | `visualizers` | plugin manager, manifest validation, analyser frame source                          |
 | `ui`          | now-playing UI state commands                                                       |
@@ -56,6 +62,45 @@ as a namespace from `src/core/index.ts`:
 `src/core/contracts/` holds the ID3-aligned JSON view types (`Child`,
 `AlbumID3`, `MusicFolder`), the `MusicSource` union, and the mappers that turn
 tag data into a `Song`. `src/core/ports/` holds the portable interfaces.
+
+### `src/kernel` — the bottom layer
+
+The kernel imports nothing from `src` except itself, so every other layer can
+depend on it without a cycle:
+
+| Module       | Responsibility                                              |
+| ------------ | ----------------------------------------------------------- |
+| `artwork`    | `ArtworkType`, `IPicture`                                   |
+| `contracts`  | `IAudioProperties`, `IMetadata`, `IMetadataReader`, `IMetadataWriter`, `ITagData` |
+| `metadata`   | `Metadata`, `AUDIO_PROPERTY_KEYS`, `MetadataRating`          |
+| `repository` | `IRepository<T>`, `QueryOptions<T>`, `DataSourceResult<T>`   |
+
+`IMetadataStore` and `IMetadataWriteStrategy` name `Song`, so they live in
+`src/core/ports` instead — the kernel may not depend on a model.
+
+### `src/core/modules` — module registration
+
+Each module owns a namespace and registers its contributions at application
+start, so adding a capability means adding a module and listing it in
+`registerModules([...])` at bootstrap. There is no central switch table and no
+runtime toggle to keep consistent.
+
+```ts
+export const themeWidgetsModule: AppModule = {
+  id: "theme-widgets",
+  namespace: "themes.widgets",
+  register: registerAppThemeWidgets,
+};
+```
+
+`createModuleSpace<T>(namespace)` gives a module its own contribution table
+(`register` / `get` / `list` / `clear`); `registerModules` runs each module once
+and returns a disposer that unregisters them in reverse order.
+
+A module is a **vertical slice**: `src/modules/<feature>/` holds that feature's
+`components/`, `core/`, `lib/` and `worker/` side by side, so a capability is
+added or expanded inside one folder rather than spread across the top-level
+layers.
 
 ### `src/core/ports` — the platform seam
 

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { THEME_IR_VERSION } from "../ir";
-import type { ThemeIR } from "../ir";
+import { THEME_IR_VERSION } from "@/core/themes/ir";
+import type { ThemeIR } from "@/core/themes/ir";
 import {
   THEME_MIRROR_KEY,
   createThemeMirror,
   mirrorTokens,
   readThemeMirror,
   writeThemeMirror,
-} from "./themeMirror";
-import type { MirrorStorage } from "./themeMirror";
+} from "@/lib/themes/runtime/themeMirror";
+import type { MirrorStorage } from "@/lib/themes/runtime/themeMirror";
 
 function themeIr(overrides: Partial<ThemeIR> = {}): ThemeIR {
   return {

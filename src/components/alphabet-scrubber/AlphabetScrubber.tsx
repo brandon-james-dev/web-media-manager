@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/shadcn-utils/utils";
-import { ALPHABET_LETTERS } from "@/lib/alphabet";
+import { ALPHABET_LETTERS } from "@/core/ui";
 import { useTranslation } from "@/i18n";
 import type { AlphabetScrubberProps } from "./AlphabetScrubberProps";
 

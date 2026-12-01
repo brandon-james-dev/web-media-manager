@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { InstalledTheme } from "@/core/ports";
+import type { InstalledTheme } from "@/core/themes";
 import { ActiveTheme } from "./activeTheme";
 
 function theme(id: string, version = "1.0.0", installedAt = 1): InstalledTheme {

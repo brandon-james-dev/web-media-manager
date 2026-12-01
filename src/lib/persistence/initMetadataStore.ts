@@ -4,7 +4,7 @@ import {
   FileSystemSourceStore,
   FileSystemMetadataStore,
 } from "../persistence/file";
-import { type IMetadataStore } from "../contracts";
+import type { IMetadataStore } from "@/core/ports";
 import { DexieSourceStore } from "./dexie/DexieSourceStore";
 
 let metadataStore: CombinedMetadataStore | null = null;

@@ -1,6 +1,6 @@
 import type { Song } from "@/models";
 import { readSongFiles } from "@/lib/metadata/reader/readSongFiles";
-import type { IMetadataReader } from "@/lib/contracts/IMetadataReader";
+import type { IMetadataReader } from "@/kernel/contracts/IMetadataReader";
 
 /**
  * Read metadata from many handles, yielding songs. Wraps `readSongFiles`.

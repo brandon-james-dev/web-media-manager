@@ -11,7 +11,7 @@ import {
 import { attrBool, attrString } from "@/core/themes";
 import { usePlayback, useVisualizer } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import {
   useTabStripButtonClass,
   useTabStripStart,

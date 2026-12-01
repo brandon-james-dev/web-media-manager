@@ -4,3 +4,4 @@ export * from "./sources";
 export * from "./lyrics";
 export * from "./metadata";
 export * from "./combine";
+export { ArtworkType } from "@/kernel/artwork/ArtworkType";

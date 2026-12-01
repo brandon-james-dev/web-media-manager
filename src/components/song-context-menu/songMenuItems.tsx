@@ -37,8 +37,8 @@ import {
   cacheSongsOffline,
   isAlwaysOfflineKind,
   removeSongOffline,
-} from "@/lib/offline";
-import { hideTracks, unhideTracks } from "@/lib/hidden-songs";
+} from "@/core/offline";
+import { hideTracks, unhideTracks } from "@/core/ui";
 import { getStore } from "@/core/system";
 import { getPlaylistStore, getSourcesStore } from "@/core/ports";
 import {

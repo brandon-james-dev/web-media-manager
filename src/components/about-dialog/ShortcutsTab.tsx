@@ -1,9 +1,9 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslation } from "@/i18n";
 import type { WmmResourceKey } from "@/i18n";
-import { getShortcuts } from "@/lib/keyboard-shortcuts";
+import { getShortcuts } from "@/core/ui";
 import { Kbd } from "@/components/ui/kbd";
-import { usesCommandMeta } from "@/lib/keyboard-shortcuts";
+import { usesCommandMeta } from "@/core/ui";
 import {
   ArrowBigUp,
   ArrowDown,

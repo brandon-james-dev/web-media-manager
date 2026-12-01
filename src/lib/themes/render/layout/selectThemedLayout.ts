@@ -1,6 +1,6 @@
 import type { ActiveThemeSnapshot } from "@/core/themes/activeTheme";
-import type { FormFactor } from "../../componentModel";
-import type { ThemeIR } from "../../ir";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { ThemeIR } from "@/core/themes/ir";
 
 /**
  * The theme layout the app should mount: the active theme, its compiled IR

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useSourceKinds } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { isAlwaysOfflineKind } from "@/lib/offline";
+import { isAlwaysOfflineKind } from "@/core/offline";
 import type { Song } from "@/models";
 import { OfflineDownloadButton } from "./OfflineDownloadButton";
 

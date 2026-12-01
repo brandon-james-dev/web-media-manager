@@ -1,8 +1,8 @@
 import { isSafeMode } from "@/core/themes";
 import { safeStorageGet } from "@/lib/persistence/browser/safeStorage";
-import type { ColorScheme } from "../../package";
-import { mirrorTokens, readThemeMirror } from "../themeMirror";
-import { applyColorSchemeClass, getRootTokenApplier } from "./applyThemeTokens";
+import type { ColorScheme } from "@/core/themes/package";
+import { mirrorTokens, readThemeMirror } from "@/lib/themes/runtime/themeMirror";
+import { applyColorSchemeClass, getRootTokenApplier } from "@/lib/themes/runtime/browser/applyThemeTokens";
 
 /** The stored display preference, resolved to a scheme. */
 function preferredScheme(): ColorScheme {

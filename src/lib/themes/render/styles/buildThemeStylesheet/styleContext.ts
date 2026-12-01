@@ -1,5 +1,5 @@
-import type { FormFactor } from "../../../componentModel";
-import type { ThemeIR } from "../../../ir";
+import type { FormFactor } from "@/core/themes/componentModel";
+import type { ThemeIR } from "@/core/themes/ir";
 import type { ThemeImageResolver } from "../types";
 
 /**

@@ -6,9 +6,9 @@ import {
   type TagInput,
 } from "taglib-wasm/simple";
 import type { Song } from "@/models/Song";
-import type { MetadataRating } from "@/lib/metadata/Metadata";
-import type { ITagData } from "@/lib/contracts/ITagData";
-import type { IMetadataWriter } from "@/lib/contracts/IMedataWriter";
+import type { MetadataRating } from "@/kernel/metadata/Metadata";
+import type { ITagData } from "@/kernel/contracts/ITagData";
+import type { IMetadataWriter } from "@/kernel/contracts/IMedataWriter";
 import { resizeBitmap } from "@/lib/metadata/artwork/resizeBitmap";
 import { toId3v23 } from "./toId3v23";
 

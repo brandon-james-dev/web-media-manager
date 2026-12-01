@@ -1,5 +1,5 @@
-import type { ThumbnailSize } from "@/lib";
-import type { ArtworkType } from "@/lib/contracts";
+import type { ThumbnailSize } from "@/core/media";
+import type { ArtworkType } from "@/core/contracts";
 
 export interface AlbumArtImageProps {
   songId?: string;

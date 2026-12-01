@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { IRNode } from "../../../ir";
+import type { IRNode } from "@/core/themes/ir";
 
 /**
  * What every theme element component receives: the node it renders and the

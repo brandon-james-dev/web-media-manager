@@ -1,4 +1,4 @@
-import type { IRStyle, IRStyleState } from "../../../ir";
+import type { IRStyle, IRStyleState } from "@/core/themes/ir";
 
 /**
  * The state stages in ascending precedence. Rules are emitted stage by stage

@@ -1,7 +1,7 @@
 import type {
   QueryOptions,
   SortableColumn,
-} from "@/lib/persistence/QueryOptions";
+} from "@/core/browsing";
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { Song } from "@/models";
 

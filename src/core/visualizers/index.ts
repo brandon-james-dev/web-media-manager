@@ -18,3 +18,29 @@
 export * from "./contracts";
 export { AnalyserFrameSource } from "./analysis/AnalyserFrameSource";
 export { PrecomputedFrameSource } from "./analysis/PrecomputedFrameSource";
+export {
+  getVisualizerPalette,
+  setVisualizerPalette,
+  subscribeVisualizerPalette,
+} from "./paletteStore";
+export {
+  VisualizerRuntimeError,
+} from "./VisualizerRuntimeHost";
+export type {
+  RuntimeHostContext,
+  RuntimeHostFactory,
+  VisualizerRuntimeHost,
+} from "./VisualizerRuntimeHost";
+export {
+  FRAME_BUDGET_MS,
+  FRAME_RECOVERY_MS,
+  FRAME_RECOVERY_STABLE,
+  FRAME_SAMPLE_SIZE,
+  INITIAL_RENDER_SCALE,
+  MIN_RENDER_SCALE,
+  TV_FRAME_INTERVAL_MS,
+  TV_INITIAL_RENDER_SCALE,
+  TV_MIN_RENDER_SCALE,
+  adaptRenderScale,
+} from "./renderScale";
+export type { RenderScaleState } from "./renderScale";

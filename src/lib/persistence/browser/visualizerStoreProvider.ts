@@ -1,4 +1,4 @@
-import { setVisualizerPluginStoreProvider } from "@/core/ports";
+import { setVisualizerPluginStoreProvider } from "@/core/plugins/pluginStore";
 import { DexieVisualizerPluginStore } from "../dexie/DexieVisualizerPluginStore";
 
 /**

@@ -1,4 +1,4 @@
-import { ArtworkType, type IPicture } from "@/lib/contracts";
+import { ArtworkType, type IPicture } from "@/kernel/contracts";
 import { getArtworkForSong } from "./getArtworkForSong";
 
 export async function getPicturesForSong(songId: string): Promise<IPicture[]> {

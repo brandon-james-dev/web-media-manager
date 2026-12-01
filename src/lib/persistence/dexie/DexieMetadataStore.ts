@@ -1,11 +1,11 @@
 import type { Song } from "@/models/Song";
-import { type IMetadataStore } from "../../contracts";
+import type { IMetadataStore } from "@/core/ports";
 import type { WmmMusicDb } from "./WmmMusicDb";
 import type { DataChangedCallback } from "..";
 import type { UpdateSpec } from "dexie";
 import type { QueryOptions } from "../QueryOptions";
 import { sortTieBreaker } from "../QueryOptions";
-import type { DataSourceResult } from "../DataSourceResult";
+import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /**
  * Tables that hold song data, and therefore the only ones a library clear

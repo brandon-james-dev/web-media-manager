@@ -1,4 +1,4 @@
-import type { DataChangedCallback, IRepository } from "./IRepository";
+import type { DataChangedCallback, IRepository } from "@/kernel";
 import {
   compareDiscThenTrack,
   selectors,

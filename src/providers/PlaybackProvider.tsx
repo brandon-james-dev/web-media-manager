@@ -12,7 +12,7 @@ import { getPlayHistoryStore, getSourcesStore } from "@/core/ports";
 import { ScrobbleTracker } from "@/core/playback/scrobble";
 import { getStrategyForSource } from "@/lib/sources";
 import { resolveSongBytesWithCache } from "@/lib/offline";
-import { ArtworkType } from "@/lib/contracts";
+import { ArtworkType } from "@/kernel/contracts";
 import type { Song } from "@/models";
 import { restoreVolume, VOLUME_STORAGE_KEY } from "./volume";
 import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";

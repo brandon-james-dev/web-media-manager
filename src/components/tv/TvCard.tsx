@@ -1,5 +1,5 @@
 import { AlbumArtImage } from "@/components/album-art-image";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import { cn } from "cn";
 import { Heart, ListMusic } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";

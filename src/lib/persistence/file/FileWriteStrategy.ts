@@ -1,4 +1,4 @@
-import type { IMetadataWriteStrategy } from "../../contracts/IMetadataWriteStrategy";
+import type { IMetadataWriteStrategy } from "@/core/ports/metadataWriter";
 import type { Song } from "@/models/Song";
 import type { FileSystemMetadataStore } from "./FileSystemMetadataStore";
 

@@ -27,7 +27,7 @@ import {
   getRuntimeDescriptor,
   isVisualizerRuntime,
   type VisualizerRuntime,
-} from "@/core/visualizers/contracts/VisualizerRuntime";
+} from "@/core/plugins/contracts/VisualizerRuntime";
 
 /**
  * Manifest validation.

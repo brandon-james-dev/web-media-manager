@@ -11,11 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useTranslation } from "@/i18n";
-import { musicSourceStrategies } from "@/lib/sources";
+import { musicSourceStrategies } from "@/core/sources";
 import { usePluginSourceStrategies } from "@/hooks/usePluginSourceStrategies";
-import { sourceKindIcon } from "@/lib/sources/source-ui";
+import { sourceKindIcon } from "../source-kind/sourceKindUi";
 import { PluginThumbnail } from "@/components/plugin-manager";
-import type { IMusicSourceStrategy } from "@/lib/sources";
+import type { IMusicSourceStrategy } from "@/core/sources";
 import type { MusicSource } from "@/models";
 import { isLocalSource, localSourceFolders } from "@/core/contracts/sources";
 import { MusicSourceConfigForm } from "./MusicSourceConfigForm";

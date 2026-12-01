@@ -1,5 +1,5 @@
 import type { Child } from "@/core/contracts";
-import type { WorkerProgress } from "@/workers/WorkerJob";
+import type { WorkerProgress } from "@/core/jobs/types";
 
 export interface SearchResult {
   artist: { id: string; name: string }[];

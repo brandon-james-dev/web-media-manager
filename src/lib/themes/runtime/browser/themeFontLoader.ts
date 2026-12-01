@@ -1,5 +1,5 @@
-import type { ThemeIR } from "../../ir";
-import { themeFontFaces } from "../buildThemeTokens";
+import type { ThemeIR } from "@/core/themes/ir";
+import { themeFontFaces } from "@/lib/themes/runtime/buildThemeTokens";
 
 /**
  * Loads a theme's font faces into a `FontFaceSet` and drops the previous

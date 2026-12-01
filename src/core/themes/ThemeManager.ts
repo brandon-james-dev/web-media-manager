@@ -1,10 +1,10 @@
-import type { InstalledTheme, ThemeStore } from "@/core/ports/themes";
+import type { InstalledTheme, ThemeStore } from "@/core/themes";
 import { compareVersions } from "@/lib/packages";
-import { IssueSeverity } from "@/lib/themes/issues";
-import type { ThemeIssue } from "@/lib/themes/issues";
-import type { ThemeIR } from "@/lib/themes/ir";
-import type { ThemeManifest } from "@/lib/themes/package";
-import { validateThemePackage } from "@/lib/themes/pipeline";
+import { IssueSeverity } from "@/core/themes/issues";
+import type { ThemeIssue } from "@/core/themes/issues";
+import type { ThemeIR } from "@/core/themes/ir";
+import type { ThemeManifest } from "@/core/themes/package";
+import { validateThemePackage } from "@/core/themes/pipeline";
 
 /**
  * The URL query that starts the app on the built-in theme without loading

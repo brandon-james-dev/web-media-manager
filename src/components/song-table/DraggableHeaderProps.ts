@@ -1,4 +1,4 @@
-import type { SortableColumn } from "@/lib/persistence";
+import type { SortableColumn } from "@/core/browsing";
 
 export interface DraggableHeaderProps {
   header: any;

@@ -6,7 +6,7 @@ import { attrList } from "@/core/themes";
 import { useSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
 import type { UseTranslationResult, WmmResourceKey } from "@/i18n";
-import { ThumbnailSize } from "@/lib";
+import { ThumbnailSize } from "@/core/media";
 import {
   useThemeLayoutSnapshot,
   useThemeRender,

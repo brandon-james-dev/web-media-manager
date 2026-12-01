@@ -37,7 +37,7 @@ import {
   ContextMenuSeparator,
   ContextMenuGroup,
 } from "@/components/ui/context-menu";
-import { selectors, type SortableColumn } from "@/lib/persistence";
+import { selectors, type SortableColumn } from "@/core/browsing";
 import { useTranslation } from "@/i18n";
 import type { SongTableProps } from "./SongTableProps";
 import { SongRow } from "./TanstackSongRow";
@@ -46,7 +46,7 @@ import { SONG_COLUMN_LABEL_KEYS, createSongColumns } from "./createSongColumns";
 import {
   loadSongTableColumns,
   saveSongTableColumns,
-} from "@/lib/song-table";
+} from "@/core/ui";
 
 const features = tableFeatures({
   rowSelectionFeature,
