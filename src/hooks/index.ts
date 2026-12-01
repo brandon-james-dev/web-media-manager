@@ -12,7 +12,7 @@ export * from "./useOfflineDownload";
 export * from "./useSourceKinds";
 export * from "./useIsMobile";
 export * from "./useSourceEditable";
-export * from "./useLyricsProviders";
+
 export * from "./useMetadataProviders";
 export * from "./useMetadataProviderSelection";
 export * from "./usePluginSourceStrategies";

@@ -1,4 +1,4 @@
-import { plural, template, text, type ResourceDescriptor } from "./descriptors";
+import { plural, template, text, type ResourceDescriptor } from "../../../i18n/resources/descriptors";
 
 /** Resource descriptors for the `sync` namespace. */
 export const syncResources = {

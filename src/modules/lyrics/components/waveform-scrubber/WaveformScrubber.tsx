@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { Button } from "../ui/button";
-import { formatTimecode } from "@/core/lyrics";
+import { Button } from "@/components/ui/button";
+import { formatTimecode } from "@/modules/lyrics/core";
 
 export type WaveformMarker = {
   /** Where the marker sits on the timeline. */

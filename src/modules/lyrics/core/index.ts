@@ -32,7 +32,7 @@ export {
   syncPlacementsToLyrics,
   trimPlacementsAfterInsertion,
   validateSync,
-} from "@/lib/lyrics";
-export type { ILyricLine, ISyncIssue, SyncIssueReason } from "@/lib/lyrics";
+} from "../lib";
+export type { ILyricLine, ISyncIssue, SyncIssueReason } from "../lib";
 export type { LyricsResult as ILyricsResult } from "@/core/contracts";
 export { computeWaveformPeaks } from "@/lib/waveform";

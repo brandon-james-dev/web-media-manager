@@ -11,8 +11,8 @@ import {
   Music,
   Target,
 } from "lucide-react";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -20,15 +20,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
-import { ScrollArea } from "../ui/scroll-area";
-import { SplitButton } from "../split-button/SplitButton";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { SplitButton } from "@/components/split-button/SplitButton";
 import { useTranslation } from "@/i18n";
 import { formatTrackDuration } from "@/core/format";
-import { rankLyricsResults, searchLyrics } from "@/core/lyrics";
-import type { IRankedLyricsResult } from "@/core/lyrics";
-import { useLyricsProviders } from "@/hooks";
+import { rankLyricsResults, searchLyrics } from "@/modules/lyrics/core";
+import type { IRankedLyricsResult } from "@/modules/lyrics/core";
+import { useLyricsProviders } from "../../hooks/useLyricsProviders";
 import type { LyricsSearchDialogProps } from "./LyricsSearchDialogProps";
 
 /** Splits an LRC line into its `[mm:ss.xx]` stamp and the text after it. */

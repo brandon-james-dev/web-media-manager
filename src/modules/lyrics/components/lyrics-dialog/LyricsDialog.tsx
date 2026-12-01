@@ -1,16 +1,16 @@
 import { Clock, FileMusic } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import { Badge } from "../ui/badge";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
+} from "@/components/ui/dialog";
 import { LyricsSearchDialog } from "../lyrics-search-dialog/LyricsSearchDialog";
 import { SyncedLyricsEditorDialog } from "../synced-lyrics-editor/SyncedLyricsEditorDialog";
-import type { ILyricsResult } from "@/core/lyrics";
+import type { ILyricsResult } from "@/modules/lyrics/core";
 import type { ISyncedLyricsResult } from "../synced-lyrics-editor/SyncedLyricsEditorDialogProps";
 import type { Song } from "@/models";
 

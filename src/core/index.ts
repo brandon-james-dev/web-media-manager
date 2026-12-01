@@ -29,7 +29,6 @@ export * as media from "./media";
 export * as metadata from "./metadata";
 export * as playlists from "./playlists";
 export * as playback from "./playback";
-export * as lyrics from "./lyrics";
 export * as jobs from "./jobs";
 export * as features from "./modules";
 export * as themes from "./themes";

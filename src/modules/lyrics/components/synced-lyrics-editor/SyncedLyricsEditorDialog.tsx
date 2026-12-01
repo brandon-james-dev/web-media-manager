@@ -13,8 +13,8 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,10 +22,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
-import { ScrollArea } from "../ui/scroll-area";
-import { Textarea } from "../ui/textarea";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/i18n";
 import {
   activePlacementAt,
@@ -41,12 +41,12 @@ import {
   staticLines,
   syncPlacementsToLyrics,
   validateSync,
-} from "@/core/lyrics";
-import type { ILyricLine } from "@/core/lyrics";
-import { computeWaveformPeaks } from "@/core/lyrics";
+} from "@/modules/lyrics/core";
+import type { ILyricLine } from "@/modules/lyrics/core";
+import { computeWaveformPeaks } from "@/modules/lyrics/core";
 import { resolveSongBytesWithCache, resolveThroughSource } from "@/core/offline";
 import { WaveformScrubber } from "../waveform-scrubber/WaveformScrubber";
-import { SyncedLyricsView } from "@/components/lyrics-view";
+import { SyncedLyricsView } from "@/modules/lyrics/components/lyrics-view";
 import type { SyncedLyricsEditorDialogProps } from "./SyncedLyricsEditorDialogProps";
 
 /**

@@ -37,7 +37,13 @@ const BROWSER_GLOBAL = /\b(window|document|localStorage|sessionStorage|navigator
 const RXJS = /from\s+["']rxjs["']/;
 
 function walk(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) walk(path, out);
     else if (/\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path)) out.push(path);

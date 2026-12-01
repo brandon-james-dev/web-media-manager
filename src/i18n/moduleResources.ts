@@ -1,3 +1,4 @@
+import { sync, syncResources } from "../modules/sync/i18n";
 import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
 
 /**
@@ -13,6 +14,7 @@ import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
  * ```
  */
 export const MODULE_RESOURCE_DESCRIPTORS = {
+  ...syncResources,
   ...visualizerResources,
 };
 
@@ -25,5 +27,6 @@ export const MODULE_RESOURCE_DESCRIPTORS = {
  * ```
  */
 export const MODULE_EN_US_TEXT = {
+  ...sync,
   ...visualizer,
 };

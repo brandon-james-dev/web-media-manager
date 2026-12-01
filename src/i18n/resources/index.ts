@@ -13,7 +13,6 @@ import { playlistResources } from "./playlist";
 import { searchResources } from "./search";
 import { settingsResources } from "./settings";
 import { sourceResources } from "./source";
-import { syncResources } from "./sync";
 
 /**
  * Every user-facing resource the application owns, assembled from one file per
@@ -36,7 +35,6 @@ export const WMM_RESOURCES = {
   ...playbackResources,
   ...libraryResources,
   ...playlistResources,
-  ...syncResources,
   ...MODULE_RESOURCE_DESCRIPTORS,
   ...metadataResources,
   ...settingsResources,

@@ -1,4 +1,4 @@
-import { createLyricsProviderRegistry } from "@/core/lyrics";
+import { createLyricsProviderRegistry } from "@/modules/lyrics/core";
 import { createMetadataProviderRegistry } from "@/core/metadata";
 import {
   setLyricsProviderRegistryProvider,

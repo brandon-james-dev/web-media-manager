@@ -24,7 +24,7 @@ import { getStore } from "@/core/system";
 import { getPlaylistStore } from "@/core/ports";
 import { parseSourceUri, sourceUri } from "@/core/contracts/sources";
 import { ArtworkType } from "@/kernel/contracts";
-import { serializeLrc } from "@/lib/lyrics/lrc";
+import { serializeLrc } from "@/modules/lyrics/lib/lrc";
 
 /** The Open Subsonic `<song>`/`<child>` shape we read. */
 interface SubsonicChild {

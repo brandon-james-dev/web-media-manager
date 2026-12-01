@@ -130,6 +130,27 @@ them; they never depend on a module.
 tables have to be in the Dexie schema when `getWmmMusicDb()` fixes it.
 `src/bootstrapOrder.test.ts` pins that order.
 
+A module also contributes its worker job bodies. `workers` on the manifest maps
+a job type to a `WorkerStrategy` (`run` + `resume`), and `registerAppModules()`
+merges them through `registerWorkerStrategies` in `src/core/jobs`. The strategy
+pattern already carried both halves, so a module owns its job without editing
+`workers/shared/workerStrategies.ts`:
+
+```ts
+export const syncModule = defineModule({
+  id: "sync",
+  folders: ["components", "core", "hooks", "lib", "providers", "workers"],
+  workers: {
+    "Device Sync": { run: runDeviceSync, resume: fromCheckpoint },
+    "Device Remove": { run: runDeviceRemove, resume: fromCheckpoint },
+  },
+  register: () => setSyncServiceFactory(() => new SyncService()),
+});
+```
+
+`workerStrategies` is a proxy over the core table plus the registered entries, so
+a module registered during bootstrap is visible to jobs enqueued afterwards.
+
 Modules so far: `persistence` (`lib/`) and `visualizers` (`core/`, `lib/`,
 `components/`, `hooks/`, `providers/`, `i18n/`).
 

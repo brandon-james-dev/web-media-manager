@@ -13,7 +13,6 @@ import { playlist } from "./en-US/playlist";
 import { search } from "./en-US/search";
 import { settings } from "./en-US/settings";
 import { source } from "./en-US/source";
-import { sync } from "./en-US/sync";
 import type { DefaultLanguagePack } from "./types";
 
 /**
@@ -41,7 +40,6 @@ export const enUS = {
     ...playback,
     ...library,
     ...playlist,
-    ...sync,
     ...MODULE_EN_US_TEXT,
     ...metadata,
     ...settings,

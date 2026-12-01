@@ -24,7 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Item } from "@/components/ui/item";
 import { Sun, Moon, Monitor, ArrowLeft, X, Cpu, RefreshCw, Loader2, Pencil, PackagePlus, SlidersHorizontal } from "lucide-react";
-import { useTheme, useVisualizer, useLyricsProviders, useMetadataProviders, usePluginSourceStrategies } from "@/hooks";
+import { useTheme, useVisualizer, useMetadataProviders, usePluginSourceStrategies } from "@/hooks";
+import { useLyricsProviders } from "@/modules/lyrics/hooks/useLyricsProviders";
 import {
   AUTO_LANGUAGE,
   useTranslation,
@@ -38,7 +39,7 @@ import { getSourcesStore } from "@/core/ports";
 import { getJobService } from "@/core/jobs";
 import { wmmBus } from "@/events";
 import { AddMusicSource } from "@/components/add-source/AddMusicSource";
-import { LyricsSettings } from "@/components/lyrics-settings";
+import { LyricsSettings } from "@/modules/lyrics/components/lyrics-settings";
 import { Badge } from "@/components/ui/badge";
 import { getStrategyForSource, musicSourceStrategies } from "@/lib/sources";
 import { runSourceRefresh } from "@/lib/sources/runSourceRefresh";

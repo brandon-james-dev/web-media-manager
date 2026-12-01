@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Music } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import type { ILyricLine } from "@/core/lyrics";
+import type { ILyricLine } from "@/modules/lyrics/core";
 
 /** One line of the roll, in pixels. The stack moves by exactly this much. */
 const LINE_HEIGHT = 56;

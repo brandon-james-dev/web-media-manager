@@ -1,7 +1,7 @@
 import type { AudioProperties, ExtendedTag } from "taglib-wasm/simple";
 
 import type { IAudioProperties, ITagData } from "@/kernel/contracts";
-import { splitTimedLyrics } from "@/lib/lyrics";
+import { splitTimedLyrics } from "@/modules/lyrics/lib";
 
 function first(value: string[] | string | undefined): string | undefined {
   return Array.isArray(value) ? value.at(0) : value;

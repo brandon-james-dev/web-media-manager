@@ -2,6 +2,7 @@ import { registerModules, type AppModule } from "@/core/modules";
 import { registerWorkerStrategies } from "@/core/jobs";
 import { registerDbTables } from "@/lib/persistence/dexie/dbTables";
 import type { ModuleManifest } from "./types";
+import { lyricsModule } from "./lyrics/module";
 import { metadataProvidersModule } from "./metadata-providers/module";
 import { syncModule } from "./sync/module";
 import { visualizersModule } from "./visualizers/module";
@@ -22,6 +23,7 @@ import { visualizersModule } from "./visualizers/module";
  * ```
  */
 export const APP_MODULES: readonly ModuleManifest[] = [
+  lyricsModule,
   metadataProvidersModule,
   syncModule,
   visualizersModule,
@@ -29,7 +31,6 @@ export const APP_MODULES: readonly ModuleManifest[] = [
   // pluginsModule,
   // sourcesModule,
   // offlineModule,
-  // lyricsModule,
   // metadataModule,
 ];
 
