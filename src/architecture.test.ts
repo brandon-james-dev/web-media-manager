@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 const SRC = new URL(".", import.meta.url).pathname;
 
 const ALLOWED_COMPONENT_LIB = new Set([
-  "@/lib/themes/render/browser",
-  "@/lib/themes/runtime",
-  "@/lib/themes/runtime/browser",
-  "@/lib/themes/getThemeManager",
+  "@/modules/themes/lib/render/browser",
+  "@/modules/themes/lib/runtime",
+  "@/modules/themes/lib/runtime/browser",
+  "@/modules/themes/lib/getThemeManager",
   "@/lib/shadcn-utils/utils",
 ]);
 
@@ -129,7 +129,7 @@ describe("architecture", () => {
   it("registers app modules at bootstrap", () => {
     const app = readFileSync(join(SRC, "App.tsx"), "utf8");
     expect(app).toContain("registerModules(");
-    expect(app).toContain("themeWidgetsModule");
+    expect(app).toContain("themesModule");
   });
 
   it("keeps the core barrel free of .tsx modules", () => {    const seen = new Set<string>();

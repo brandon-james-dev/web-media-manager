@@ -43,11 +43,14 @@ export interface ModuleSpace<T> {
 export interface AppModule {
   /** Stable module id, unique across the app. */
   readonly id: string;
-  /** The namespace the module publishes under. */
-  readonly namespace: string;
+  /**
+   * The namespace the module publishes under, when it publishes contributions.
+   * A module that only binds ports or worker strategies has no space.
+   */
+  readonly namespace?: string;
   /**
    * Runs once at application start. Returns a disposer when the module holds
    * resources that must be released again.
    */
-  register(): void | (() => void);
+  register?(): void | (() => void);
 }

@@ -31,7 +31,6 @@ export * as playlists from "./playlists";
 export * as playback from "./playback";
 export * as jobs from "./jobs";
 export * as features from "./modules";
-export * as themes from "./themes";
 export * as visualizers from "@/modules/visualizers/core";
 export * as plugins from "./plugins";
 export * as offline from "./offline";

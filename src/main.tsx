@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { BrowserHistorySync } from "./lib/router/BrowserHistorySync.tsx";
 import { syncTvOverrideFromUrl } from "./lib/tv/detectTv.ts";
-import { applyThemeMirrorAtBoot } from "@/lib/themes/runtime/browser";
+import { applyThemeMirrorAtBoot } from "@/modules/themes/lib/runtime/browser";
 import App from "./App.tsx";
 import { registerSW } from "virtual:pwa-register";
 import { toast } from "@/components/ui/toast";

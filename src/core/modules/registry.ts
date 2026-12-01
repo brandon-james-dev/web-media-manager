@@ -20,7 +20,7 @@ export function registerModules(modules: readonly AppModule[]): () => void {
 
   for (const module of modules) {
     if (registered.has(module.id)) continue;
-    const dispose = module.register();
+    const dispose = module.register?.();
     registered.set(module.id, module);
     disposers.push(() => {
       if (typeof dispose === "function") dispose();

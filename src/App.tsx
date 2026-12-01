@@ -14,9 +14,9 @@ import { NavBar } from "./layout";
 import { SongProvider, VisualizerProvider } from "./providers";
 import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
 import { OAuthCallback } from "./components/oauth-callback";
-import { ThemeProvider } from "./components/theme-provider";
+import { ThemeProvider } from "@/modules/themes/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
-import { ThemeTrialBar } from "./components/theme-provider/ThemeTrialBar";
+import { ThemeTrialBar } from "@/modules/themes/components/theme-provider/ThemeTrialBar";
 import { PlaybackProvider } from "./providers/PlaybackProvider";
 import { useEffect, useState } from "react";
 import { keyShortcut$ } from "@/events";
@@ -31,12 +31,12 @@ import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMeta
 import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
 import { registerBrowserJobService } from "./lib/background-jobs/jobServiceProvider";
 import { registerBrowserVisualizerStoreProvider } from "@/lib/persistence/browser/visualizerStoreProvider";
-import { registerBrowserThemeStoreProvider } from "@/lib/themes/store/themeStoreProvider";
+import { registerBrowserThemeStoreProvider } from "@/modules/themes/lib/store/themeStoreProvider";
 import { registerBrowserLyricsSettingsStoreProvider } from "@/lib/persistence/browser/lyricsSettingsProvider";
 import { initializePlugins } from "./lib/plugins";
 import { resumeInterruptedJobs } from "./lib/background-jobs";
 import { ensureFavorites } from "./core/playlists";
-import { getThemeNavigationHandler } from "./core/themes";
+import { getThemeNavigationHandler } from "@/modules/themes/core";
 import { resyncAllSources } from "./lib/sources";
 import { connectCommandDispatch, wmmBus } from "./events";
 import { installTvNavigation } from "./lib/tv";
@@ -44,8 +44,8 @@ import {
   ThemedShellRoute,
   useThemedLayoutPending,
   useThemedLayoutSelection,
-} from "./lib/themes/render/browser";
-import { themeWidgetsModule } from "./components/theme-widgets/module";
+} from "@/modules/themes/lib/render/browser";
+import { themesModule } from "@/modules/themes/module";
 import { registerModules } from "./core/modules";
 import { registerAppModules } from "./modules";
 import "./events/job-notifications";
@@ -92,7 +92,7 @@ import.meta.hot?.dispose(disconnectCommandDispatch);
 // contributions here, so adding a capability means adding a module to this
 // list rather than editing a central switch table. A hot reload re-runs this
 // module; drop the old registrations first.
-const disposeModules = registerModules([themeWidgetsModule]);
+const disposeModules = registerModules([themesModule]);
 import.meta.hot?.dispose(() => {
   disposeAppModules();
   disposeModules();

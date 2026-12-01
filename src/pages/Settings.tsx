@@ -24,7 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Item } from "@/components/ui/item";
 import { Sun, Moon, Monitor, ArrowLeft, X, Cpu, RefreshCw, Loader2, Pencil, PackagePlus, SlidersHorizontal } from "lucide-react";
-import { useTheme, useVisualizer, useMetadataProviders, usePluginSourceStrategies } from "@/hooks";
+import { useVisualizer, useMetadataProviders, usePluginSourceStrategies } from "@/hooks";
+import { useTheme } from "@/modules/themes/hooks/useTheme";
 import { useLyricsProviders } from "@/modules/lyrics/hooks/useLyricsProviders";
 import {
   AUTO_LANGUAGE,
@@ -48,8 +49,8 @@ import { cn } from "cn"
 import { sourceKindBadge, sourceKindIcon } from "@/components/source-kind/sourceKindUi";
 import type { MusicSource } from "@/models";
 import { toast } from "@/components/ui/toast";
-import { AccentColorSelector } from "@/components/theme-provider";
-import { ThemesSection } from "@/components/themes";
+import { AccentColorSelector } from "@/modules/themes/components/theme-provider";
+import { ThemesSection } from "@/modules/themes/components/themes";
 import {
   VisualizerSelector,
   VisualizerSettings,
