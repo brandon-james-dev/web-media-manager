@@ -1,4 +1,72 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+
+const RESOURCE_FILES = readdirSync(new URL("./resources", import.meta.url))
+  .filter((name) => name.endsWith(".ts") && name !== "index.ts" && name !== "descriptors.ts")
+  .map((name) => name.slice(0, -3))
+  .sort();
+
+const EN_US_FILES = readdirSync(new URL("./en-US", import.meta.url))
+  .filter((name) => name.endsWith(".ts"))
+  .map((name) => name.slice(0, -3))
+  .sort();
+
+/** Namespaces that are reserved but carry no keys yet. */
+const RESERVED = ["tv"];
+
+/** Module folders that own an `i18n/` namespace, mapped to that namespace. */
+const MODULE_NAMESPACES = readdirSync(new URL("../modules", import.meta.url))
+  .flatMap((id) => {
+    try {
+      const source = readFileSync(
+        new URL(`../modules/${id}/i18n/resources.ts`, import.meta.url),
+        "utf8"
+      );
+      const match = source.match(/export const (\w+)Resources = \{/);
+      return match ? [match[1]] : [];
+    } catch {
+      return [];
+    }
+  })
+  .sort();
+
+describe("resource namespaces", () => {
+  it("gives every namespace with keys its own resource file", () => {
+    const used = [...new Set(WMM_RESOURCE_KEYS.map(getResourceNamespace))].sort();
+    expect([...RESOURCE_FILES, ...MODULE_NAMESPACES].sort()).toEqual(used);
+  });
+
+  it("gives every namespace with keys its own English file", () => {
+    const used = [...new Set(WMM_RESOURCE_KEYS.map(getResourceNamespace))].sort();
+    expect([...EN_US_FILES, ...MODULE_NAMESPACES].sort()).toEqual(used);
+  });
+
+  it("declares every resource file as a namespace", () => {
+    const declared = new Set<string>(WMM_RESOURCE_NAMESPACES);
+    for (const name of [...RESOURCE_FILES, ...MODULE_NAMESPACES]) {
+      expect(declared, name).toContain(name);
+    }
+  });
+
+  it("keeps reserved namespaces free of keys", () => {
+    for (const reserved of RESERVED) {
+      expect(RESOURCE_FILES, reserved).not.toContain(reserved);
+      expect(EN_US_FILES, reserved).not.toContain(reserved);
+      expect(MODULE_NAMESPACES, reserved).not.toContain(reserved);
+    }
+  });
+
+  it("pulls every module namespace into the app registry", () => {
+    const registry = readFileSync(
+      new URL("./moduleResources.ts", import.meta.url),
+      "utf8"
+    );
+    for (const namespace of MODULE_NAMESPACES) {
+      expect(registry, namespace).toContain(`/i18n`);
+    }
+  });
+});
+
 import {
   WMM_RESOURCES,
   WMM_RESOURCE_KEYS,

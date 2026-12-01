@@ -233,16 +233,6 @@ sync.syncing,Sincronizando
 sync.readingDevices,Leyendo la biblioteca del dispositivo…
 sync.readingDevice,Leyendo {0}…
 sync.readingDeviceProgress,Leyendo {0} ({1}/{2} pistas)...
-oauth.connect,Conectar
-oauth.disconnect,Desconectar
-oauth.statusConnected,Conectado
-oauth.statusDisconnected,Sin conectar
-oauth.finishing,Finalizando la autorización...
-oauth.connected,Autorización completada.
-oauth.failed,La autorización falló.
-oauth.backToSettings,Volver a Ajustes
-oauth.missingCode,El proveedor no devolvió ningún código de autorización.
-oauth.noPending,No había ninguna autorización en curso en este navegador. Vuelve a empezar desde los ajustes del complemento.
 sync.readingDeviceTracks,{0}/{1} pistas
 sync.readingDeviceHint,Las bibliotecas grandes tardan más. Mantén el dispositivo conectado.
 sync.completed,Sincronización completada
@@ -685,3 +675,13 @@ notification.syncStartError,No se pudo iniciar la sincronización
 notification.deviceAdded,Dispositivo agregado
 notification.deviceAddedDetail,{0} conectado
 notification.deviceAddError,Error al agregar el dispositivo
+oauth.connect,Conectar
+oauth.disconnect,Desconectar
+oauth.statusConnected,Conectado
+oauth.statusDisconnected,Sin conectar
+oauth.finishing,Finalizando la autorización...
+oauth.connected,Autorización completada.
+oauth.failed,La autorización falló.
+oauth.backToSettings,Volver a Ajustes
+oauth.missingCode,El proveedor no devolvió ningún código de autorización.
+oauth.noPending,No había ninguna autorización en curso en este navegador. Vuelve a empezar desde los ajustes del complemento.

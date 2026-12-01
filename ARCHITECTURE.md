@@ -109,6 +109,12 @@ A module may contain **any folder found at the root of `src`** — `assets`,
 imports `@/modules/<id>` and nothing deeper, so the surface a component may
 reach is exactly what that file exports.
 
+A module owns its own text. `src/modules/<id>/i18n/` holds that module's
+resource descriptors and English strings, and `src/i18n/moduleResources.ts` is
+the single registration point that pulls every module namespace into
+`WMM_RESOURCES` and the default pack. Adding text to a feature touches the
+module, not the application-wide registry.
+
 `src/modules/registry.ts` holds `APP_MODULES`, the boot list. Commenting out an
 entry drops that feature for the run — the debug switch — with no code deletion
 and no runtime toggle to reset.
