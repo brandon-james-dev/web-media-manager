@@ -33,6 +33,11 @@
  * @module
  */
 export { defineModule } from "./defineModule";
-export { APP_MODULES, enabledModuleIds, isModuleEnabled } from "./registry";
+export {
+  APP_MODULES,
+  enabledModuleIds,
+  isModuleEnabled,
+  registerAppModules,
+} from "./registry";
 export { MODULE_FOLDERS, isModuleFolder } from "./types";
 export type { ModuleFolder, ModuleManifest } from "./types";

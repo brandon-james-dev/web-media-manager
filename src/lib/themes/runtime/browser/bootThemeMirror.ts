@@ -1,5 +1,5 @@
 import { isSafeMode } from "@/core/themes";
-import { safeStorageGet } from "@/modules/persistence/lib/browser/safeStorage";
+import { safeStorageGet } from "@/lib/persistence/browser/safeStorage";
 import type { ColorScheme } from "@/core/themes/package";
 import { mirrorTokens, readThemeMirror } from "@/lib/themes/runtime/themeMirror";
 import { applyColorSchemeClass, getRootTokenApplier } from "@/lib/themes/runtime/browser/applyThemeTokens";

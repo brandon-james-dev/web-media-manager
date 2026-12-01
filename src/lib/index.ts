@@ -1,11 +1,11 @@
-export { getMetadataStore } from "@/modules/persistence/lib/file";
+export { getMetadataStore } from "@/lib/persistence/file";
 export { getShortcuts, type Shortcut } from "./keyboard-shortcuts";
 export { handleKey } from "./keyboard-shortcuts";
 export {
   addPersistedStoreDirectory,
   clearDb,
   initMetadataStore,
-} from "@/modules/persistence/lib";
+} from "@/lib/persistence";
 export {
   applySongEdits,
   createCombinedWriteStrategy,

@@ -1,3 +1,6 @@
+export type { DbTableSpec } from "@/lib/persistence/dexie/dbTables";
+import type { DbTableSpec } from "@/lib/persistence/dexie/dbTables";
+
 /**
  * The folders a module may contain: exactly the folders found at the root of
  * `src`. A module mirrors the application's own layout, so a developer moving
@@ -56,6 +59,12 @@ export interface ModuleManifest {
   readonly id: string;
   /** The `src` root folders this module owns. */
   readonly folders: readonly ModuleFolder[];
+  /**
+   * Dexie tables this module owns, registered at bootstrap before the database
+   * opens. The schema itself stays in `lib/persistence`; a module only declares
+   * the tables it needs.
+   */
+  readonly tables?: readonly DbTableSpec[];
 }
 
 /**

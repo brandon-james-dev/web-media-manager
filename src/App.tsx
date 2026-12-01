@@ -25,13 +25,13 @@ import { AboutDialog } from "./components/about-dialog";
 import type { AboutTab } from "./components/about-dialog";
 import { TvFullscreenPrompt } from "./components/tv";
 import { handleKey } from "./lib";
-import { registerBrowserStoreProvider } from "@/modules/persistence/lib/browser/storeProvider";
+import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
 import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMetadataReader";
-import { registerBrowserSourceProvider } from "@/modules/persistence/lib/browser/sourcesProvider";
+import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
 import { registerBrowserJobService } from "./lib/background-jobs/jobServiceProvider";
-import { registerBrowserVisualizerStoreProvider } from "@/modules/persistence/lib/browser/visualizerStoreProvider";
-import { registerBrowserThemeStoreProvider } from "@/modules/persistence/lib/browser/themeStoreProvider";
-import { registerBrowserLyricsSettingsStoreProvider } from "@/modules/persistence/lib/browser/lyricsSettingsProvider";
+import { registerBrowserVisualizerStoreProvider } from "@/lib/persistence/browser/visualizerStoreProvider";
+import { registerBrowserThemeStoreProvider } from "@/lib/persistence/browser/themeStoreProvider";
+import { registerBrowserLyricsSettingsStoreProvider } from "@/lib/persistence/browser/lyricsSettingsProvider";
 import { initializePlugins } from "./lib/plugins";
 import { resumeInterruptedJobs } from "./lib/background-jobs";
 import { ensureFavorites } from "./core/playlists";
@@ -46,6 +46,7 @@ import {
 } from "./lib/themes/render/browser";
 import { themeWidgetsModule } from "./components/theme-widgets/module";
 import { registerModules } from "./core/modules";
+import { registerAppModules } from "./modules";
 import "./events/job-notifications";
 import "./events/playlist-import-events";
 
@@ -84,7 +85,11 @@ import.meta.hot?.dispose(disconnectCommandDispatch);
 // list rather than editing a central switch table. A hot reload re-runs this
 // module; drop the old registrations first.
 const disposeModules = registerModules([themeWidgetsModule]);
-import.meta.hot?.dispose(disposeModules);
+const disposeAppModules = registerAppModules();
+import.meta.hot?.dispose(() => {
+  disposeAppModules();
+  disposeModules();
+});
 
 /**
  * The root route: a television gets the tile grid, everything else the song

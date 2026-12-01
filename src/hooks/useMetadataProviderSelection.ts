@@ -3,7 +3,7 @@ import type { MetadataProviderDescriptor } from "@/core/contracts";
 import {
   safeStorageGet,
   safeStorageSet,
-} from "@/modules/persistence/lib/browser/safeStorage";
+} from "@/lib/persistence/browser/safeStorage";
 
 /** Where the last used provider id is kept across sessions. */
 const STORAGE_KEY = "wmm.metadataProvider";

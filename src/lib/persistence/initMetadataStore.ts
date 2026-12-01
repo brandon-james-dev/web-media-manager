@@ -3,7 +3,7 @@ import { DexieMetadataStore, getWmmMusicDb } from "./dexie";
 import {
   FileSystemSourceStore,
   FileSystemMetadataStore,
-} from "@/modules/persistence/lib/file";
+} from "@/lib/persistence/file";
 import type { IMetadataStore } from "@/core/ports";
 import { DexieSourceStore } from "./dexie/DexieSourceStore";
 

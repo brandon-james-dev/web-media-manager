@@ -26,7 +26,7 @@ vi.mock("itunesdb-ts", () => ({
   createBrowserFs: () => ({ exists: async () => true }),
 }));
 
-vi.mock("@/modules/persistence/lib/initMetadataStore", () => ({
+vi.mock("@/lib/persistence/initMetadataStore", () => ({
   getMetadataStore: () => ({
     getFileSystem: () => ({ getFileHandle: async () => undefined }),
   }),

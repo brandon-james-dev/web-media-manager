@@ -1,4 +1,4 @@
-import { getWmmMusicDb } from "@/modules/persistence/lib/dexie/WmmMusicDb";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 import { DexieWriteStrategy } from "./DexieWriteStrategy";
 import { WmmMusicDb } from "./WmmMusicDb";
 import { DexieMetadataStore } from "./DexieMetadataStore";

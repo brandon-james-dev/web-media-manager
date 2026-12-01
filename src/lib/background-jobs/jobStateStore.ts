@@ -1,5 +1,5 @@
-import type { IJobStateStore } from "@/modules/persistence/lib/IJobStateStore";
-import { DexieJobStateStore } from "@/modules/persistence/lib/dexie/DexieJobStateStore";
+import type { IJobStateStore } from "@/lib/persistence/IJobStateStore";
+import { DexieJobStateStore } from "@/lib/persistence/dexie/DexieJobStateStore";
 
 export type { IJobStateStore };
 

@@ -1,5 +1,5 @@
 import type { HiddenTrackRecord } from "@/core/contracts";
-import { getWmmMusicDb } from "@/modules/persistence/lib/dexie/WmmMusicDb";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 export type { HiddenTrackRecord };
 

@@ -1,4 +1,4 @@
-import { addPersistedStoreDirectory } from "@/modules/persistence/lib/addPersistedStoreDirectory";
+import { addPersistedStoreDirectory } from "@/lib/persistence/addPersistedStoreDirectory";
 import type { MusicSource } from "@/models";
 
 /**

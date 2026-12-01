@@ -1,4 +1,4 @@
-import { getSongArtworkStore } from "@/modules/persistence/lib/songArtworkStore";
+import { getSongArtworkStore } from "@/lib/persistence/songArtworkStore";
 import type { SongArtwork } from "@/models";
 
 export async function getArtworkForSong(

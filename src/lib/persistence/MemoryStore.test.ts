@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { Song } from "@/models";
-import { MemoryStore } from "@/modules/persistence/lib/MemoryStore";
+import { MemoryStore } from "@/lib/persistence/MemoryStore";
 import { compareDiscThenTrack, selectors } from "@/core/browsing";
 
 interface Item {

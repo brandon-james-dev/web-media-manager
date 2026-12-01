@@ -8,11 +8,11 @@ const fsAccessSupported =
 
 import { addFolder } from "@/core/scanning";
 import { getMetadataReader } from "@/core/ports";
-import { collectFileHandles } from "@/modules/persistence/lib/file";
+import { collectFileHandles } from "@/lib/persistence/file";
 import { getJobService } from "@/core/jobs";
 import { getSourcesStore } from "@/core/ports";
 import { getMetadataStore } from "@/lib";
-import type { CombinedMetadataStore } from "@/modules/persistence/lib/browser/CombinedMetadataStore";
+import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
 import type { Song } from "@/models/Song";
 import type { MusicSource } from "@/models";
 import type { LocalMusicSource } from "@/core/contracts/sources";

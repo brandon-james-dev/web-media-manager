@@ -24,7 +24,7 @@ export type { Shortcut } from "@/lib/keyboard-shortcuts";
 export {
   safeStorageGet,
   safeStorageSet,
-} from "@/modules/persistence/lib/browser/safeStorage";
+} from "@/lib/persistence/browser/safeStorage";
 export {
   loadSongTableColumns,
   saveSongTableColumns,

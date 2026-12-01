@@ -4,6 +4,7 @@ import { addPersistedStoreDirectory } from "./addPersistedStoreDirectory";
 import { initMetadataStore } from "./initMetadataStore";
 import { clearDb } from "./clearDb";
 import { CombinedMetadataStore } from "./browser/CombinedMetadataStore";
+import { getWmmMusicDb } from "./dexie/WmmMusicDb";
 
 export {
   type IRepository,
@@ -13,4 +14,5 @@ export {
   initMetadataStore,
   clearDb,
   CombinedMetadataStore,
+  getWmmMusicDb,
 };

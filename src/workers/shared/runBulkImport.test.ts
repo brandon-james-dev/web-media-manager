@@ -27,7 +27,7 @@ vi.mock("@/lib", () => ({
     save: (id: string) => void saved.push(id),
   }),
 }));
-vi.mock("@/modules/persistence/lib/songArtworkStore", () => ({
+vi.mock("@/lib/persistence/songArtworkStore", () => ({
   getSongArtworkStore: () => ({
     listSongIdsWithArtwork: async () => artworkIds,
   }),

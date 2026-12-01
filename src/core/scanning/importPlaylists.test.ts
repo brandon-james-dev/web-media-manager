@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 
 import { setPlaylistStoreProvider } from "@/core/ports/playlists";
-import { MemoryStore } from "@/modules/persistence/lib/MemoryStore";
+import { MemoryStore } from "@/lib/persistence/MemoryStore";
 import type { Playlist } from "@/models";
 import { importPlaylists } from "./importPlaylists";
 

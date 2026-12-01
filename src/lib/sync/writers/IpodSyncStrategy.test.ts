@@ -100,7 +100,7 @@ vi.mock("itunesdb-ts", () => ({
   createBrowserFs: () => fakeFs,
 }));
 
-vi.mock("@/modules/persistence/lib/initMetadataStore", () => ({
+vi.mock("@/lib/persistence/initMetadataStore", () => ({
   getMetadataStore: () => fakeStore,
 }));
 

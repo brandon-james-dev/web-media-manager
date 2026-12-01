@@ -6,7 +6,7 @@ import { readTags } from "@/core/metadata";
 import { getStore } from "@/core/system";
 import { getMetadataReader } from "@/core/ports";
 import { getJobService } from "@/core/jobs";
-import { getPersistedRootDirectories } from "@/modules/persistence/lib/dexie";
+import { getPersistedRootDirectories } from "@/lib/persistence/dexie";
 import type { QueryOptions } from "@/core/browsing";
 import type { Song, LocalMusicSource } from "@/models";
 import { SongContext, useHiddenSongs } from "@/hooks";

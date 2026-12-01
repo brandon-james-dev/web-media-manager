@@ -1,5 +1,6 @@
+import { registerModules, type AppModule } from "@/core/modules";
+import { registerDbTables } from "@/lib/persistence/dexie/dbTables";
 import type { ModuleManifest } from "./types";
-import { persistenceModule } from "./persistence/module";
 import { visualizersModule } from "./visualizers/module";
 
 /**
@@ -18,7 +19,6 @@ import { visualizersModule } from "./visualizers/module";
  * ```
  */
 export const APP_MODULES: readonly ModuleManifest[] = [
-  persistenceModule,
   visualizersModule,
   // syncModule,
   // themesModule,
@@ -53,4 +53,34 @@ export function enabledModuleIds(): readonly string[] {
  */
 export function isModuleEnabled(id: string): boolean {
   return APP_MODULES.some((module) => module.id === id);
+}
+
+/**
+ * Registers the app's modules at bootstrap: first every module's Dexie tables,
+ * then each module's own registration. Tables go first so the database schema
+ * is complete before any store opens.
+ *
+ * @example
+ * ```ts
+ * const dispose = registerAppModules();
+ * import.meta.hot?.dispose(dispose);
+ * ```
+ */
+export function registerAppModules(): () => void {
+  const disposeTables = registerDbTables(
+    APP_MODULES.flatMap((module) => module.tables ?? [])
+  );
+  const disposeModules = registerModules(
+    APP_MODULES.map(
+      (module): AppModule => ({
+        id: module.id,
+        namespace: module.id,
+        register: () => undefined,
+      })
+    )
+  );
+  return () => {
+    disposeModules();
+    disposeTables();
+  };
 }
