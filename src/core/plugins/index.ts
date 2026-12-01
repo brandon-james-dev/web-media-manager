@@ -23,6 +23,7 @@ export {
   PluginLoadError,
 } from "./PluginManager";
 export type {
+  BuiltinPlugin,
   InstallPluginOptions,
   InstallPluginResult,
   InspectedPlugin,

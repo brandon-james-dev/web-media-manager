@@ -140,6 +140,10 @@ export function VisualizationHost({
       files: loaded.files,
       entrySource: loaded.entrySource,
       vertexSource: loaded.vertexSource,
+      // A built-in ships as a real module. Without this the host falls back to
+      // importing `entrySource`, which is empty for a built-in, and mount()
+      // throws before the first frame.
+      module: loaded.module,
     });
     hostRef.current = host;
 

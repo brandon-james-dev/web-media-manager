@@ -1,5 +1,6 @@
 import { PluginManager } from "@/core/plugins";
 import { getVisualizerPluginStore } from "@/core/ports";
+import { BUILTIN_VISUALIZERS } from "@/lib/visualizers/builtin";
 
 let manager: PluginManager | null = null;
 
@@ -18,7 +19,10 @@ let manager: PluginManager | null = null;
  */
 export function getPluginManager(): PluginManager {
   if (!manager) {
-    manager = new PluginManager({ store: getVisualizerPluginStore() });
+    manager = new PluginManager({
+      store: getVisualizerPluginStore(),
+      builtins: BUILTIN_VISUALIZERS,
+    });
   }
 
   return manager;

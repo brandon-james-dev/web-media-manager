@@ -23,8 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Item } from "@/components/ui/item";
-import { Sun, Moon, Monitor, ArrowLeft, X, Cpu, RefreshCw, Loader2, Pencil, PackagePlus, SlidersHorizontal, Trash2 } from "lucide-react";
-import { useTheme, useVisualizer, useLyricsProviders, useMetadataProviders, usePluginSourceStrategies, useRemovePlugin } from "@/hooks";
+import { Sun, Moon, Monitor, ArrowLeft, X, Cpu, RefreshCw, Loader2, Pencil, PackagePlus, SlidersHorizontal } from "lucide-react";
+import { useTheme, useVisualizer, useLyricsProviders, useMetadataProviders, usePluginSourceStrategies } from "@/hooks";
 import {
   AUTO_LANGUAGE,
   useTranslation,
@@ -44,7 +44,7 @@ import { getStrategyForSource, musicSourceStrategies } from "@/lib/sources";
 import { runSourceRefresh } from "@/lib/sources/runSourceRefresh";
 import { useIsCompact, useIsTv } from "@/hooks/useIsMobile";
 import { cn } from "cn"
-import { sourceKindBadge } from "@/lib/sources/source-ui";
+import { sourceKindBadge, sourceKindIcon } from "@/lib/sources/source-ui";
 import type { MusicSource } from "@/models";
 import { toast } from "@/components/ui/toast";
 import { AccentColorSelector } from "@/components/theme-provider";
@@ -80,7 +80,6 @@ export function Settings() {
   const lyricsProviders = useLyricsProviders();
   const metadataProviders = useMetadataProviders();
   const pluginSourceStrategies = usePluginSourceStrategies();
-  const removePlugin = useRemovePlugin();
   const { setManagerOpen, setSettingsOpen } = useVisualizer();
   const { t, preference, detectedLanguage, changeLanguage, languages } =
     useTranslation();
@@ -470,7 +469,7 @@ export function Settings() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1 rounded-sm border p-1">
+              <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
                 {lyricsProviders.map((provider) => (
                   <Item
                     key={provider.id}
@@ -534,7 +533,7 @@ export function Settings() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1 rounded-sm border p-1">
+              <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
                 {metadataProviders.map((provider) => (
                   <Item
                     key={provider.id}
@@ -609,14 +608,21 @@ export function Settings() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1 rounded-sm border p-1">
+              <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
                 {musicSourceStrategies.map((strategy) => (
                   <Item
                     key={strategy.kind}
                     className="flex items-center justify-between gap-2 px-2 py-1.5"
                   >
-                    <span className="truncate">
-                      {strategy.labelKey ? t(strategy.labelKey) : strategy.name}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4">
+                        {sourceKindIcon(strategy.kind)}
+                      </span>
+                      <span className="truncate">
+                        {strategy.labelKey
+                          ? t(strategy.labelKey)
+                          : strategy.name}
+                      </span>
                     </span>
                     <Badge variant="outline">
                       {t("settings.lyricsProviderBuiltin")}
@@ -628,26 +634,17 @@ export function Settings() {
                     key={strategy.providerId}
                     className="flex items-center justify-between gap-2 px-2 py-1.5"
                   >
-                    <span className="truncate">{strategy.name}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <PluginThumbnail
+                        pluginId={strategy.pluginId}
+                        className="size-6"
+                      />
+                      <span className="truncate">{strategy.name}</span>
+                    </span>
                     <span className="flex shrink-0 items-center gap-1">
                       <Badge variant="outline">
                         {t("settings.lyricsProviderPlugin")}
                       </Badge>
-                      {strategy.pluginId && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="shrink-0"
-                          title={t("visualizer.removePlugin")}
-                          aria-label={t("visualizer.removePlugin")}
-                          disabled={removePlugin.isPending}
-                          onClick={() =>
-                            removePlugin.mutate(strategy.pluginId as string)
-                          }
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      )}
                     </span>
                   </Item>
                 ))}

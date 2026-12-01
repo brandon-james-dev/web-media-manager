@@ -18,7 +18,7 @@ import {
 import { getRuntimeDescriptor } from "@/core/visualizers";
 import {
   useInstallPlugin,
-  useInstalledPlugins,
+  useStoredPlugins,
   useRemovePlugin,
   useVisualizer,
 } from "@/hooks";
@@ -153,7 +153,7 @@ export function PluginManagerDialog({
     activePluginId,
     setActivePluginId,
   } = useVisualizer();
-  const { data: installed } = useInstalledPlugins();
+  const { data: installed } = useStoredPlugins();
   const plugins = installed?.filter((plugin) => plugin.kind === kind);
   const install = useInstallPlugin();
   const remove = useRemovePlugin();

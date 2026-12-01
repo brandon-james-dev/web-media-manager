@@ -14,6 +14,7 @@ import { useTranslation } from "@/i18n";
 import { musicSourceStrategies } from "@/lib/sources";
 import { usePluginSourceStrategies } from "@/hooks/usePluginSourceStrategies";
 import { sourceKindIcon } from "@/lib/sources/source-ui";
+import { PluginThumbnail } from "@/components/plugin-manager";
 import type { IMusicSourceStrategy } from "@/lib/sources";
 import type { MusicSource } from "@/models";
 import { isLocalSource, localSourceFolders } from "@/core/contracts/sources";
@@ -190,9 +191,16 @@ export function AddMusicSource({
                 : undefined
             }
           >
-            <div className="mt-1 text-accent">
-              {sourceKindIcon(strategy.kind)}
-            </div>
+            {strategy.pluginId ? (
+              <PluginThumbnail
+                pluginId={strategy.pluginId}
+                className="mt-1 size-8 rounded-md border-0 bg-transparent"
+              />
+            ) : (
+              <div className="mt-1 text-accent">
+                {sourceKindIcon(strategy.kind)}
+              </div>
+            )}
             <div className="min-w-0">
               <div className="font-medium">
                 {strategy.labelKey ? t(strategy.labelKey) : strategy.name}

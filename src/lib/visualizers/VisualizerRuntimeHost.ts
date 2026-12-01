@@ -2,6 +2,7 @@ import type { VisualizerPluginManifest } from "@/core/plugins";
 import type {
   AnalysisFrame,
   VisualizationApi,
+  VisualizerPluginModule,
   VisualizerRuntime,
 } from "@/core/visualizers";
 
@@ -17,6 +18,12 @@ export interface RuntimeHostContext {
   files: ReadonlyMap<string, Uint8Array>;
   entrySource: string;
   vertexSource?: string;
+  /**
+   * An already-imported module, used by built-in visualizers. A built-in is a
+   * normal ES module in the app bundle, so it needs neither a blob URL nor a
+   * sucrase pass; a plugin still arrives as `entrySource`.
+   */
+  module?: VisualizerPluginModule;
 }
 
 export interface VisualizerRuntimeHost {

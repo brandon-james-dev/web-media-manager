@@ -8,6 +8,7 @@ import {
   type PluginSettingsValues,
   type VisualizerPluginManifest,
 } from "./contracts";
+import type { VisualizerPluginModule } from "@/core/visualizers";
 import { coerceSettingsValues, getDefaultSettings } from "./manifest/settings";
 import {
   parsePluginManifestJson,
@@ -34,6 +35,22 @@ export interface PluginManagerOptions {
   /** Injectable clock, so install timestamps are testable. */
   now?: () => number;
   maxPluginBytes?: number;
+  /**
+   * Visualizers compiled into the app. They are listed and loaded like an
+   * installed plugin but live in no table, so they cannot be removed and
+   * survive a database clear.
+   */
+  builtins?: readonly BuiltinPlugin[];
+}
+
+/** A visualizer that ships with the app rather than as a ZIP. */
+export interface BuiltinPlugin {
+  manifest: VisualizerPluginManifest;
+  /** Already-imported entry module; a built-in needs no blob or transpile. */
+  module?: VisualizerPluginModule;
+  thumbnail?: { bytes: Uint8Array; mimeType: string };
+  /** Bundled asset URL, fetched on demand instead of held in memory. */
+  thumbnailUrl?: string;
 }
 
 export interface InspectedPlugin {
@@ -105,11 +122,37 @@ export class PluginManager {
   private readonly store: VisualizerPluginStore;
   private readonly now: () => number;
   private readonly maxPluginBytes: number | undefined;
+  private readonly builtins: ReadonlyMap<string, BuiltinPlugin>;
 
   constructor(options: PluginManagerOptions) {
     this.store = options.store;
     this.now = options.now ?? (() => Date.now());
     this.maxPluginBytes = options.maxPluginBytes;
+    this.builtins = new Map(
+      (options.builtins ?? []).map((builtin) => [builtin.manifest.id, builtin])
+    );
+  }
+
+  /** The built-in row for an id, shaped like a stored plugin. */
+  private builtinRow(builtin: BuiltinPlugin): InstalledPlugin {
+    const { manifest } = builtin;
+    return {
+      id: manifest.id,
+      name: manifest.name,
+      version: manifest.version,
+      ...(manifest.runtime ? { runtime: manifest.runtime } : {}),
+      kind: manifest.kind ?? "visualizer",
+      ...(manifest.author ? { author: manifest.author } : {}),
+      ...(manifest.description ? { description: manifest.description } : {}),
+      ...(manifest.entry ? { entryPath: manifest.entry } : {}),
+      manifest,
+      // A built-in has no install time; zero marks it as shipped, not added.
+      installedAt: 0,
+      updatedAt: 0,
+      fileCount: 0,
+      sizeBytes: 0,
+      builtin: true,
+    };
   }
 
   /**
@@ -260,21 +303,68 @@ export class PluginManager {
     };
   }
 
+  /** Installed plugins only. The manager dialog lists these. */
   async list(): Promise<InstalledPlugin[]> {
     const plugins = await this.store.listPlugins();
     return plugins.sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  /**
+   * Installed plugins plus the built-ins.
+   *
+   * The visualizer selector and the settings dialog read this: a built-in is
+   * selectable and configurable, but it is not an install, so the plugin
+   * manager does not list it.
+   */
+  async listAll(): Promise<InstalledPlugin[]> {
+    const stored = await this.store.listPlugins();
+    // A built-in wins over a stored row with the same id, so an old ZIP
+    // install of a now-bundled visualizer cannot shadow the bundled one.
+    const merged = new Map(stored.map((plugin) => [plugin.id, plugin]));
+    for (const builtin of this.builtins.values()) {
+      merged.set(builtin.manifest.id, this.builtinRow(builtin));
+    }
+    return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   async get(id: string): Promise<InstalledPlugin | undefined> {
+    const builtin = this.builtins.get(id);
+    if (builtin) return this.builtinRow(builtin);
     return this.store.getPlugin(id);
   }
 
   async remove(id: string): Promise<void> {
+    if (this.builtins.has(id)) {
+      throw new PluginLoadError(
+        id,
+        `"${this.builtins.get(id)?.manifest.name}" is built in and cannot be removed.`
+      );
+    }
+    await this.store.deletePlugin(id);
+  }
+
+  /** The stored row for an id, ignoring built-ins. Used by migrations. */
+  async getStored(id: string): Promise<InstalledPlugin | undefined> {
+    return this.store.getPlugin(id);
+  }
+
+  /** Delete a stored row even when a built-in shares its id. */
+  async removeStored(id: string): Promise<void> {
     await this.store.deletePlugin(id);
   }
 
   /** Resolve a plugin's manifest, files and entry source for a runtime host. */
   async load(id: string): Promise<LoadedVisualizerPlugin> {
+    const builtin = this.builtins.get(id);
+    if (builtin) {
+      return {
+        plugin: this.builtinRow(builtin),
+        files: new Map(),
+        entrySource: "",
+        ...(builtin.module ? { module: builtin.module } : {}),
+      };
+    }
+
     const plugin = await this.store.getPlugin(id);
     if (!plugin) {
       throw new PluginLoadError(id, `Plugin "${id}" is not installed.`);
@@ -311,6 +401,24 @@ export class PluginManager {
 
   /** The plugin's thumbnail as a Blob, or undefined when it has none. */
   async getThumbnail(id: string): Promise<Blob | undefined> {
+    const builtin = this.builtins.get(id);
+    if (builtin) {
+      if (builtin.thumbnail) {
+        return new Blob([builtin.thumbnail.bytes.slice().buffer as ArrayBuffer], {
+          type: builtin.thumbnail.mimeType,
+        });
+      }
+      if (builtin.thumbnailUrl) {
+        try {
+          const response = await fetch(builtin.thumbnailUrl);
+          return response.ok ? await response.blob() : undefined;
+        } catch {
+          return undefined;
+        }
+      }
+      return undefined;
+    }
+
     const plugin = await this.store.getPlugin(id);
     if (!plugin?.thumbnailPath) {
       return undefined;
@@ -327,7 +435,7 @@ export class PluginManager {
   }
 
   async getSettings(id: string): Promise<PluginSettingsValues> {
-    const plugin = await this.store.getPlugin(id);
+    const plugin = await this.get(id);
     if (!plugin) {
       throw new PluginLoadError(id, `Plugin "${id}" is not installed.`);
     }

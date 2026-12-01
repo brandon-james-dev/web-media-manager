@@ -95,10 +95,12 @@ export class CanvasHost implements VisualizerRuntimeHost {
   }
 
   async mount(): Promise<void> {
-    const module = await importPluginModule(
-      this.context.entrySource,
-      this.context.manifest.entry ?? ""
-    );
+    const module =
+      this.context.module ??
+      (await importPluginModule(
+        this.context.entrySource,
+        this.context.manifest.entry ?? ""
+      ));
     const plugin = await resolvePlugin(module, this.context.api);
     this.plugin = plugin;
     await plugin.initialize(this.context.api);

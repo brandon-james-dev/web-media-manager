@@ -47,6 +47,14 @@ function secretSettingKeys(
 export function useInstalledPlugins() {
   return useQuery({
     queryKey: visualizerKeys.list(),
+    queryFn: () => getPluginManager().listAll(),
+  });
+}
+
+/** Installed plugins only, for the manager dialog. */
+export function useStoredPlugins() {
+  return useQuery({
+    queryKey: [...visualizerKeys.list(), "stored"] as const,
     queryFn: () => getPluginManager().list(),
   });
 }

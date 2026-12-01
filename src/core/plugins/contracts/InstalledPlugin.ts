@@ -2,6 +2,7 @@ import type {
   PluginSettingsValues,
   VisualizerPluginManifest,
 } from "./PluginManifest";
+import type { VisualizerPluginModule } from "@/core/visualizers/contracts";
 
 /**
  * An installed plugin row. The manifest is denormalized onto the row so the
@@ -24,6 +25,8 @@ export interface InstalledPlugin {
   updatedAt: number;
   fileCount: number;
   sizeBytes: number;
+  /** Ships with the app: listed like a plugin, but not removable. */
+  builtin?: boolean;
 }
 
 export interface PluginSettingsRecord {
@@ -38,4 +41,6 @@ export interface LoadedVisualizerPlugin {
   files: ReadonlyMap<string, Uint8Array>;
   entrySource: string;
   vertexSource?: string;
+  /** Present for a built-in, which is already an imported ES module. */
+  module?: VisualizerPluginModule;
 }
