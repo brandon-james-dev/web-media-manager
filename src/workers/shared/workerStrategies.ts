@@ -1,61 +1,26 @@
-import type { WorkerJobType, WorkerProgress } from "@/workers/WorkerJob";
+import type { WorkerJobType } from "@/workers/WorkerJob";
+import {
+  fromCheckpoint,
+  getRegisteredWorkerStrategies,
+  type ResumePlan,
+  type WorkerStrategy,
+} from "@/core/jobs";
 import {
   runArtworkProcess,
   runBulkEdit,
   runBulkImport,
-  runDeviceRemove,
-  runDeviceSync,
   runOfflineDownload,
   runSourceRemove,
 } from ".";
 
-/**
- * How a restored job continues.
- *
- * `payload` re-enqueues the job with a resume point attached, which is what
- * every handler reads as `payload.resume`. `restart-source` re-runs the
- * source's own sync strategy instead, discarding the checkpoint.
- *
- * `needsSourceConfig` asks the caller to re-resolve the source's import config
- * before enqueueing: the persisted payload is sanitized, so a stored secret is
- * gone and the resumed run could not authenticate.
- */
-export type ResumePlan =
-  | {
-      kind: "payload";
-      payload: Record<string, unknown>;
-      needsSourceConfig?: boolean;
-    }
-  | { kind: "restart-source"; sourceId?: string };
+export type { ResumePlan, WorkerStrategy };
 
 /**
- * One worker job strategy: how the job runs, and how it continues after a
- * restart. Both live on the same entry so a new job type cannot be added
- * without saying how it resumes.
+ * The app's own worker strategies. A module contributes its entries through
+ * `registerWorkerStrategies`, and `workerStrategies` below merges both, so a
+ * module owns its job body without editing this file.
  */
-export interface WorkerStrategy {
-  run(
-    payload: any,
-    isCancelled: () => boolean,
-    reportProgress: (progress: WorkerProgress) => void,
-    id?: string,
-    parentJobId?: string
-  ): Promise<any>;
-  /**
-   * Continue a job from the progress it last reported. The saved resume point
-   * rides on `progress.checkpoint`; `payload` is the persisted payload, needed
-   * to rebuild the job and to find an import's source.
-   */
-  resume(progress: WorkerProgress, payload?: any): ResumePlan;
-}
-
-/** Every handler continues from `payload.resume`, so they share one plan. */
-const fromCheckpoint: WorkerStrategy["resume"] = (progress, payload) => ({
-  kind: "payload",
-  payload: { ...payload, resume: progress.checkpoint },
-});
-
-export const workerStrategies: Record<WorkerJobType, WorkerStrategy> = {
+const CORE_STRATEGIES: Record<string, WorkerStrategy> = {
   "Thumbnail Generation": {
     run: runArtworkProcess,
     resume: fromCheckpoint,
@@ -75,14 +40,6 @@ export const workerStrategies: Record<WorkerJobType, WorkerStrategy> = {
       needsSourceConfig: true,
     }),
   },
-  "Device Sync": {
-    run: runDeviceSync,
-    resume: fromCheckpoint,
-  },
-  "Device Remove": {
-    run: runDeviceRemove,
-    resume: fromCheckpoint,
-  },
   "Source Remove": {
     run: runSourceRemove,
     resume: fromCheckpoint,
@@ -92,3 +49,38 @@ export const workerStrategies: Record<WorkerJobType, WorkerStrategy> = {
     resume: fromCheckpoint,
   },
 };
+
+/**
+ * Every worker strategy: the app's own plus whatever modules registered.
+ *
+ * Read through this object rather than a snapshot, so a module registered
+ * during bootstrap is visible to jobs enqueued afterwards.
+ */
+export const workerStrategies: Record<WorkerJobType, WorkerStrategy> = new Proxy(
+  {} as Record<WorkerJobType, WorkerStrategy>,
+  {
+    get(_target, type: string) {
+      return getRegisteredWorkerStrategies()[type] ?? CORE_STRATEGIES[type];
+    },
+    has(_target, type: string) {
+      return type in CORE_STRATEGIES || type in getRegisteredWorkerStrategies();
+    },
+    ownKeys() {
+      return [
+        ...new Set([
+          ...Object.keys(CORE_STRATEGIES),
+          ...Object.keys(getRegisteredWorkerStrategies()),
+        ]),
+      ];
+    },
+    getOwnPropertyDescriptor(_target, type: string) {
+      const strategy =
+        getRegisteredWorkerStrategies()[type as string] ??
+        CORE_STRATEGIES[type as string];
+      return strategy
+        ? { configurable: true, enumerable: true, value: strategy }
+        : undefined;
+    },
+  }
+);
+

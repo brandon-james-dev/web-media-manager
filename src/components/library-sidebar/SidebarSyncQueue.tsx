@@ -16,7 +16,8 @@ import { TrackItem } from "@/components/track-item";
 import { SidebarDropZone } from "./SidebarDropZone";
 import { sidebarSyncDropId, songIdsFromDrag } from "./sidebarDrop";
 import { formatBytes } from "@/core/format";
-import { useOfflineSongs, usePlayback, useSync, useSyncUiVisible } from "@/hooks";
+import { useOfflineSongs, usePlayback } from "@/hooks";
+import { useSync, useSyncUiVisible } from "@/modules/sync";
 import { useDndContext } from "@dnd-kit/core";
 import { useTranslation } from "@/i18n";
 import { wmmBus } from "@/events";
@@ -116,9 +117,9 @@ export function SidebarSyncQueue({
     const from = { x: rootRect.left + 8, y: rootRect.bottom - 32 };
     const to = target
       ? {
-          x: target.left + target.width / 2,
-          y: target.top + target.height / 2,
-        }
+        x: target.left + target.width / 2,
+        y: target.top + target.height / 2,
+      }
       : { x: rootRect.right - 80, y: rootRect.bottom - 32 };
 
     setFlights((current) => [
@@ -198,11 +199,10 @@ export function SidebarSyncQueue({
               <div
                 className="h-full bg-primary transition-all"
                 style={{
-                  width: `${
-                    syncProgress.total === 0
+                  width: `${syncProgress.total === 0
                       ? 0
                       : (syncProgress.completed / syncProgress.total) * 100
-                  }%`,
+                    }%`,
                 }}
               />
             </div>
@@ -327,16 +327,16 @@ export function SidebarSyncQueue({
                     isSynced
                       ? undefined
                       : () => {
-                          // Play the queue from this track, so the playback
-                          // queue is what is about to be synced rather than
-                          // the whole library.
-                          wmmBus.invoke("wmm.playback.playQueue", {
-                            songIds: songs.map((s) => s.id),
-                          });
-                          wmmBus.invoke("wmm.playback.playSong", {
-                            songId: song.id,
-                          });
-                        }
+                        // Play the queue from this track, so the playback
+                        // queue is what is about to be synced rather than
+                        // the whole library.
+                        wmmBus.invoke("wmm.playback.playQueue", {
+                          songIds: songs.map((s) => s.id),
+                        });
+                        wmmBus.invoke("wmm.playback.playSong", {
+                          songId: song.id,
+                        });
+                      }
                   }
                   className={cn(
                     "gap-1.5 pl-2",

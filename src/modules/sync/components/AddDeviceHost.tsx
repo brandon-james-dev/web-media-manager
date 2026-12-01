@@ -4,9 +4,9 @@ import { uuidv7 } from "uuidv7";
 import { AddDeviceDialog } from "./SyncDeviceSelector";
 import { commandDispatcher } from "@/events";
 import { notification$ } from "@/events/notification-events";
-import { useSync } from "@/hooks";
+import { useSync } from "../hooks/useSync";
 import { useTranslation } from "@/i18n";
-import { DevicePromptOrchestrator } from "@/core/sync";
+import { DevicePromptOrchestrator } from "@/modules/sync/core";
 
 interface AddDeviceContextValue {
   openAddDevice(): void;

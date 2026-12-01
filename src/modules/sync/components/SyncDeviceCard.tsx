@@ -30,11 +30,11 @@ import { cn } from "cn";
 
 import type { SyncDevice } from "@/models";
 import { formatBytes } from "@/core/format";
-import { useSync } from "@/hooks";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { useSync } from "../hooks/useSync";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCallback, useMemo, useState } from "react";
-import { Item, ItemContent, ItemDescription, ItemTitle } from "../ui/item";
-import { ScrollArea, ScrollBar } from "../ui/scroll-area";
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { SyncStat } from "./SyncStat";
 
 type DeviceView = "songs" | "albums" | "artists" | "genres" | "playlists";

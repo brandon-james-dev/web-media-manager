@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye, Filter, Lock, Pen, X } from "lucide-react";
 import { getStore } from "@/core/system";
 import { getSourcesStore } from "@/core/ports";
-import { useSync } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import {

@@ -37,7 +37,6 @@ export * as visualizers from "@/modules/visualizers/core";
 export * as plugins from "./plugins";
 export * as offline from "./offline";
 export * as sources from "./sources";
-export * as sync from "./sync";
 export * as format from "./format";
 export * as ui from "./ui";
 export * as events from "../events";

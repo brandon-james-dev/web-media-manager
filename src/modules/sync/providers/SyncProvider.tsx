@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Song, SyncDevice, SyncTrack } from "@/models";
-import { SyncContext } from "@/hooks";
+import { SyncContext } from "../hooks/useSync";
 import { commandDispatcher, wmmBus } from "@/events";
 import { getStore } from "@/core/system";
 import { getJobService } from "@/core/jobs";
@@ -18,19 +18,19 @@ import {
   deviceTrackIdentities,
   isSongOnEveryDevice,
   type UsbDeviceInfo,
-} from "@/lib/sync";
-import { isOnDevice, type SyncSongOutcome } from "@/lib/sync/writers/ISyncStrategy";
-import { trackIdentity } from "@/lib/sync/helpers/trackIdentity";
-import { markDeviceDisconnected } from "@/lib/sync/helpers/markDeviceDisconnected";
-import { createDeviceListSync } from "@/lib/sync/helpers/deviceListSync";
-import { startDeviceSync } from "@/lib/sync/helpers/startDeviceSync";
+} from "@/modules/sync/lib";
+import { isOnDevice, type SyncSongOutcome } from "@/modules/sync/lib/writers/ISyncStrategy";
+import { trackIdentity } from "@/modules/sync/lib/helpers/trackIdentity";
+import { markDeviceDisconnected } from "@/modules/sync/lib/helpers/markDeviceDisconnected";
+import { createDeviceListSync } from "@/modules/sync/lib/helpers/deviceListSync";
+import { startDeviceSync } from "@/modules/sync/lib/helpers/startDeviceSync";
 import {
   clearDeviceArtwork,
   setDeviceArtwork,
   setDeviceArtworkLoader,
 } from "@/kernel/artwork/deviceArtwork";
-import type { DeviceSyncResult } from "@/workers/shared/runDeviceSync";
-import type { DeviceRemoveResult } from "@/workers/shared/runDeviceRemove";
+import type { DeviceSyncResult } from "../workers/runDeviceSync";
+import type { DeviceRemoveResult } from "../workers/runDeviceRemove";
 import { runJobWithProgress } from "@/lib/background-jobs/runJobWithProgress";
 import { notification$ } from "@/events/notification-events";
 import { i18n } from "@/i18n";

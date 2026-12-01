@@ -11,8 +11,8 @@ import {
 import { TvBrowse, TvDetail, TvHome } from "./pages/Tv";
 import { useIsTv } from "./hooks/useIsMobile";
 import { NavBar } from "./layout";
-import { SongProvider, SyncProvider, VisualizerProvider } from "./providers";
-import { AddDeviceProvider } from "./components/sync";
+import { SongProvider, VisualizerProvider } from "./providers";
+import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
 import { OAuthCallback } from "./components/oauth-callback";
 import { ThemeProvider } from "./components/theme-provider";
 import { Toaster } from "@/components/ui/toast";

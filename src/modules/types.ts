@@ -1,4 +1,4 @@
-export type { DbTableSpec } from "@/lib/persistence/dexie/dbTables";
+import type { WorkerStrategy } from "@/core/jobs";
 import type { DbTableSpec } from "@/lib/persistence/dexie/dbTables";
 
 /**
@@ -59,12 +59,19 @@ export interface ModuleManifest {
   readonly id: string;
   /** The `src` root folders this module owns. */
   readonly folders: readonly ModuleFolder[];
-  /**
-   * Dexie tables this module owns, registered at bootstrap before the database
-   * opens. The schema itself stays in `lib/persistence`; a module only declares
-   * the tables it needs.
-   */
+  /** Dexie tables the module adds to the schema. */
   readonly tables?: readonly DbTableSpec[];
+  /**
+   * Worker job strategies the module contributes, keyed by job type. The
+   * strategy pattern already carries `run` and `resume`, so a module owns its
+   * job body without editing `workers/shared/workerStrategies.ts`.
+   */
+  readonly workers?: Record<string, WorkerStrategy>;
+  /**
+   * Binds the module's ports at boot. Returns a disposer, or nothing when the
+   * module has nothing to unbind.
+   */
+  readonly register?: () => (() => void) | void;
 }
 
 /**

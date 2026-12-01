@@ -19,7 +19,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Item, ItemContent } from "../ui/item";
+import { Item, ItemContent } from "@/components/ui/item";
 
 export interface DeviceLibraryDialogProps {
   open: boolean;

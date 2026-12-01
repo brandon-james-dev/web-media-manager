@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/popover";
 import { useSidebarPlaylists } from "@/components/library-sidebar/useSidebarPlaylists";
 import { attrBool, attrRef, attrString } from "@/core/themes";
-import { useSongs, useSync } from "@/hooks";
+import { useSongs } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 import type { WmmResourceKey } from "@/i18n";
 import { THEME_ICONS } from "@/lib/themes/render/browser";

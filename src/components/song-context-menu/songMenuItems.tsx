@@ -24,14 +24,8 @@ import {
   PlusCircle,
   Trash2,
 } from "lucide-react";
-import {
-  useFavorites,
-  useHiddenSongs,
-  useOfflineSongs,
-  usePlayback,
-  useSourceKinds,
-  useSync,
-} from "@/hooks";
+import { useFavorites, useHiddenSongs, useOfflineSongs, usePlayback, useSourceKinds } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import {
   albumOfflineBatchId,
   cacheSongsOffline,

@@ -2,7 +2,8 @@ import type { MusicSource, Playlist, Song } from "@/models";
 import type { MusicSourceKind } from "@/core/contracts";
 import { isSyncSource } from "@/core/contracts/sources";
 import type { IMusicSourceStrategy, IJobHandle } from "../IMusicSourceStrategy";
-import { usbAvailable } from "@/lib/sync/usbAvailable";
+import { usbAvailable } from "@/lib/usb";
+import { getSyncServiceFactory } from "@/core/ports";
 
 /**
  * A portable device as a music source.
@@ -88,8 +89,9 @@ export class SyncMusicSourceStrategy implements IMusicSourceStrategy {
   }): Promise<IJobHandle | null> {
     if (!isSyncSource(options.source)) return null;
 
-    const { SyncService } = await import("@/lib/sync/SyncService");
-    await new SyncService().refreshSource(options.source);
+    const factory = getSyncServiceFactory();
+    if (!factory) return null;
+    await factory().refreshSource(options.source);
 
     return null;
   }

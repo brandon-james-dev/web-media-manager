@@ -11,7 +11,7 @@ const { syncMock } = vi.hoisted(() => ({
   syncMock: vi.fn(),
 }));
 
-vi.mock("@/lib/sync/SyncService", () => ({
+vi.mock("@/modules/sync/lib/SyncService", () => ({
   SyncService: class {
     sync = syncMock;
   },

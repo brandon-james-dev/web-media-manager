@@ -52,4 +52,8 @@ export type {
   MetadataProviderRegistry,
   MetadataServiceFactory,
 } from "./metadataProviders";
-
+export {
+  getSyncServiceFactory,
+  setSyncServiceFactory,
+  type ISyncService,
+} from "./syncService";

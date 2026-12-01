@@ -1,6 +1,6 @@
 import { useNowPlayingUi } from "@/hooks/useNowPlayingUi";
 import { usePlayback } from "@/hooks/usePlayback";
-import { useSync } from "@/hooks/useSync";
+import { useSync } from "@/modules/sync/hooks/useSync";
 import type { ButtonState } from "../buttonState";
 import { computeButtonState } from "../buttonState";
 import { useThemeLayoutSnapshot, useThemeRender } from "./ThemeRenderContext";

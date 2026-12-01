@@ -49,7 +49,7 @@ vi.mock("@/lib/sources", () => ({
   ],
 }));
 
-const { runDeviceSync } = await import("@/workers/shared/runDeviceSync");
+const { runDeviceSync } = await import("@/modules/sync/workers/runDeviceSync");
 
 describe("worker sync of a non-local song", () => {
   it("writes the song to the device", async () => {

@@ -22,7 +22,7 @@ import { formatTrackDuration } from "@/core/format";
 import type { TrackItemProps } from "./TrackItemProps";
 import { ExplicitBadge } from "@/components/explicit-badge";
 import { FavoriteButton } from "@/components/favorite-button";
-import { useDeviceSourceIds } from "@/hooks";
+import { useDeviceSourceIds } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 
 /**

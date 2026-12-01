@@ -1,9 +1,9 @@
 import { cn } from "cn";
-import { SyncDeviceCard } from "@/components/sync";
+import { SyncDeviceCard } from "@/modules/sync/components";
 import { Button } from "@/components/ui/button";
 import { attrBool } from "@/core/themes";
 import { wmmBus } from "@/events";
-import { useSync } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 import { THEME_ICONS } from "@/lib/themes/render/browser";
 import type { ElementProps } from "@/lib/themes/render/browser";

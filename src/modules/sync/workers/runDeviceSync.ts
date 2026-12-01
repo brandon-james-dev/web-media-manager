@@ -1,7 +1,7 @@
-import { SyncService } from "@/lib/sync/SyncService";
-import type { SyncSummary } from "@/lib/sync/writers/ISyncStrategy";
+import { SyncService } from "@/modules/sync/lib/SyncService";
+import type { SyncSummary } from "@/modules/sync/lib/writers/ISyncStrategy";
 import type { Playlist, Song, SyncDevice } from "@/models";
-import type { WorkerProgress } from "../WorkerJob";
+import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /** Thrown from the progress callback to stop a run that was cancelled. */
 class SyncCanceled extends Error {}

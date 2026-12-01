@@ -14,13 +14,14 @@ import { SidebarSyncedTracks, SidebarSyncQueue } from "@/components/library-side
 import { OfflineCell } from "@/components/song-table/OfflineCell";
 import { SongSearchPanel } from "@/components/song-search";
 import { formatBytes } from "@/lib/format";
-import { songIdentity, trackIdentity } from "@/lib/sync/helpers";
-import { hasConnectedDevice } from "@/lib/sync/helpers/markDeviceDisconnected";
+import { songIdentity, trackIdentity } from "@/modules/sync/lib/helpers";
+import { hasConnectedDevice } from "@/modules/sync/lib/helpers/markDeviceDisconnected";
 import { wmmBus } from "@/events";
-import { SyncDeviceCard, SyncStat, useAddDevice } from "@/components/sync";
-import { useHiddenSongs, useOfflineSongs, useSongs, useSourceKinds, useSync } from "@/hooks";
+import { SyncDeviceCard, SyncStat, useAddDevice } from "@/modules/sync/components";
+import { useHiddenSongs, useOfflineSongs, useSongs, useSourceKinds } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
-import { usbAvailable } from "@/lib/sync/usbAvailable";
+import { usbAvailable } from "@/lib/usb";
 import type { Song } from "@/models";
 
 export function Sync({ compact = false }: { compact?: boolean } = {}) {

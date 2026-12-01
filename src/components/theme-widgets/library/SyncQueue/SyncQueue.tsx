@@ -14,7 +14,7 @@ import {
 import { ItemGroup } from "@/components/ui/item";
 import { attrBool } from "@/core/themes";
 import { wmmBus } from "@/events";
-import { useSync, useSyncUiVisible } from "@/hooks";
+import { useSync, useSyncUiVisible } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 import { formatBytes } from "@/core/format";
 import type { ElementProps } from "@/lib/themes/render/browser";

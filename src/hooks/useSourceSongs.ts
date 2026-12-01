@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useSync } from "./useSync";
+import { useSync } from "@/modules/sync";
 import type { Song, SyncTrack } from "@/models";
 
 /**

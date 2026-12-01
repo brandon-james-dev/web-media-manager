@@ -15,5 +15,5 @@ export {
   DevicePromptOrchestrator,
   DeviceScanner,
   SyncService,
-} from "@/lib/sync";
-export type { AddDeviceFn } from "@/lib/sync";
+} from "../lib";
+export type { AddDeviceFn } from "../lib";

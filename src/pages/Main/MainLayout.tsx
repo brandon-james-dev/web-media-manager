@@ -33,7 +33,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
 import { SourceFilter } from "@/components/source-filter";
-import { useSongs, useSync } from "@/hooks";
+import { useSongs } from "@/hooks";
+import { useSync } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 import type { QueryOptions } from "@/core/browsing";
 import type { Song } from "@/models";

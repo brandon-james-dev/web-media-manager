@@ -1,7 +1,9 @@
 import { registerModules, type AppModule } from "@/core/modules";
+import { registerWorkerStrategies } from "@/core/jobs";
 import { registerDbTables } from "@/lib/persistence/dexie/dbTables";
 import type { ModuleManifest } from "./types";
 import { metadataProvidersModule } from "./metadata-providers/module";
+import { syncModule } from "./sync/module";
 import { visualizersModule } from "./visualizers/module";
 
 /**
@@ -21,8 +23,8 @@ import { visualizersModule } from "./visualizers/module";
  */
 export const APP_MODULES: readonly ModuleManifest[] = [
   metadataProvidersModule,
+  syncModule,
   visualizersModule,
-  // syncModule,
   // themesModule,
   // pluginsModule,
   // sourcesModule,
@@ -72,17 +74,21 @@ export function registerAppModules(): () => void {
   const disposeTables = registerDbTables(
     APP_MODULES.flatMap((module) => module.tables ?? [])
   );
+  const disposeWorkers = APP_MODULES.map((module) =>
+    registerWorkerStrategies(module.workers ?? {})
+  );
   const disposeModules = registerModules(
     APP_MODULES.map(
       (module): AppModule => ({
         id: module.id,
         namespace: module.id,
-        register: () => undefined,
+        register: () => module.register?.() ?? undefined,
       })
     )
   );
   return () => {
     disposeModules();
+    for (const dispose of disposeWorkers.reverse()) dispose();
     disposeTables();
   };
 }

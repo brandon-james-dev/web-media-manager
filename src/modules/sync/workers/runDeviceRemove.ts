@@ -1,6 +1,6 @@
-import { SyncService } from "@/lib/sync/SyncService";
+import { SyncService } from "@/modules/sync/lib/SyncService";
 import type { SyncDevice } from "@/models";
-import type { WorkerProgress } from "../WorkerJob";
+import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /** Thrown from the progress callback to stop a run that was cancelled. */
 class RemoveCanceled extends Error {}
