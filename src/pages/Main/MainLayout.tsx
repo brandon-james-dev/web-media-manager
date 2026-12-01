@@ -16,13 +16,13 @@ import {
   type Modifier,
 } from "@dnd-kit/core";
 import {
-  LibrarySidebar,
   SidebarDragProvider,
   parseSidebarDropId,
   songIdsFromDrag,
   useSidebarDrag,
   type SidebarView,
 } from "@/components/library-sidebar";
+import { LibrarySidebarContent } from "./LibrarySidebarContent";
 import { addSongsToPlaylist, removeSongFromPlaylist } from "@/core/playlists";
 import { wmmBus } from "@/events";
 import {
@@ -752,17 +752,10 @@ function MainLayout() {
                   "md:static md:w-96 md:shadow-none"
                 )}
               >
-                {sidebarView === "playlists" ? (
-                  <LibrarySidebar
-                    view="playlists"
-                    onClose={() => setSidebarOpen(false)}
-                  />
-                ) : (
-                  <LibrarySidebar
-                    view="sync"
-                    onClose={() => setSidebarOpen(false)}
-                  />
-                )}
+                <LibrarySidebarContent
+                  view={sidebarView}
+                  onClose={() => setSidebarOpen(false)}
+                />
               </div>
             )}
           </div>

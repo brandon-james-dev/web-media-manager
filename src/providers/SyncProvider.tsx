@@ -28,7 +28,7 @@ import {
   clearDeviceArtwork,
   setDeviceArtwork,
   setDeviceArtworkLoader,
-} from "@/lib/sync/deviceArtwork";
+} from "@/kernel/artwork/deviceArtwork";
 import type { DeviceSyncResult } from "@/workers/shared/runDeviceSync";
 import type { DeviceRemoveResult } from "@/workers/shared/runDeviceRemove";
 import { runJobWithProgress } from "@/lib/background-jobs/runJobWithProgress";

@@ -1,5 +1,5 @@
 import { isPluginSourceProvider } from "@/core/plugins";
-import { getPluginManager } from "@/lib/plugins/getPluginManager";
+import { getPluginManager } from "@/core/plugins";
 import {
   setPluginSourceProviders,
   type RegisteredPluginSource,

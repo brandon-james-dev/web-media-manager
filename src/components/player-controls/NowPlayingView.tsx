@@ -40,12 +40,12 @@ import {
 } from "@/modules/visualizers/components";
 import { useVisualizer } from "@/hooks";
 import { setVisualizerPalette } from "@/modules/visualizers/core";
-import { NowPlayingBackdrop } from "./NowPlayingBackdrop";
+import { NowPlayingBackdrop } from "@/components/now-playing-backdrop/NowPlayingBackdrop";
 import { SyncedLyricsView } from "@/components/lyrics-view";
 import { parseLrc } from "@/core/lyrics";
-import { usePlaybackClock } from "@/components/theme-widgets/shared/usePlaybackClock";
+import { usePlaybackClock } from "@/hooks/usePlaybackClock";
 import { TvPlaybackControls } from "./TvPlaybackControls";
-import { useArtworkPalette } from "./useArtworkPalette";
+import { useArtworkPalette } from "@/hooks/useArtworkPalette";
 import { wmmBus } from "@/events";
 import { keyShortcut$ } from "@/events/keyboard-events";
 import type { Song } from "@/models";

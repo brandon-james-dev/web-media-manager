@@ -1,6 +1,6 @@
 import { getLyricsProviderRegistry } from "@/core/ports";
 import { isPluginLyricsProvider } from "@/core/plugins";
-import { getPluginManager } from "@/lib/plugins";
+import { getPluginManager } from "@/core/plugins";
 import { PluginLyricsService } from "./PluginLyricsService";
 
 /** Provider ids this module registered, so a removed plugin is unregistered. */

@@ -1,5 +1,5 @@
 import { getSongArtworkStore } from "@/lib/persistence/songArtworkStore";
-import { resolveDeviceArtwork } from "@/lib/sync/deviceArtwork";
+import { resolveDeviceArtwork } from "@/kernel/artwork/deviceArtwork";
 import { ArtworkType, type IPicture } from "@/kernel/contracts";
 import { ThumbnailSize } from "./resizeBitmap";
 

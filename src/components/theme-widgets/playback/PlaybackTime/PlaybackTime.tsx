@@ -3,7 +3,7 @@ import { attrString } from "@/core/themes";
 import { usePlayback } from "@/hooks";
 import { formatTrackDuration } from "@/core/format";
 import type { ElementProps } from "@/lib/themes/render/browser";
-import { usePlaybackClock } from "../../shared/usePlaybackClock";
+import { usePlaybackClock } from "@/hooks/usePlaybackClock";
 import { useThemeTextClass } from "../../shared/themeText";
 import { WidgetFrame } from "../../shared/WidgetFrame";
 

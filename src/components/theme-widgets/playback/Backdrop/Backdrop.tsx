@@ -1,5 +1,5 @@
-import { NowPlayingBackdrop } from "@/components/player-controls/NowPlayingBackdrop";
-import { useArtworkPalette } from "@/components/player-controls/useArtworkPalette";
+import { NowPlayingBackdrop } from "@/components/now-playing-backdrop/NowPlayingBackdrop";
+import { useArtworkPalette } from "@/hooks/useArtworkPalette";
 import { attrString } from "@/core/themes";
 import { usePlayback } from "@/hooks";
 import type { ElementProps } from "@/lib/themes/render/browser";

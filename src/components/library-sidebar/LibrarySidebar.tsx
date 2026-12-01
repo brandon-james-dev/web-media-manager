@@ -1,10 +1,6 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n";
 import { ListMusic, MonitorSmartphone, X } from "lucide-react";
-import { Playlists } from "@/pages/Main/Playlists";
-import { Sync } from "@/pages/Main/Sync";
-import { SidebarPlaylistTracks } from "./SidebarPlaylistTracks";
 
 /** Which compact view the sidebar is showing. */
 export type SidebarView = "playlists" | "sync";
@@ -12,16 +8,22 @@ export type SidebarView = "playlists" | "sync";
 interface LibrarySidebarProps {
   view: SidebarView;
   onClose: () => void;
+  /** The compact view to show. Supplied by the page, not imported here. */
+  children: React.ReactNode;
 }
 
 /**
- * The right sidebar: the playlists or sync page in its compact form.
+ * The right sidebar chrome: title, close button, and a slot for the content.
  *
- * The chrome (title, close) lives here; the list itself is the page's
- * own compact variant, so the sidebar and the full page never drift apart.
+ * The content is passed in rather than imported so this component does not
+ * depend on `pages/Main`, which imports it back. The page composes the two in
+ * `pages/Main/LibrarySidebarContent`.
  */
-export function LibrarySidebar({ view, onClose }: LibrarySidebarProps) {
-  const [openPlaylistId, setOpenPlaylistId] = useState<string>();
+export function LibrarySidebar({
+  view,
+  onClose,
+  children,
+}: LibrarySidebarProps) {
   const { t } = useTranslation();
 
   const isPlaylists = view === "playlists";
@@ -49,20 +51,7 @@ export function LibrarySidebar({ view, onClose }: LibrarySidebarProps) {
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
-        {isPlaylists ? (
-          openPlaylistId ? (
-            <SidebarPlaylistTracks
-              playlistId={openPlaylistId}
-              onBack={() => setOpenPlaylistId(undefined)}
-            />
-          ) : (
-            <Playlists compact onOpenPlaylist={setOpenPlaylistId} />
-          )
-        ) : (
-          <Sync compact />
-        )}
-      </div>
+      <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );
 }

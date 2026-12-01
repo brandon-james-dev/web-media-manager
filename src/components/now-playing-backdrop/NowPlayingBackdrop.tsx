@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Disc3, Music, Music4 } from "lucide-react";
-import type { ArtworkPalette } from "./useArtworkPalette";
+import type { ArtworkPalette } from "@/hooks/useArtworkPalette";
 
 interface NowPlayingBackdropProps {
   palette: ArtworkPalette | null;

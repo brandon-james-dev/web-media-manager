@@ -9,7 +9,7 @@ import { useTranslation } from "@/i18n";
 import type { ElementProps } from "@/lib/themes/render/browser";
 import type { Song } from "@/models";
 import { formatTime } from "../PlaybackTime/PlaybackTime";
-import { usePlaybackClock } from "../../shared/usePlaybackClock";
+import { usePlaybackClock } from "@/hooks/usePlaybackClock";
 import { useThemeTextClass } from "../../shared/themeText";
 import { WidgetFrame } from "../../shared/WidgetFrame";
 

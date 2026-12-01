@@ -57,6 +57,24 @@ function libSpecifiers(source: string): string[] {
   );
 }
 
+/** The top-level folder a source file belongs to, e.g. `lib/metadata`. */
+function folderOf(path: string): string {
+  const parts = relative(SRC, path).split("/");
+  return parts.length === 1 ? parts[0] : parts.slice(0, 2).join("/");
+}
+
+/** The top-level folder a specifier points at, or null when it leaves `src`. */
+function folderOfSpecifier(specifier: string, from: string): string | null {
+  let resolved: string;
+  if (specifier.startsWith("@/")) resolved = specifier.slice(2);
+  else if (specifier.startsWith(".")) {
+    resolved = relative(SRC, join(from, "..", specifier));
+    if (resolved.startsWith("..")) return null;
+  } else return null;
+  const parts = resolved.split("/");
+  return parts.length === 1 ? parts[0] : parts.slice(0, 2).join("/");
+}
+
 describe("architecture", () => {
   it("keeps component imports of @/lib within budget", () => {
     const violations: string[] = [];
@@ -108,8 +126,7 @@ describe("architecture", () => {
     expect(app).toContain("themeWidgetsModule");
   });
 
-  it("keeps the core barrel free of .tsx modules", () => {
-    const seen = new Set<string>();
+  it("keeps the core barrel free of .tsx modules", () => {    const seen = new Set<string>();
     const tsx: string[] = [];
 
     const resolveSpecifier = (specifier: string, from: string): string | null => {
@@ -149,5 +166,41 @@ describe("architecture", () => {
     visit(join(SRC, "core", "index.ts"));
     expect(seen.size).toBeGreaterThan(0);
     expect(tsx, tsx.join("\n")).toEqual([]);
+  });
+
+  it("keeps the folder graph acyclic", () => {
+    const edges = new Map<string, Set<string>>();
+    for (const path of walk(SRC)) {
+      const from = folderOf(path);
+      for (const match of stripComments(readFileSync(path, "utf8")).matchAll(
+        /from\s+["']([^"']+)["']/g
+      )) {
+        const to = folderOfSpecifier(match[1], path);
+        if (!to || to === from) continue;
+        if (!edges.has(from)) edges.set(from, new Set());
+        edges.get(from)!.add(to);
+      }
+    }
+
+    const cycles: string[] = [];
+    const state = new Map<string, "open" | "done">();
+    const stack: string[] = [];
+
+    const visit = (node: string): void => {
+      if (state.get(node) === "done") return;
+      if (state.get(node) === "open") {
+        const at = stack.indexOf(node);
+        cycles.push([...stack.slice(at), node].join(" -> "));
+        return;
+      }
+      state.set(node, "open");
+      stack.push(node);
+      for (const next of edges.get(node) ?? []) visit(next);
+      stack.pop();
+      state.set(node, "done");
+    };
+
+    for (const node of edges.keys()) visit(node);
+    expect(cycles, cycles.join("\n")).toEqual([]);
   });
 });

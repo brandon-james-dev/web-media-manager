@@ -1,4 +1,5 @@
 export { LibrarySidebar, type SidebarView } from "./LibrarySidebar";
+export { SidebarPlaylistTracks } from "./SidebarPlaylistTracks";
 export { DraggableTrack } from "./DraggableTrack";
 export { DraggableSongs } from "./DraggableSongs";
 export { SidebarDropRow } from "./SidebarDropRow";

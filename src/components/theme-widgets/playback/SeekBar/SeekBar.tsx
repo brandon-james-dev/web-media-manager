@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n";
 import type { ElementProps } from "@/lib/themes/render/browser";
 import { useThemeRender } from "@/lib/themes/render/browser";
 import { ThemeSlider } from "../../shared/ThemeSlider";
-import { usePlaybackClock } from "../../shared/usePlaybackClock";
+import { usePlaybackClock } from "@/hooks/usePlaybackClock";
 import { WidgetFrame } from "../../shared/WidgetFrame";
 
 /**
