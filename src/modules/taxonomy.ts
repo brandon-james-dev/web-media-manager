@@ -25,17 +25,23 @@ import {
 } from "@/events/taxonomy";
 import { registerTaxonomyNames } from "@/events/bus";
 import { SYNC_COMMANDS, SYNC_EVENTS } from "./sync/events";
+import {
+  VISUALIZER_COMMANDS,
+  VISUALIZER_EVENTS,
+} from "./visualizers/events";
 
 /** Every command: app-inherent plus each module's. */
 export const WMM_COMMANDS = {
   ...APP_COMMANDS,
   ...SYNC_COMMANDS,
+  ...VISUALIZER_COMMANDS,
 } as const;
 
 /** Every event: app-inherent plus each module's. */
 export const WMM_EVENTS = {
   ...APP_EVENTS,
   ...SYNC_EVENTS,
+  ...VISUALIZER_EVENTS,
 } as const;
 
 /** Every command name. */

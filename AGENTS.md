@@ -34,12 +34,13 @@ error fails the build before Vite starts.
 | Path                            | Contents                                                                                                                                                                                       |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/core/`                     | Public, transport-neutral domain API mirroring Open Subsonic (system, browsing, searching, scanning, media, metadata, playlists, jobs, themes, visualizers, ui) plus `contracts/` and `ports/` |
+| `src/kernel/`                   | Bottom layer: `artwork`, `contracts`, `metadata`, `repository`. Imports nothing from `src` except itself, so a server can share it                                                             |
+| `src/modules/`                  | Feature vertical slices, one folder per module, each mirroring the `src` root; `registry.ts` holds `APP_MODULES`                                                                               |
 | `src/lib/`                      | Implementations behind the ports: persistence (Dexie/file/browser), metadata reader+writer, sources, sync, themes pipeline, visualizers runtimes, background jobs, keyboard shortcuts, offline |
-| `src/events/`                   | `WmmBus` (RxJS), command/event taxonomy, dispatch, job + notification wiring                                                                                                                   |
+| `src/events/`                   | `WmmBus` (RxJS), app-inherent command/event records, dispatch, job + notification wiring                                                                                                       |
 | `src/providers/`                | React providers: playback, songs, sync, visualizers                                                                                                                                            |
 | `src/hooks/`                    | Shared React hooks: playback, songs, sync, sources, plugins, layout breakpoints                                                                                                                |
 | `src/components/`               | Feature components, one folder per concept; `ui/` holds shadcn primitives                                                                                                                      |
-| `src/components/theme-widgets/` | Widgets a theme layout can render, registered via `registerAppThemeWidgets()`                                                                                                                  |
 | `src/pages/`                    | Route screens (`Main/`, `Tv/`, `Settings.tsx`)                                                                                                                                                 |
 | `src/models/`                   | UI binding models only (Song, Album, Artist, Playlist, Sync*)                                                                                                                                  |
 | `src/dto/`                      | Per-form DTOs (QuickEditDto, SongEditDto, AlbumDetailDto)                                                                                                                                      |
@@ -55,11 +56,38 @@ error fails the build before Vite starts.
   paths across top-level folders. Every folder has an `index.ts` barrel.
 - **`src/core` is the public API.** Components and theme widgets call core
   commands, not `@/lib` internals. Allowed component-level `@/lib` exceptions
-  are the theme render host (`@/lib/themes/render/browser`, `runtime`,
-  `getThemeManager`) and shadcn utils; `widgetDefinitions.test.ts` enforces it.
-- Never hardcode user-facing text. Add the key to `src/i18n/resources.ts` and
-  `src/i18n/en-US.ts`, run `npm run i18n:sync`, then fill the language column
-  in `src/i18n/locales/<tag>.csv`.
+  are the theme render host (`@/modules/themes/lib/render/browser`, `runtime`,
+  `getThemeManager`) and shadcn utils; `architecture.test.ts` enforces a
+  zero-import budget.
+- **A feature lives in one module slice** under `src/modules/<id>/`, mirroring
+  the `src` root (`components`, `core`, `lib`, `hooks`, `providers`, `workers`,
+  `events`, `i18n`, …). Its `index.ts` is the only public API: outside code
+  imports `@/modules/<id>` and nothing deeper. `lib` must never appear in a
+  module barrel — it sits beneath `core`, so a lib-only module carries a
+  curated `core/index.ts` facade listing the names the UI may call. Adding a
+  module means one line in `APP_MODULES` (`src/modules/registry.ts`); commenting
+  that line out drops the feature for the run. `README.md` has the full
+  procedure and `src/modules/modules.test.ts` enforces the boundary.
+- **Infrastructure is not a module.** `persistence`, `sources` and `metadata`
+  stay in `src/lib` because every module depends on them and the kernel sits
+  around those boundaries. A module depends on them; they never depend on a
+  module.
+- **A port lives in `src/core/ports` when core or several modules use it**, and
+  in `modules/<id>/core/ports/` when only that module does. Ports that exist to
+  keep core from importing a module (`syncService`, `tagWriter`) must stay in
+  core — moving them into the module recreates the cycle they break.
+- Never hardcode user-facing text. App-wide text goes in
+  `src/i18n/resources/<namespace>.ts` and `src/i18n/en-US/<namespace>.ts`; a
+  module that owns a namespace keeps it in `src/modules/<id>/i18n/`
+  (`resources.ts`, `en-US.ts`, `es-MX.csv`, `index.ts`) and registers it in
+  `src/i18n/moduleResources.ts`. Then run `npm run i18n:sync` and fill the
+  language column. Module i18n files must import descriptors relatively —
+  jiti does not resolve `@/`.
+- **Taxonomy is composed, not central.** App-inherent commands and events live
+  in `src/events/taxonomy.ts` as `APP_COMMANDS`/`APP_EVENTS`; a module owns its
+  own records in `src/modules/<id>/events/` and `src/modules/taxonomy.ts`
+  spreads them into `WMM_COMMANDS`/`WMM_EVENTS`. Add a module command there, not
+  in the app record.
 - Tests are `*.test.ts` colocated with the source, `environment: "node"`, and
   cover pure logic only — there is no DOM test setup, so a `.test.tsx` would
   not even be collected.
@@ -97,9 +125,17 @@ error fails the build before Vite starts.
 - **No `using` declarations anywhere in `src`.** Safari has never shipped
   explicit resource management; it is a parse error there. Use `const` +
   `try/finally` + `Symbol.dispose()`.
-- **Dexie schema is version 1 and edited in place** (`WmmMusicDb`). Adding a
-  table means editing the `version(1).stores({...})` block and deleting the
-  `wmm.music` database in the browser; there are no upgrade steps yet.
+- **Dexie schema is version 1 and edited in place** (`WmmMusicDb`). App-wide
+  tables live in `CORE_TABLES`; a module adds its own by declaring
+  `tables` in its manifest, which `registerAppModules()` merges into
+  `version(1).stores({...})`. There are no upgrade steps yet, so adding a table
+  means deleting the `wmm.music` database in the browser.
+- **Bootstrap order is load-bearing.** `registerAppModules()` must run before
+  `registerBrowserStoreProvider()` and before `ensureFavorites`,
+  `resumeInterruptedJobs` and `initializePlugins`, because those reach
+  `getStore()` → `getMetadataStore()` → `getWmmMusicDb()`, which opens Dexie and
+  calls `markDbOpened()`. A later `registerDbTables()` throws.
+  `src/bootstrapOrder.test.ts` pins the order.
 - **Build-time defines** `__APP_VERSION__`, `__APP_BUILD_TIME__`,
   `__APP_COMMIT_HASH__` are declared in `src/global.d.ts` and injected by
   `vite.config.ts`. `vitest.config.ts` must define them too or tests fail to

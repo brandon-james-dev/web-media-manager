@@ -2,7 +2,18 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULE_FOLDERS } from "./types";
-import { APP_MODULES } from "./registry";
+import { APP_MODULES, isModuleEnabled } from "./registry";
+import { WMM_THEME_COMMANDS } from "@/events/taxonomy";
+
+/**
+ * The module that owns a command domain, when one does. A theme binding to a
+ * domain in this map must have its module registered, or commenting the module
+ * out of `APP_MODULES` would leave a dangling binding.
+ */
+const MODULE_BY_DOMAIN: Readonly<Record<string, string>> = {
+  sync: "sync",
+  visualizer: "visualizers",
+};
 
 const SRC = new URL("..", import.meta.url).pathname;
 const MODULES = join(SRC, "modules");
@@ -124,7 +135,7 @@ describe("module boundaries", () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
-  it("declares every folder a module owns on disk", () => {
+    it("declares every folder a module owns on disk", () => {
     const violations: string[] = [];
 
     for (const module of APP_MODULES) {
@@ -137,6 +148,61 @@ describe("module boundaries", () => {
       }
       if (extra.length > 0) {
         violations.push(`${module.id} declares absent: ${extra.join(", ")}`);
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("binds no theme command to a dropped module", () => {
+    const violations: string[] = [];
+    for (const name of Object.keys(WMM_THEME_COMMANDS)) {
+      const domain = name.split(".")[1];
+      const owner = MODULE_BY_DOMAIN[domain];
+      if (!owner) continue;
+      if (!isModuleEnabled(owner)) {
+        violations.push(
+          `WMM_THEME_COMMANDS binds ${name}, but ${owner}Module is not in APP_MODULES`
+        );
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("keeps a module-private port out of core/ports", () => {
+    const violations: string[] = [];
+    const portDir = join(SRC, "core", "ports");
+    const barrel = readFileSync(join(portDir, "index.ts"), "utf8");
+    const portNames = readdirSync(portDir)
+      .filter((entry) => entry.endsWith(".ts"))
+      .filter((entry) => entry !== "index.ts" && !entry.endsWith(".test.ts"))
+      .map((entry) => entry.slice(0, -3));
+
+    const importers = new Map<string, string[]>();
+    for (const path of walk(SRC)) {
+      for (const specifier of specifiersOf(readFileSync(path, "utf8"))) {
+        const match = specifier.match(/^@\/core\/ports\/([^/]+)$/);
+        if (!match) continue;
+        const list = importers.get(match[1]) ?? [];
+        list.push(relative(SRC, path));
+        importers.set(match[1], list);
+      }
+    }
+
+    for (const port of portNames) {
+      // A port the barrel re-exports is public API: app lib and several
+      // modules reach it through `@/core/ports`, so it belongs in core.
+      if (barrel.includes(`"./${port}"`)) continue;
+      const users = importers.get(port) ?? [];
+      if (users.length === 0) continue;
+      const owners = new Set(
+        users.map((user) => user.match(/^modules\/([^/]+)\//)?.[1] ?? "app")
+      );
+      if (owners.size === 1 && !owners.has("app")) {
+        violations.push(
+          `core/ports/${port}.ts is used only by ${[...owners][0]} — move it to modules/${[...owners][0]}/core/ports/`
+        );
       }
     }
 

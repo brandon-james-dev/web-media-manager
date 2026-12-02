@@ -18,7 +18,7 @@ import type { ModuleManifest } from "@/modules/types";
  */
 export const visualizersModule: ModuleManifest = defineModule({
   id: "visualizers",
-  folders: ["components", "core", "hooks", "i18n", "lib", "providers"],
+  folders: ["components", "core", "events", "hooks", "i18n", "lib", "providers"],
   register: () => {
     setBuiltinPluginsProvider(() => BUILTIN_VISUALIZERS);
     setExampleSeederProvider(ensureExampleVisualizers);

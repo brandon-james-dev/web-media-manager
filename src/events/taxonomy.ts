@@ -103,10 +103,6 @@ export const APP_COMMANDS = {
   "wmm.ui.navigate": {} as { page: string },
   "wmm.ui.toggleEditMode": undefined,
   "wmm.ui.togglePanel": {} as { id: string },
-  // visualizer
-  "wmm.visualizer.select": {} as { pluginId: string },
-  "wmm.visualizer.openManager": undefined,
-  "wmm.visualizer.openSettings": undefined,
 } as const;
 
 /** App-inherent command names (derived). Modules add theirs in `modules/taxonomy`. */
@@ -186,9 +182,6 @@ export const APP_EVENTS = {
   "wmm.ui.fullscreenChanged": {} as { fullscreen: boolean },
   "wmm.ui.darkRoomChanged": {} as { enabled: boolean },
   "wmm.ui.nowPlayingChanged": {} as { open: boolean },
-  // visualizer
-  "wmm.visualizer.changed": {} as { pluginId: string },
-  "wmm.visualizer.pluginsChanged": undefined,
 } as const;
 
 /** Event names (derived). */
