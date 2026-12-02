@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate } from "react-router";
+import { Routes, Route, Navigate, useNavigate } from "react-router";
 import {
   Songs,
   Albums,
@@ -96,8 +96,8 @@ import.meta.hot?.dispose(() => {
 });
 
 /**
- * The root route: a television gets the tile grid, everything else the song
- * list. A TV has no persistent navigation, so its home screen is the map.
+ * Where `wmm.ui.navigate` sends each page. Kept separate from the route table
+ * because theme navigation and the built-in tabs share these destinations.
  */
 const NAVIGATE_PATHS: Readonly<Record<string, string>> = {
   songs: "/songs",
@@ -108,9 +108,15 @@ const NAVIGATE_PATHS: Readonly<Record<string, string>> = {
   settings: "/settings",
 };
 
+/**
+ * The root route: a television gets the tile grid, everything else redirects
+ * to the songs tab. Rendering `Songs` here instead would give the home path a
+ * different route id from `songs/:mode?`, so the first Edit toggle would
+ * unmount and remount the page (loader flash, lost scroll and selection).
+ */
 function HomeRoute() {
   const isTv = useIsTv();
-  return isTv ? <TvHome /> : <Songs />;
+  return isTv ? <TvHome /> : <Navigate to="/songs" replace />;
 }
 
 function App() {
@@ -231,14 +237,13 @@ function App() {
                       {builtinUi ? (
                         <Route path="/" element={<MainLayout />}>
                           <Route path="/" element={<HomeRoute />} />
-                          <Route path="songs" element={<Songs />} />
-                          <Route path="songs/:mode" element={<Songs />} />
-                          <Route path="albums" element={<Albums />} />
-                          <Route path="albums/:mode" element={<Albums />} />
-                          <Route path="artists" element={<Artists />} />
-                          <Route path="artists/:mode" element={<Artists />} />
-                          <Route path="playlists" element={<Playlists />} />
-                          <Route path="playlists/:mode" element={<Playlists />} />
+                          <Route path="songs/:mode?" element={<Songs />} />
+                          <Route path="albums/:mode?" element={<Albums />} />
+                          <Route path="artists/:mode?" element={<Artists />} />
+                          <Route
+                            path="playlists/:mode?"
+                            element={<Playlists />}
+                          />
                           <Route path="tv/songs" element={<TvDetail />} />
                           <Route path="tv/browse/:kind" element={<TvBrowse />} />
                           <Route path="tv/album/:albumId" element={<TvDetail />} />
