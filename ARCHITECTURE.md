@@ -179,6 +179,23 @@ registered once at module scope in `src/App.tsx`, before any provider or
 component can call into core. A future Tauri or Hono server binding registers
 its own implementations and the core is unchanged.
 
+### `src/platform` — which implementation set is registered
+
+The port slots above are filled by one platform object, so the app shell names
+no implementation:
+
+```ts
+registerPlatformBindings({ plugins, themes }); // browser set by default
+registerPlatformBindings({ plugins, themes }, tauriBindings); // a desktop entry
+```
+
+`src/platform/browser.ts` is the only module that names the `registerBrowser*`
+bindings. A Tauri or server shell adds a sibling file exporting the same
+`PlatformBindings` shape and passes it in; `src/App.tsx` and `src/core` are
+untouched. `src/architecture.test.ts` enforces both halves: the shell imports
+no `@/lib`, and nothing outside the platform set names a `registerBrowser*`
+binding (module manifests excepted, since a module registers its own).
+
 ### `src/lib` — implementations
 
 | Folder                         | Contents                                                                                                                                                                          |

@@ -18,7 +18,7 @@ function callIndex(name: string): number {
 describe("app bootstrap order", () => {
   it("registers module tables before the store provider is wired", () => {
     expect(callIndex("registerAppModules")).toBeLessThan(
-      callIndex("registerBrowserStoreProvider")
+      callIndex("registerPlatformBindings")
     );
   });
 

@@ -21,6 +21,8 @@ export {
   usesCommandMeta,
 } from "@/lib/keyboard-shortcuts";
 export type { Shortcut } from "@/lib/keyboard-shortcuts";
+export { registerDefaultShortcuts } from "./registerDefaultShortcuts";
+export { installTvNavigation } from "./installTvNavigation";
 export {
   safeStorageGet,
   safeStorageSet,

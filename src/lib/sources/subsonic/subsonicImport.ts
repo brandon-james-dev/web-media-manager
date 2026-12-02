@@ -20,8 +20,7 @@ import {
   type SubsonicStructuredLyrics,
 } from "./SubsonicClient";
 import { getSubsonicSecret } from "./subsonicSecrets";
-import { getStore } from "@/core/system";
-import { getPlaylistStore } from "@/core/ports";
+import { getPlaylistStore, getStore } from "@/core/ports";
 import { parseSourceUri, sourceUri } from "@/core/contracts/sources";
 import { ArtworkType } from "@/kernel/contracts";
 import { serializeLrc } from "@/modules/lyrics/lib/lrc";

@@ -9,11 +9,17 @@ import type { Job, IJobRunner, JobRunnerResult } from "@/core/jobs";
  * into the contract's `JobRunnerResult` and forwards cancellations.
  */
 export class BrowserJobRunner implements IJobRunner {
-  private pool = getWorkerPool();
+  private pool: ReturnType<typeof getWorkerPool> | null = null;
+
+  /** Construct the pool on first use, so importing this module spawns no workers. */
+  private getPool(): ReturnType<typeof getWorkerPool> {
+    this.pool ??= getWorkerPool();
+    return this.pool;
+  }
 
   async run(job: Job): Promise<JobRunnerResult> {
     try {
-      const result = await this.pool.runJob(job);
+      const result = await this.getPool().runJob(job);
       return { status: "completed", result };
     } catch (error) {
       return { status: "failed", error };
@@ -21,7 +27,7 @@ export class BrowserJobRunner implements IJobRunner {
   }
 
   cancel(jobId: string): void {
-    this.pool.cancel(jobId);
+    this.pool?.cancel(jobId);
   }
 }
 

@@ -1,53 +1,42 @@
-import { Routes, Route, Navigate, useNavigate } from "react-router";
-import {
-  Songs,
-  Albums,
-  Artists,
-  Playlists,
-  MainLayout,
-  Settings,
-  Sync,
-} from "./pages";
-import { TvBrowse, TvDetail, TvHome } from "./pages/Tv";
-import { useIsTv } from "./hooks/useIsMobile";
-import { NavBar } from "./layout";
-import { SongProvider, VisualizerProvider } from "./providers";
-import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
-import { OAuthCallback } from "@/modules/plugins";
-import { ThemeProvider } from "@/modules/themes/components/theme-provider";
-import { Toaster } from "@/components/ui/toast";
-import { ThemeTrialBar } from "@/modules/themes/components/theme-provider/ThemeTrialBar";
-import { PlaybackProvider } from "./providers/PlaybackProvider";
 import { useEffect, useState } from "react";
-import { keyShortcut$ } from "@/events";
-import { registerDefaultShortcuts } from "./lib/keyboard-shortcuts/registerDefaultShortcuts";
-import { AboutDialog } from "./components/about-dialog";
-import type { AboutTab } from "./components/about-dialog";
-import { TvFullscreenPrompt } from "./components/tv";
-import { handleKey } from "./lib";
-import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
-import { registerBrowserOAuthEnvironment } from "@/lib/plugins/browserOAuthEnvironment";
-import { registerTagLibTagWriter } from "@/lib/metadata/registerTagWriter";
-import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMetadataReader";
-import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
-import { registerBrowserJobService } from "./lib/background-jobs/jobServiceProvider";
-import { registerBrowserThemeStoreProvider } from "@/modules/themes/lib/store/themeStoreProvider";
-import { initializePlugins } from "@/modules/plugins";
-import { resumeInterruptedJobs } from "./lib/background-jobs";
-import { ensureFavorites } from "./core/playlists";
-import { getThemeNavigationHandler } from "@/modules/themes/core";
-import { resyncAllSources } from "./lib/sources";
-import { connectCommandDispatch, wmmBus } from "./events";
-import { installTvNavigation } from "./lib/tv";
+import { Navigate, Route, Routes, useNavigate } from "react-router";
+
+import { AboutDialog, type AboutTab } from "@/components/about-dialog";
+import { ModuleGate } from "@/components/module-gate";
+import { TvFullscreenPrompt } from "@/components/tv";
+import { Toaster } from "@/components/ui/toast";
+import { metadata, playlists, sources, system, ui } from "@/core";
+import { connectCommandDispatch, keyShortcut$, wmmBus } from "@/events";
+import { useIsTv } from "@/hooks/useIsMobile";
+import { NavBar } from "@/layout";
+import { isModuleEnabled, registerAppModules } from "@/modules";
+import { initializePlugins, OAuthCallback } from "@/modules/plugins";
+import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
+import {
+  getThemeNavigationHandler,
+  ThemeProvider,
+  ThemeTrialBar,
+} from "@/modules/themes";
 import {
   ThemedShellRoute,
   useThemedLayoutPending,
   useThemedLayoutSelection,
 } from "@/modules/themes/lib/render/browser";
-import { registerAppModules, isModuleEnabled } from "./modules";
-import { ModuleGate } from "@/components/module-gate";
-import "./events/job-notifications";
-import "./events/playlist-import-events";
+import {
+  Albums,
+  Artists,
+  MainLayout,
+  Playlists,
+  Settings,
+  Songs,
+  Sync,
+} from "@/pages";
+import { TvBrowse, TvDetail, TvHome } from "@/pages/Tv";
+import { registerPlatformBindings } from "@/platform";
+import { PlaybackProvider, SongProvider, VisualizerProvider } from "@/providers";
+
+import "@/events/job-notifications";
+import "@/events/playlist-import-events";
 
 // Register the app's modules first: their Dexie tables must be in the schema
 // before anything opens the database. Every store access below reaches
@@ -55,24 +44,24 @@ import "./events/playlist-import-events";
 // would throw.
 const disposeAppModules = registerAppModules();
 
-// Wire the browser persistence adapter behind the core store port for the
-// lifetime of the app, before any component/provider calls into core.
-registerBrowserStoreProvider();
-if (isModuleEnabled("plugins")) registerBrowserOAuthEnvironment();
-registerTagLibTagWriter();
-registerBrowserMetadataReader();
-registerBrowserSourceProvider();
-registerBrowserJobService();
-if (isModuleEnabled("themes")) registerBrowserThemeStoreProvider();
+// Fill the core port slots from the platform's implementation set. The
+// browser set is the default; a desktop or server entry point passes its own
+// bindings, so swapping runtimes never edits this file.
+registerPlatformBindings({
+  plugins: isModuleEnabled("plugins"),
+  themes: isModuleEnabled("themes"),
+});
+metadata.registerTagWriter();
 
 // Restore jobs a previous session left unfinished, then re-import every
 // configured source on startup so the library stays in sync
 // with what's on the sources (local folders + remote servers).
-void ensureFavorites().catch(() => { });
+void playlists.ensureFavorites().catch(() => { });
 
-void resumeInterruptedJobs()
+void system
+  .resumeInterruptedJobs()
   .catch(() => new Set<string>())
-  .then((restored) => resyncAllSources(restored));
+  .then((restored) => sources.resyncAllSources(restored));
 
 // Registers the lyrics provider registry, seeds the bundled example plugins,
 // then registers the lyrics providers of any installed lyrics plugin.
@@ -145,10 +134,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    registerDefaultShortcuts();
+    ui.registerDefaultShortcuts();
 
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    window.addEventListener("keydown", ui.handleKey);
+    return () => window.removeEventListener("keydown", ui.handleKey);
   }, []);
 
   // Remote-control navigation. Installed whenever the television layout is in
@@ -156,7 +145,7 @@ function App() {
   // still gets arrow-key navigation.
   const isTv = useIsTv();
   useEffect(
-    () => installTvNavigation({ force: isTv }),
+    () => ui.installTvNavigation({ force: isTv }),
     [isTv]
   );
 

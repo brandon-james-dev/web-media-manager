@@ -114,6 +114,43 @@ describe("architecture", () => {
     ).toBeLessThanOrEqual(COMPONENT_LIB_BUDGET);
   });
 
+  it("keeps the app shell free of @/lib imports", () => {
+    const app = readFileSync(join(SRC, "App.tsx"), "utf8");
+    const violations = [
+      ...app.matchAll(/from\s+["'](?:@\/lib|\.\/lib)[^"']*["']/g),
+    ].map((match) => match[0]);
+    expect(
+      violations,
+      `App.tsx bootstraps through @/core and @/platform.\n${violations.join("\n")}`
+    ).toEqual([]);
+  });
+
+  it("keeps platform bindings behind the platform seam", () => {
+    const modules = join(SRC, "modules");
+    const allowed = new Set([
+      join(SRC, "platform", "browser.ts"),
+      join(SRC, "workers", "metadata.worker.ts"),
+    ]);
+    const violations: string[] = [];
+    for (const path of walk(SRC)) {
+      if (allowed.has(path)) continue;
+      // A module manifest registers its own module-owned bindings.
+      if (path.startsWith(`${modules}/`)) continue;
+      const source = readFileSync(path, "utf8");
+      for (const match of source.matchAll(
+        /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g
+      )) {
+        const names = match[1].split(",").map((part) => part.trim());
+        if (!names.some((name) => /^registerBrowser[A-Z]/.test(name))) continue;
+        violations.push(`${relative(SRC, path)} -> ${match[2]}`);
+      }
+    }
+    expect(
+      violations,
+      `Only the platform binding set names registerBrowser* bindings.\n${violations.join("\n")}`
+    ).toEqual([]);
+  });
+
   it("keeps src/lib free of app component imports", () => {
     const violations: string[] = [];
     for (const path of walk(join(SRC, "lib"))) {
