@@ -1,1 +1,0 @@
-import{t as e}from"./songArtworkStore-Df3fGKgq.js";async function t(t){return await e().getBySong(t)}export{t};
