@@ -15,6 +15,7 @@ import { LyricsDialog } from "@/modules/lyrics/components/lyrics-dialog/LyricsDi
 import type { LyricsDialogTab } from "@/modules/lyrics/components/lyrics-dialog/LyricsDialog";
 import type { ILyricsResult } from "@/modules/lyrics/core";
 import { parseLrc, splitTimedLyrics, validateSync } from "@/modules/lyrics/core";
+import { ModuleGate } from "@/components/module-gate";
 import { notification$ } from "@/events/notification-events";
 import { useSourceEditable } from "@/hooks/useSourceEditable";
 import { useTranslation } from "@/i18n";
@@ -710,22 +711,24 @@ export function SongEditForm(props: SongEditFormProps) {
                 <div className="flex min-h-7 items-center justify-between pb-1">
                   <Label>{t("metadata.lyrics")}</Label>
                   <div className="flex items-center gap-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setLyricsDialogTab("fetch")}
-                    >
-                      <FileMusic /> {t("metadata.fetchLyrics")}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setLyricsDialogTab("timed")}
-                    >
-                      <Clock /> {t("metadata.syncedLyricsEdit")}
-                    </Button>
+                    <ModuleGate module="lyrics">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setLyricsDialogTab("fetch")}
+                      >
+                        <FileMusic /> {t("metadata.fetchLyrics")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setLyricsDialogTab("timed")}
+                      >
+                        <Clock /> {t("metadata.syncedLyricsEdit")}
+                      </Button>
+                    </ModuleGate>
                   </div>
                 </div>
                 <input
@@ -769,34 +772,36 @@ export function SongEditForm(props: SongEditFormProps) {
         </fieldset>
       </form>
 
-      <LyricsDialog
-        song={song}
-        lyrics={getFieldValue("lyrics")}
-        syncedLyrics={syncedLyricsValue}
-        open={lyricsDialogTab !== null}
-        tab={lyricsDialogTab ?? "fetch"}
-        onOpenChange={(next) => {
-          if (!next) setLyricsDialogTab(null);
-        }}
-        onTabChange={setLyricsDialogTab}
-        onSelect={handleLyricsSelect}
-        onLoadTimed={(result) => {
-          const synced = result.syncedLyrics ?? "";
-          if (!synced) return;
+      <ModuleGate module="lyrics">
+        <LyricsDialog
+          song={song}
+          lyrics={getFieldValue("lyrics")}
+          syncedLyrics={syncedLyricsValue}
+          open={lyricsDialogTab !== null}
+          tab={lyricsDialogTab ?? "fetch"}
+          onOpenChange={(next) => {
+            if (!next) setLyricsDialogTab(null);
+          }}
+          onTabChange={setLyricsDialogTab}
+          onSelect={handleLyricsSelect}
+          onLoadTimed={(result) => {
+            const synced = result.syncedLyrics ?? "";
+            if (!synced) return;
 
-          // Same rule as applying: the LRC defines both fields, so the timed
-          // editor's lyric panel matches the placements it is editing.
-          set("lyrics", plainLyricsFor(result));
-          setSyncedLyricsValue(synced);
-          set("syncedLyrics", synced);
-          setLyricsDialogTab("timed");
-        }}
-        onSaveSynced={(result) => {
-          set("lyrics", result.lyrics);
-          setSyncedLyricsValue(result.syncedLyrics);
-          set("syncedLyrics", result.syncedLyrics);
-        }}
-      />
+            // Same rule as applying: the LRC defines both fields, so the timed
+            // editor's lyric panel matches the placements it is editing.
+            set("lyrics", plainLyricsFor(result));
+            setSyncedLyricsValue(synced);
+            set("syncedLyrics", synced);
+            setLyricsDialogTab("timed");
+          }}
+          onSaveSynced={(result) => {
+            set("lyrics", result.lyrics);
+            setSyncedLyricsValue(result.syncedLyrics);
+            set("syncedLyrics", result.syncedLyrics);
+          }}
+        />
+      </ModuleGate>
     </>
   );
 }

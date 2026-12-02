@@ -6,6 +6,7 @@ import type { UseTranslationResult, WmmResourceKey } from "@/i18n";
 import { formatTrackDuration } from "@/core/format";
 import { isSongOffline } from "@/core/offline";
 import { OfflineCell } from "@/modules/offline";
+import { isModuleEnabled } from "@/modules";
 
 /** Header text of each song column, resolved through the active language. */
 export const SONG_COLUMN_LABEL_KEYS = {
@@ -93,16 +94,20 @@ export function createSongColumns(
       },
     }),
 
-    columnHelper.accessor((song) => isSongOffline(song.id), {
-      id: "offline",
-      header: () => t("library.offline"),
-      size: 80,
-      minSize: 70,
-      maxSize: 90,
-      // Offline is `false`, online `true`, so ascending lists cached songs
-      // first — the same order the page-level selector produces.
-      sortFn: "basic",
-      cell: ({ row }) => createElement(OfflineCell, { song: row.original }),
-    }),
+    ...(isModuleEnabled("offline")
+      ? [
+        columnHelper.accessor((song) => isSongOffline(song.id), {
+          id: "offline",
+          header: () => t("library.offline"),
+          size: 80,
+          minSize: 70,
+          maxSize: 90,
+          // Offline is `false`, online `true`, so ascending lists cached songs
+          // first — the same order the page-level selector produces.
+          sortFn: "basic",
+          cell: ({ row }) => createElement(OfflineCell, { song: row.original }),
+        }),
+      ]
+      : []),
   ]);
 }

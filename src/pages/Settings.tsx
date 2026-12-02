@@ -41,6 +41,7 @@ import { getJobService } from "@/core/jobs";
 import { wmmBus } from "@/events";
 import { AddMusicSource } from "@/components/add-source/AddMusicSource";
 import { LyricsSettings } from "@/modules/lyrics/components/lyrics-settings";
+import { ModuleGate } from "@/components/module-gate";
 import { Badge } from "@/components/ui/badge";
 import { getStrategyForSource, musicSourceStrategies } from "@/lib/sources";
 import { runSourceRefresh } from "@/lib/sources/runSourceRefresh";
@@ -427,182 +428,190 @@ export function Settings() {
           </CardHeader>
 
           <CardContent className="space-y-8">
-            <Separator />
+            <ModuleGate module="themes">
+              <Separator />
 
-            <ThemesSection />
+              <ThemesSection />
+            </ModuleGate>
 
-            <Separator />
+            <ModuleGate module="visualizers">
+              <Separator />
 
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label>{t("settings.visualizers")}</Label>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.visualizersDescription")}
-                </p>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label>{t("settings.visualizers")}</Label>
+                  <p className="text-sm text-muted-foreground">
+                    {t("settings.visualizersDescription")}
+                  </p>
+                </div>
+
+                <VisualizerSelector
+                  variant="list"
+                  className="max-h-80"
+                  onConfigure={(pluginId) => {
+                    setSettingsPluginId(pluginId);
+                    setSettingsOpen(true);
+                  }}
+                />
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" onClick={() => setManagerOpen(true)}>
+                    <PackagePlus />
+                    {t("settings.installPlugins")}
+                  </Button>
+                </div>
+
+                <PluginManagerDialog
+                  visualizerSelector={
+                    <VisualizerSelector variant="list" className="min-h-64 flex-1" />
+                  }
+                />
+                <VisualizerSettings pluginId={settingsPluginId} />
               </div>
+            </ModuleGate>
 
-              <VisualizerSelector
-                variant="list"
-                className="max-h-80"
-                onConfigure={(pluginId) => {
-                  setSettingsPluginId(pluginId);
-                  setSettingsOpen(true);
-                }}
-              />
+            <ModuleGate module="lyrics">
+              <Separator />
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" onClick={() => setManagerOpen(true)}>
-                  <PackagePlus />
-                  {t("settings.installPlugins")}
-                </Button>
-              </div>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label>{t("settings.lyricsProviders")}</Label>
+                  <p className="text-sm text-muted-foreground">
+                    {t("settings.lyricsProvidersDescription")}
+                  </p>
+                </div>
 
-              <PluginManagerDialog
-                visualizerSelector={
-                  <VisualizerSelector variant="list" className="min-h-64 flex-1" />
-                }
-              />
-              <VisualizerSettings pluginId={settingsPluginId} />
-            </div>
-
-            <Separator />
-
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label>{t("settings.lyricsProviders")}</Label>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.lyricsProvidersDescription")}
-                </p>
-              </div>
-
-              <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
-                {lyricsProviders.map((provider) => (
-                  <Item
-                    key={provider.id}
-                    className="flex items-center justify-between gap-2 px-2 py-1.5"
-                  >
-                    <span className="truncate">{provider.name}</span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      <Badge variant="outline">
-                        {t(
-                          provider.origin === "plugin"
-                            ? "settings.lyricsProviderPlugin"
-                            : "settings.lyricsProviderBuiltin"
-                        )}
-                      </Badge>
-                      {provider.hasSettings && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="shrink-0"
-                          title={t("settings.lyricsSettings")}
-                          aria-label={t("settings.lyricsSettings")}
-                          onClick={() => setLyricsSettingsOpen(true)}
-                        >
-                          <SlidersHorizontal className="size-4" />
-                        </Button>
-                      )}
-                    </span>
-                  </Item>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setLyricsManagerOpen(true)}
-                >
-                  <PackagePlus />
-                  {t("settings.installLyricsPlugins")}
-                </Button>
-              </div>
-
-              <PluginManagerDialog
-                kind="lyrics"
-                open={lyricsManagerOpen}
-                onOpenChange={setLyricsManagerOpen}
-              />
-
-              <LyricsSettings
-                open={lyricsSettingsOpen}
-                onOpenChange={setLyricsSettingsOpen}
-              />
-            </div>
-
-            <Separator />
-
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label>{t("settings.metadataProviders")}</Label>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.metadataProvidersDescription")}
-                </p>
-              </div>
-
-              <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
-                {metadataProviders.map((provider) => (
-                  <Item
-                    key={provider.id}
-                    className="flex items-center justify-between gap-2 px-2 py-1.5"
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <PluginThumbnail
-                        pluginId={provider.pluginId}
-                        className="size-6"
-                      />
+                <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
+                  {lyricsProviders.map((provider) => (
+                    <Item
+                      key={provider.id}
+                      className="flex items-center justify-between gap-2 px-2 py-1.5"
+                    >
                       <span className="truncate">{provider.name}</span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      <Badge variant="outline">
-                        {t(
-                          provider.origin === "plugin"
-                            ? "settings.lyricsProviderPlugin"
-                            : "settings.lyricsProviderBuiltin"
+                      <span className="flex shrink-0 items-center gap-1">
+                        <Badge variant="outline">
+                          {t(
+                            provider.origin === "plugin"
+                              ? "settings.lyricsProviderPlugin"
+                              : "settings.lyricsProviderBuiltin"
+                          )}
+                        </Badge>
+                        {provider.hasSettings && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="shrink-0"
+                            title={t("settings.lyricsSettings")}
+                            aria-label={t("settings.lyricsSettings")}
+                            onClick={() => setLyricsSettingsOpen(true)}
+                          >
+                            <SlidersHorizontal className="size-4" />
+                          </Button>
                         )}
-                      </Badge>
-                      {provider.pluginId && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="shrink-0"
-                          title={t("settings.metadataSettings")}
-                          aria-label={t("settings.metadataSettings")}
-                          onClick={() =>
-                            setMetadataSettingsPluginId(provider.pluginId ?? null)
-                          }
-                        >
-                          <SlidersHorizontal className="size-4" />
-                        </Button>
-                      )}
-                    </span>
-                  </Item>
-                ))}
+                      </span>
+                    </Item>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setLyricsManagerOpen(true)}
+                  >
+                    <PackagePlus />
+                    {t("settings.installLyricsPlugins")}
+                  </Button>
+                </div>
+
+                <PluginManagerDialog
+                  kind="lyrics"
+                  open={lyricsManagerOpen}
+                  onOpenChange={setLyricsManagerOpen}
+                />
+
+                <LyricsSettings
+                  open={lyricsSettingsOpen}
+                  onOpenChange={setLyricsSettingsOpen}
+                />
               </div>
+            </ModuleGate>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setMetadataManagerOpen(true)}
-                >
-                  <PackagePlus />
-                  {t("settings.installMetadataPlugins")}
-                </Button>
+            <ModuleGate module="metadata-providers">
+              <Separator />
+
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label>{t("settings.metadataProviders")}</Label>
+                  <p className="text-sm text-muted-foreground">
+                    {t("settings.metadataProvidersDescription")}
+                  </p>
+                </div>
+
+                <div className="flex flex-col rounded-sm border p-1 [&>*+*]:border-t-border">
+                  {metadataProviders.map((provider) => (
+                    <Item
+                      key={provider.id}
+                      className="flex items-center justify-between gap-2 px-2 py-1.5"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <PluginThumbnail
+                          pluginId={provider.pluginId}
+                          className="size-6"
+                        />
+                        <span className="truncate">{provider.name}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <Badge variant="outline">
+                          {t(
+                            provider.origin === "plugin"
+                              ? "settings.lyricsProviderPlugin"
+                              : "settings.lyricsProviderBuiltin"
+                          )}
+                        </Badge>
+                        {provider.pluginId && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="shrink-0"
+                            title={t("settings.metadataSettings")}
+                            aria-label={t("settings.metadataSettings")}
+                            onClick={() =>
+                              setMetadataSettingsPluginId(provider.pluginId ?? null)
+                            }
+                          >
+                            <SlidersHorizontal className="size-4" />
+                          </Button>
+                        )}
+                      </span>
+                    </Item>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setMetadataManagerOpen(true)}
+                  >
+                    <PackagePlus />
+                    {t("settings.installMetadataPlugins")}
+                  </Button>
+                </div>
+
+                <PluginManagerDialog
+                  kind="metadata"
+                  open={metadataManagerOpen}
+                  onOpenChange={setMetadataManagerOpen}
+                />
+
+                <PluginSettingsDialog
+                  pluginId={metadataSettingsPluginId}
+                  open={metadataSettingsPluginId !== null}
+                  onOpenChange={(open) => {
+                    if (!open) setMetadataSettingsPluginId(null);
+                  }}
+                />
               </div>
-
-              <PluginManagerDialog
-                kind="metadata"
-                open={metadataManagerOpen}
-                onOpenChange={setMetadataManagerOpen}
-              />
-
-              <PluginSettingsDialog
-                pluginId={metadataSettingsPluginId}
-                open={metadataSettingsPluginId !== null}
-                onOpenChange={(open) => {
-                  if (!open) setMetadataSettingsPluginId(null);
-                }}
-              />
-            </div>
+            </ModuleGate>
 
             <Separator />
 

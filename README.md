@@ -202,7 +202,8 @@ imports `@/modules/<id>` and nothing deeper.
 
 `src/modules/registry.ts` holds `APP_MODULES`, the boot list. Commenting out an
 entry drops that feature for the run — no code deletion, no build flag, no runtime
-toggle to reset.
+toggle to reset. The array reads its manifests from the `src/modules/manifests.ts`
+namespace, so a commented-out line leaves no unused import behind.
 
 #### Adding a module
 
@@ -254,7 +255,8 @@ toggle to reset.
    as `as const`, then spread them in `src/modules/taxonomy.ts`. The name unions
    and payload maps derive automatically.
 
-6. **Register it** by adding one line to `APP_MODULES` in
+6. **Register it** by exporting the manifest from
+   `src/modules/manifests.ts` and adding one line to `APP_MODULES` in
    `src/modules/registry.ts`.
 
 7. **Verify** with `npx tsc -b && npm test && npm run lint && npm run build`.

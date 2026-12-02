@@ -42,6 +42,7 @@ import type { MusicSource, Playlist, Song } from "@/models";
 import { FAVORITES_PLAYLIST_ID } from "@/models";
 import { toast } from "@/components/ui/toast";
 import { useTranslation } from "@/i18n";
+import { isModuleEnabled } from "@/modules";
 import { getCurrentSelection } from "./selection";
 
 /** One actionable entry, rendered as a menu item or a drawer row. */
@@ -623,9 +624,11 @@ export function useSongMenu(songs: Song[], playlistId?: string): SongMenu {
          * A local folder and a sync device already hold their own audio, so
          * there is nothing to download and nothing to remove.
          */
-        hidden: target.every((s) =>
-          isAlwaysOfflineKind(sourceKinds.get(s.sourceId))
-        ),
+        hidden:
+          !isModuleEnabled("offline") ||
+          target.every((s) =>
+            isAlwaysOfflineKind(sourceKinds.get(s.sourceId))
+          ),
         actions: [
           {
             id: "cache-offline",

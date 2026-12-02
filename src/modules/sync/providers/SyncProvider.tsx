@@ -12,6 +12,7 @@ import { SyncContext } from "../hooks/useSync";
 import { commandDispatcher, wmmBus } from "@/events";
 import { getStore } from "@/core/system";
 import { getJobService } from "@/core/jobs";
+import { getModule } from "@/core/modules";
 import type { BackgroundJob } from "@/events/background-job-events";
 import { getPlaylists } from "@/core/playlists";
 import {
@@ -39,6 +40,13 @@ import { getOfflineSongIdsSnapshot, reloadOfflineSongIds } from "@/core/offline"
 import { uuidv7 } from "uuidv7";
 
 export function SyncProvider({ children }: { children: ReactNode }) {
+  // A commented-out sync module leaves this provider in the tree so the app
+  // shell keeps rendering; it contributes no context and no command handlers.
+  if (!getModule("sync")) return <>{children}</>;
+  return <SyncStateProvider>{children}</SyncStateProvider>;
+}
+
+function SyncStateProvider({ children }: { children: ReactNode }) {
   //#region State
   const [devices, setDevices] = useState<SyncDevice[]>([]);
 

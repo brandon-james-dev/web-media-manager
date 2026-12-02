@@ -5,7 +5,6 @@ import {
 } from "@/core/plugins";
 import { BUILTIN_VISUALIZERS } from "./lib/builtin";
 import { ensureExampleVisualizers } from "./lib/seedExampleVisualizers";
-import type { ModuleManifest } from "@/modules/types";
 
 /**
  * The visualizers module: plugin runtime, built-in visualizers and the views
@@ -16,7 +15,7 @@ import type { ModuleManifest } from "@/modules/types";
  * visualizersModule.folders; // ["core", "lib", "components", "hooks", "providers"]
  * ```
  */
-export const visualizersModule: ModuleManifest = defineModule({
+export const visualizersModule = defineModule({
   id: "visualizers",
   folders: ["components", "core", "events", "hooks", "i18n", "lib", "providers"],
   register: () => {

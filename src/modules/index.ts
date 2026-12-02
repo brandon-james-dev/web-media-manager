@@ -26,8 +26,8 @@
  * ```
  * @example
  * ```ts
- * // Drop a feature for debugging by commenting out its list entry.
- * export const APP_MODULES = [visualizersModule];
+ * // Drop a feature for debugging by commenting out its array entry.
+ * export const APP_MODULES = [manifests.visualizersModule];
  * ```
  *
  * @module
@@ -35,9 +35,9 @@
 export { defineModule } from "./defineModule";
 export {
   APP_MODULES,
-  enabledModuleIds,
   isModuleEnabled,
   registerAppModules,
 } from "./registry";
+export type { ModuleId } from "./registry";
 export { MODULE_FOLDERS, isModuleFolder } from "./types";
 export type { ModuleFolder, ModuleManifest } from "./types";

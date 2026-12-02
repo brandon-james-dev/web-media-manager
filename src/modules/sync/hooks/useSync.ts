@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo } from "react";
+import { getModule } from "@/core/modules";
 import type { Song } from "@/models";
 import type { SyncDevice } from "@/modules/sync/models";
 import type { UsbDeviceInfo } from "@/modules/sync/lib";
@@ -56,14 +57,37 @@ export const SyncContext = createContext<SyncContextValue | undefined>(
   undefined
 );
 
-export function useSync() {
+/**
+ * The value a consumer reads while the sync module is commented out of
+ * `APP_MODULES`: no devices, no queue, and every action a no-op. The provider
+ * is not mounted in that run, so a hook that threw would take down the whole
+ * screen a sync control happens to sit on.
+ */
+const DISABLED_SYNC: SyncContextValue = {
+  devices: [],
+  addDevice: async () => {
+    throw new Error("The sync module is disabled");
+  },
+  refreshDevices: async () => undefined,
+  isSyncing: false,
+  isReadingDevices: false,
+  readingDeviceName: null,
+  readingProgress: null,
+  syncProgress: null,
+  cancelSync: () => undefined,
+  syncedSongIds: [],
+  syncCompleted: false,
+  queuedSongs: [],
+  removeTracksFromDevice: async () => undefined,
+  registerSyncUi: () => () => undefined,
+};
+
+export function useSync(): SyncContextValue {
   const context = useContext(SyncContext);
 
-  if (!context) {
-    throw new Error("useSync must be used within SyncProvider");
-  }
-
-  return context;
+  if (context) return context;
+  if (!getModule("sync")) return DISABLED_SYNC;
+  throw new Error("useSync must be used within SyncProvider");
 }
 
 /**

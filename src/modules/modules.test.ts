@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULE_FOLDERS } from "./types";
 import { APP_MODULES, isModuleEnabled } from "./registry";
+import * as manifests from "./manifests";
 import { WMM_THEME_COMMANDS } from "@/events/taxonomy";
 
 /**
@@ -212,15 +213,18 @@ describe("module boundaries", () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
-  it("binds no theme command to a dropped module", () => {
+  it("binds every theme command domain to a module that exists", () => {
     const violations: string[] = [];
+    const known = new Set(
+      Object.values(manifests).map((module) => module.id as string)
+    );
     for (const name of Object.keys(WMM_THEME_COMMANDS)) {
       const domain = name.split(".")[1];
       const owner = MODULE_BY_DOMAIN[domain];
       if (!owner) continue;
-      if (!isModuleEnabled(owner)) {
+      if (!known.has(owner)) {
         violations.push(
-          `WMM_THEME_COMMANDS binds ${name}, but ${owner}Module is not in APP_MODULES`
+          `WMM_THEME_COMMANDS binds ${name}, but no ${owner}Module is exported from manifests.ts`
         );
       }
     }
@@ -265,5 +269,30 @@ describe("module boundaries", () => {
     }
 
     expect(violations, violations.join("\n")).toEqual([]);
+  });
+});
+
+describe("module registry", () => {
+  it("lists each enabled module once", () => {
+    const ids = APP_MODULES.map((module) => module.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("resolves every enabled id to its manifest", () => {
+    for (const module of APP_MODULES) {
+      expect(isModuleEnabled(module.id)).toBe(true);
+    }
+  });
+
+  it("reports a module that is not in the array as disabled", () => {
+    expect(isModuleEnabled("not-a-module" as never)).toBe(false);
+  });
+
+  it("exports every module folder from manifests.ts", () => {
+    const exported = new Set(
+      Object.values(manifests).map((module) => module.id as string)
+    );
+    const missing = foldersOf(MODULES).filter((id) => !exported.has(id));
+    expect(missing, missing.join("\n")).toEqual([]);
   });
 });

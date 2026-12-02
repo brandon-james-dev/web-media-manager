@@ -33,3 +33,26 @@ describe("app bootstrap order", () => {
     }
   });
 });
+
+/**
+ * A module provider stays mounted so the app shell keeps rendering when its
+ * module is commented out; the provider itself returns its children untouched.
+ * Gating the provider from App.tsx would wrap the shell and every route, so a
+ * disabled module would blank the whole app instead of dropping one feature.
+ */
+describe("app shell gating", () => {
+  it("does not wrap the app shell in a module gate", () => {
+    expect(APP).not.toMatch(/<ModuleGate module="(sync|visualizers)"/);
+    expect(APP).toContain('<div className="flex flex-col app-viewport">');
+  });
+
+  it("keeps the module providers mounted around the shell", () => {
+    for (const provider of [
+      "<VisualizerProvider>",
+      "<SyncProvider>",
+      "<AddDeviceProvider>",
+    ]) {
+      expect(APP, provider).toContain(provider);
+    }
+  });
+});

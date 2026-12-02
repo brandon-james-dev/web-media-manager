@@ -35,6 +35,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { SourceFilter } from "@/components/source-filter";
 import { useSongs } from "@/hooks";
 import { useSync } from "@/modules/sync";
+import { isModuleEnabled } from "@/modules";
 import { useTranslation } from "@/i18n";
 import type { QueryOptions } from "@/core/browsing";
 import type { Song } from "@/models";
@@ -681,37 +682,39 @@ function MainLayout() {
               </NavLink>
             </div>
 
-            <div className="relative rounded-lg bg-muted py-px px-2">
-              <NavLink
-                to="sync"
-                draggable={false}
-                onClick={(event) => {
-                  if (!sidebarOpen || isSyncPage) return;
-                  event.preventDefault();
-                  setSidebarView("sync");
-                }}
-                className={({ isActive }) => `
+            {isModuleEnabled("sync") ? (
+              <div className="relative rounded-lg bg-muted py-px px-2">
+                <NavLink
+                  to="sync"
+                  draggable={false}
+                  onClick={(event) => {
+                    if (!sidebarOpen || isSyncPage) return;
+                    event.preventDefault();
+                    setSidebarView("sync");
+                  }}
+                  className={({ isActive }) => `
                 inline-flex items-center gap-2
                 p-0.75 rounded-md
                 text-sm font-medium
                 transition-all cursor-default
 
                 ${isActive
-                    ? "text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                  }
+                      ? "text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                    }
               `}
-              >
-                <MonitorSmartphone className="h-4 w-4" />
-                {t("navigation.sync")}
-              </NavLink>
+                >
+                  <MonitorSmartphone className="h-4 w-4" />
+                  {t("navigation.sync")}
+                </NavLink>
 
-              {queuedSongs.length > 0 && (
-                <Badge className="pointer-events-none absolute -top-1.5 -right-1.5 z-10 h-4.5 min-w-4.5 rounded-full px-1 text-[0.65rem] font-semibold tabular-nums">
-                  {queuedSongs.length > 99 ? "99+" : queuedSongs.length}
-                </Badge>
-              )}
-            </div>
+                {queuedSongs.length > 0 && (
+                  <Badge className="pointer-events-none absolute -top-1.5 -right-1.5 z-10 h-4.5 min-w-4.5 rounded-full px-1 text-[0.65rem] font-semibold tabular-nums">
+                    {queuedSongs.length > 99 ? "99+" : queuedSongs.length}
+                  </Badge>
+                )}
+              </div>
+            ) : null}
 
             <Button
               size="icon"

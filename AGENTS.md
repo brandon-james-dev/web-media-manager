@@ -69,9 +69,10 @@ error fails the build before Vite starts.
   `core/` finds both the command and its code without opening `lib/`; `lib/`
   keeps only the platform bindings (Dexie stores, worker bodies, detectors).
   `modules.test.ts` fails a core file that only re-exports lib. Adding a
-  module means one line in `APP_MODULES` (`src/modules/registry.ts`); commenting
-  that line out drops the feature for the run. `README.md` has the full
-  procedure and `src/modules/modules.test.ts` enforces the boundary.
+  module means one line in `src/modules/manifests.ts` and one line in
+  `APP_MODULES` (`src/modules/registry.ts`); commenting the `APP_MODULES` line
+  out drops the feature for the run. `README.md` has the full procedure and
+  `src/modules/modules.test.ts` enforces the boundary.
 - **Infrastructure is not a module.** `persistence`, `sources` and `metadata`
   stay in `src/lib` because every module depends on them and the kernel sits
   around those boundaries. A module depends on them; they never depend on a

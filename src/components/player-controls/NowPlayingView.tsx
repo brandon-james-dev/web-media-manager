@@ -43,6 +43,7 @@ import { setVisualizerPalette } from "@/modules/visualizers/core";
 import { NowPlayingBackdrop } from "@/components/now-playing-backdrop/NowPlayingBackdrop";
 import { SyncedLyricsView } from "@/modules/lyrics/components/lyrics-view";
 import { parseLrc } from "@/modules/lyrics/core";
+import { isModuleEnabled } from "@/modules";
 import { usePlaybackClock } from "@/hooks/usePlaybackClock";
 import { TvPlaybackControls } from "./TvPlaybackControls";
 import { useArtworkPalette } from "@/hooks/useArtworkPalette";
@@ -458,15 +459,21 @@ export function NowPlayingView({
     setPanel(panel === tab ? null : tab);
   }
 
-  const tabs: {
-    id: PanelTab;
-    labelKey: WmmResourceKey;
-    icon: typeof ListMusic;
-  }[] = [
+  const tabs = (
+    [
       { id: "queue", labelKey: "playback.queue", icon: ListMusic },
       { id: "lyrics", labelKey: "playback.lyrics", icon: MicVocal },
       { id: "visualizer", labelKey: "visualizer.title", icon: Activity },
-    ];
+    ] satisfies {
+      id: PanelTab;
+      labelKey: WmmResourceKey;
+      icon: typeof ListMusic;
+    }[]
+  ).filter(
+    (tab) =>
+      (tab.id !== "lyrics" || isModuleEnabled("lyrics")) &&
+      (tab.id !== "visualizer" || isModuleEnabled("visualizers"))
+  );
 
   function playQueueItem(song: Song) {
     if (nowPlaying?.id === song.id) {
@@ -507,13 +514,15 @@ export function NowPlayingView({
               seed={`${nowPlaying?.album ?? ""}|${nowPlaying?.artist ?? ""}`}
             />
           )}
-          {panel === "visualizer" && (
+          {panel === "visualizer" && isModuleEnabled("visualizers") && (
             <VisualizationHost
               className="absolute inset-0 z-0 rounded-none"
               showFullscreenControl={false}
             />
           )}
-          {panel === "visualizer" && <VisualizerSettings />}
+          {panel === "visualizer" && isModuleEnabled("visualizers") && (
+            <VisualizerSettings />
+          )}
 
           <div
             className={cn(
@@ -600,7 +609,7 @@ export function NowPlayingView({
                   </Button>
                 </>
               )}
-              {panel === "visualizer" && (
+              {panel === "visualizer" && isModuleEnabled("visualizers") && (
                 <>
                   <VisualizerSelector
                     variant="compact"
@@ -836,7 +845,7 @@ export function NowPlayingView({
                   </div>
                 )}
 
-                {panel === "lyrics" && (
+                {panel === "lyrics" && isModuleEnabled("lyrics") && (
                   <div className={cn("flex min-h-48 w-full min-w-0 flex-1 flex-col rounded-xl bg-black/45 p-3 text-white backdrop-blur-md md:bg-transparent", isCompact ? "md:flex-1" : "md:flex-none", lyricsWidthClass)}>
                     {timedLines.length > 0 ? (
                       <SyncedLyricsView

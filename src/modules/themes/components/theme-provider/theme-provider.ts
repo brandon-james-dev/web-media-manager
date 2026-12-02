@@ -19,6 +19,7 @@ import {
   getRootTokenApplier,
 } from "@/modules/themes/lib/runtime/browser";
 import { safeStorageGet, safeStorageSet } from "@/core/ui";
+import { getModule } from "@/core/modules";
 import {
   type ThemeProviderProps,
   type Theme,
@@ -82,7 +83,9 @@ export function ThemeProvider({
   const safeMode = isSafeMode(window.location.search);
 
   useEffect(() => {
-    void reloadActiveTheme();
+    // A commented-out themes module leaves the provider mounted for the color
+    // scheme and accent, but there is no store binding to load a theme from.
+    if (getModule("themes")) void reloadActiveTheme();
   }, []);
 
   useEffect(() => {

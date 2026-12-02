@@ -44,7 +44,8 @@ import {
   useThemedLayoutPending,
   useThemedLayoutSelection,
 } from "@/modules/themes/lib/render/browser";
-import { registerAppModules } from "./modules";
+import { registerAppModules, isModuleEnabled } from "./modules";
+import { ModuleGate } from "@/components/module-gate";
 import "./events/job-notifications";
 import "./events/playlist-import-events";
 
@@ -57,12 +58,12 @@ const disposeAppModules = registerAppModules();
 // Wire the browser persistence adapter behind the core store port for the
 // lifetime of the app, before any component/provider calls into core.
 registerBrowserStoreProvider();
-registerBrowserOAuthEnvironment();
+if (isModuleEnabled("plugins")) registerBrowserOAuthEnvironment();
 registerTagLibTagWriter();
 registerBrowserMetadataReader();
 registerBrowserSourceProvider();
 registerBrowserJobService();
-registerBrowserThemeStoreProvider();
+if (isModuleEnabled("themes")) registerBrowserThemeStoreProvider();
 
 // Restore jobs a previous session left unfinished, then re-import every
 // configured source on startup so the library stays in sync
@@ -75,7 +76,9 @@ void resumeInterruptedJobs()
 
 // Registers the lyrics provider registry, seeds the bundled example plugins,
 // then registers the lyrics providers of any installed lyrics plugin.
-void initializePlugins().catch(() => { });
+if (isModuleEnabled("plugins")) {
+  void initializePlugins().catch(() => { });
+}
 
 // Connect the bus to the command dispatcher: bus.invoke() -> registered
 // handlers (providers/UI register commands; this makes them reachable).
@@ -206,18 +209,13 @@ function App() {
 
   return (
     <ThemeProvider>
-      {/* h-dvh: track the dynamic viewport height so the bottom app bar stays
-          visible when mobile browsers collapse/expand their address bar
-          (100vh can exceed the visible viewport, hiding the player/editor).
-          The providers wrap the header as well as the routes: the television
-          top bar shows the current track, which it reads from playback. */}
       <SongProvider>
         <PlaybackProvider>
           <VisualizerProvider>
             <SyncProvider>
               <AddDeviceProvider>
                 <div className="flex flex-col app-viewport">
-                  {builtinUi ? (
+                  {builtinUi && (
                     <header className="shrink-0 border-b pt-[env(safe-area-inset-top)]">
                       <NavBar
                         onOpenAbout={() => {
@@ -226,7 +224,7 @@ function App() {
                         }}
                       />
                     </header>
-                  ) : null}
+                  )}
 
                   <main className="flex-1 min-h-0 overflow-hidden">
                     <Routes>
@@ -252,7 +250,9 @@ function App() {
                             path="tv/playlist/:playlistId"
                             element={<TvDetail />}
                           />
-                          <Route path="sync" element={<Sync />} />
+                          {isModuleEnabled("sync") && (
+                            <Route path="sync" element={<Sync />} />
+                          )}
                         </Route>
                       ) : (
                         <Route
@@ -268,10 +268,12 @@ function App() {
                       )}
 
                       <Route path="/settings" element={<Settings />} />
-                      <Route
-                        path="/oauth/callback"
-                        element={<OAuthCallback />}
-                      />
+                      {isModuleEnabled("plugins") && (
+                        <Route
+                          path="/oauth/callback"
+                          element={<OAuthCallback />}
+                        />
+                      )}
                     </Routes>
 
                     <AboutDialog
@@ -289,7 +291,9 @@ function App() {
         </PlaybackProvider>
       </SongProvider>
       <Toaster />
-      <ThemeTrialBar />
+      <ModuleGate module="themes">
+        <ThemeTrialBar />
+      </ModuleGate>
     </ThemeProvider>
   );
 }

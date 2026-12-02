@@ -17,7 +17,7 @@ import {
  * });
  * ```
  */
-export function defineModule(manifest: ModuleManifest): ModuleManifest {
+export function defineModule<const T extends ModuleManifest>(manifest: T): T {
   for (const folder of manifest.folders) {
     if (!isModuleFolder(folder)) {
       throw new Error(

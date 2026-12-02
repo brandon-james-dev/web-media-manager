@@ -5,6 +5,7 @@ import { useInstalledPlugins, visualizerKeys } from "@/modules/visualizers/hooks
 import { VisualizerContext } from "@/modules/visualizers/hooks/useVisualizer";
 import { wmmBus } from "@/events";
 import { safeStorageGet, safeStorageSet } from "@/core/ui";
+import { getModule } from "@/core/modules";
 
 const ACTIVE_PLUGIN_STORAGE_KEY = "wmm.visualizer.activePluginId";
 
@@ -21,6 +22,13 @@ export function VisualizerProvider({
 }: {
   children: React.ReactNode;
 }) {
+  // A commented-out visualizers module leaves this provider in the tree so the
+  // app shell keeps rendering; it contributes no query cache and no selection.
+  if (!getModule("visualizers")) return <>{children}</>;
+  return <VisualizerStateHost>{children}</VisualizerStateHost>;
+}
+
+function VisualizerStateHost({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({

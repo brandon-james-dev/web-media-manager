@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { uuidv7 } from "uuidv7";
+import { getModule } from "@/core/modules";
 import { AddDeviceDialog } from "./SyncDeviceSelector";
 import { commandDispatcher } from "@/events";
 import { notification$ } from "@/events/notification-events";
@@ -28,11 +29,9 @@ const AddDeviceContext = createContext<AddDeviceContextValue | undefined>(
 export function useAddDevice(): AddDeviceContextValue {
   const context = useContext(AddDeviceContext);
 
-  if (!context) {
-    throw new Error("useAddDevice must be used within AddDeviceProvider");
-  }
-
-  return context;
+  if (context) return context;
+  if (!getModule("sync")) return { openAddDevice: () => undefined };
+  throw new Error("useAddDevice must be used within AddDeviceProvider");
 }
 
 /**
@@ -49,6 +48,13 @@ export function useAddDevice(): AddDeviceContextValue {
  * ```
  */
 export function AddDeviceProvider({ children }: { children: ReactNode }) {
+  // A commented-out sync module leaves this provider in the tree so the app
+  // shell keeps rendering; it registers no command and opens no dialog.
+  if (!getModule("sync")) return <>{children}</>;
+  return <AddDeviceStateProvider>{children}</AddDeviceStateProvider>;
+}
+
+function AddDeviceStateProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { addDevice } = useSync();
   const [isAddDeviceDialogOpen, setIsAddDeviceDialogOpen] = useState(false);

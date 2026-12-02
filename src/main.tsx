@@ -6,11 +6,12 @@ import { MemoryRouter } from "react-router";
 import { BrowserHistorySync } from "./lib/router/BrowserHistorySync.tsx";
 import { syncTvOverrideFromUrl } from "./lib/tv/detectTv.ts";
 import { applyThemeMirrorAtBoot } from "@/modules/themes/lib/runtime/browser";
-import App from "./App.tsx";
+import { isModuleEnabled } from "@/modules";
 import { registerSW } from "virtual:pwa-register";
 import { toast } from "@/components/ui/toast";
 import { reportResourceIssues, validateAppResources } from "@/i18n";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import App from "./App.tsx";
 
 function formatError(error: unknown): string {
   if (error instanceof Error) return error.stack ?? error.message;
@@ -75,50 +76,50 @@ try {
   // `?tv=1` is remembered before the first render, so the television layout
   // survives navigation on a device with no address bar.
   syncTvOverrideFromUrl();
-/**
- * The router's first entry, taken from the address bar.
- *
- * The app runs on a `MemoryRouter` and never rewrites the URL, so in-app
- * navigation leaves the address bar alone. A deep link still has to be
- * honoured on load: an OAuth provider redirects the browser to
- * `/oauth/callback?code=…`, and starting at `/` would drop the code. The
- * deployment base is stripped so the path matches the route table.
- */
-function initialEntry(): string {
-  const base = import.meta.env.BASE_URL;
-  const { pathname, search, hash } = window.location;
-  const path =
-    base !== "/" && pathname.startsWith(base)
-      ? pathname.slice(base.length - 1)
-      : pathname;
+  /**
+   * The router's first entry, taken from the address bar.
+   *
+   * The app runs on a `MemoryRouter` and never rewrites the URL, so in-app
+   * navigation leaves the address bar alone. A deep link still has to be
+   * honoured on load: an OAuth provider redirects the browser to
+   * `/oauth/callback?code=…`, and starting at `/` would drop the code. The
+   * deployment base is stripped so the path matches the route table.
+   */
+  function initialEntry(): string {
+    const base = import.meta.env.BASE_URL;
+    const { pathname, search, hash } = window.location;
+    const path =
+      base !== "/" && pathname.startsWith(base)
+        ? pathname.slice(base.length - 1)
+        : pathname;
 
-  return `${path}${search}${hash}`;
-}
+    return `${path}${search}${hash}`;
+  }
 
-applyThemeMirrorAtBoot();
+  if (isModuleEnabled("themes")) applyThemeMirrorAtBoot();
 
-/**
- * Move a dev origin off the `localhost` hostname.
- *
- * Some providers reject `localhost` as a redirect URI and accept http only for
- * a loopback IP literal, so the OAuth callback has to arrive on `127.0.0.1`.
- * `sessionStorage` is origin-scoped, which means the PKCE verifier written
- * before the redirect would not be readable by the callback on the other
- * origin. Redirecting the whole app once, before anything is stored, keeps the
- * authorize start and the callback on one origin. Dev only: a deployed origin
- * is already https and must keep its own host.
- */
-if (import.meta.env.DEV && window.location.hostname === "localhost") {
-  const target = new URL(window.location.href);
-  target.hostname = "127.0.0.1";
-  window.location.replace(target.toString());
-}
+  /**
+   * Move a dev origin off the `localhost` hostname.
+   *
+   * Some providers reject `localhost` as a redirect URI and accept http only for
+   * a loopback IP literal, so the OAuth callback has to arrive on `127.0.0.1`.
+   * `sessionStorage` is origin-scoped, which means the PKCE verifier written
+   * before the redirect would not be readable by the callback on the other
+   * origin. Redirecting the whole app once, before anything is stored, keeps the
+   * authorize start and the callback on one origin. Dev only: a deployed origin
+   * is already https and must keep its own host.
+   */
+  if (import.meta.env.DEV && window.location.hostname === "localhost") {
+    const target = new URL(window.location.href);
+    target.hostname = "127.0.0.1";
+    window.location.replace(target.toString());
+  }
 
-if (import.meta.env.DEV) reportResourceIssues(validateAppResources());
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <MemoryRouter initialEntries={[initialEntry()]}>
+  if (import.meta.env.DEV) reportResourceIssues(validateAppResources());
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <MemoryRouter initialEntries={[initialEntry()]}>
           <BrowserHistorySync />
           <I18nProvider>
             <App />
