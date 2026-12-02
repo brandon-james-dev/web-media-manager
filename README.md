@@ -225,11 +225,11 @@ toggle to reset.
 
    Optional fields, each with a working example in the repo:
 
-   | Field      | Use when                  | Example                                              |
-   | ---------- | ------------------------- | ---------------------------------------------------- |
-   | `tables`   | it adds Dexie tables      | `[{ name: "podcastEpisodes", schema: "songId, publishedAt" }]` |
-   | `workers`  | it owns job bodies        | `syncModule` — `{ "Device Sync": { run, resume: fromCheckpoint } }` |
-   | `register` | it binds ports at boot    | `syncModule` — `setSyncServiceFactory(...)`           |
+   | Field      | Use when               | Example                                                             |
+   | ---------- | ---------------------- | ------------------------------------------------------------------- |
+   | `tables`   | it adds Dexie tables   | `[{ name: "podcastEpisodes", schema: "songId, publishedAt" }]`      |
+   | `workers`  | it owns job bodies     | `syncModule` — `{ "Device Sync": { run, resume: fromCheckpoint } }` |
+   | `register` | it binds ports at boot | `syncModule` — `setSyncServiceFactory(...)`                         |
 
 3. **Add the public API** at `src/modules/<id>/index.ts`. `lib` must not appear
    here. A lib-only module gets a curated `core/index.ts` facade and does
@@ -372,8 +372,6 @@ Widgets built only on the src/modules/themes public API (guard test enforced)
 Example themes: Classic Blue (desktop), Tonal (desktop + mobile), Sage (palette only)
 ```
 
-````
-
 ### Performance
 
 ```text
@@ -382,7 +380,7 @@ Parent-controlled state
 Virtualization-ready architecture
 Stable object identity optimization
 React render reduction
-````
+```
 
 ## Persistence
 

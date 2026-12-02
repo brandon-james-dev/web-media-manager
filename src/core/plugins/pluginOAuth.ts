@@ -4,6 +4,7 @@ import type {
 } from "./contracts";
 import { expandHeaders, expandTemplate } from "./expandTemplate";
 import { getPluginManager } from "./pluginManagerPort";
+import { getOAuthEnvironment } from "@/core/ports/oauthEnvironment";
 import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
 import { readPath, resolvePluginAuthHeader } from "./pluginRequest";
 
@@ -21,7 +22,8 @@ import { readPath, resolvePluginAuthHeader } from "./pluginRequest";
 const oauthSecrets = createEncryptedSecretStore("plugin-oauth");
 
 /** Where the pending authorize attempt is parked between redirect and return. */
-const PENDING_KEY = "wmm.pluginOAuth.pending";
+/** Session key the browser binding stores the pending payload under. */
+export const PLUGIN_OAUTH_PENDING_KEY = "wmm.pluginOAuth.pending";
 
 /** Refresh this long before expiry so a request never races the deadline. */
 const REFRESH_SKEW_MS = 60_000;
@@ -84,7 +86,7 @@ export async function createCodeChallenge(verifier: string): Promise<string> {
 export function pluginOAuthRedirectUri(): string {
   const url = new URL(
     `${import.meta.env.BASE_URL}oauth/callback`,
-    window.location.origin
+    getOAuthEnvironment().appOrigin()
   );
 
   if (url.hostname === "localhost") url.hostname = "127.0.0.1";
@@ -94,7 +96,7 @@ export function pluginOAuthRedirectUri(): string {
 
 function readPending(): PendingAuthorize | null {
   try {
-    const raw = sessionStorage.getItem(PENDING_KEY);
+    const raw = getOAuthEnvironment().readPending();
     return raw ? (JSON.parse(raw) as PendingAuthorize) : null;
   } catch {
     return null;
@@ -103,11 +105,9 @@ function readPending(): PendingAuthorize | null {
 
 function writePending(pending: PendingAuthorize | null): void {
   try {
-    if (pending) {
-      sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
-    } else {
-      sessionStorage.removeItem(PENDING_KEY);
-    }
+    getOAuthEnvironment().writePending(
+      pending ? JSON.stringify(pending) : null
+    );
   } catch {
     // storage-restricted context; the flow still works within one page load
   }

@@ -7,6 +7,8 @@ import {
   type CatalogStore,
 } from "@/core/ports";
 import { getMetadataStore } from "../initMetadataStore";
+import { setSongArtworkStore } from "../songArtworkStore";
+import { DexieSongArtworkStore } from "../dexie/DexieSongArtworkStore";
 import { DexiePlaylistStore } from "../dexie/DexiePlaylistStore";
 import { DexiePlayHistoryStore } from "../dexie/DexiePlayHistoryStore";
 import { LocalPlaylistWriteAdapter } from "../playlists/LocalPlaylistWriteAdapter";
@@ -26,6 +28,7 @@ import { createBusPlaylistEventSink } from "./playlistEventSink";
  * table remains the app's index of playlists).
  */
 export function registerBrowserStoreProvider(): void {
+  setSongArtworkStore(new DexieSongArtworkStore());
   setStoreProvider(() => getMetadataStore() as CatalogStore);
   setPlaylistStoreProvider(() => new DexiePlaylistStore());
   setPlaylistWriteProvider(() => new LocalPlaylistWriteAdapter());

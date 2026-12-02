@@ -17,6 +17,6 @@ import { registerAppThemeWidgets } from "./components/theme-widgets";
  */
 export const themesModule = defineModule({
   id: "themes",
-  folders: ["components", "core", "hooks", "lib"],
+  folders: ["components", "core", "hooks", "i18n", "lib"],
   register: registerAppThemeWidgets,
 });

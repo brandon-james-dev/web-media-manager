@@ -1,7 +1,6 @@
 import { about } from "./en-US/about";
 import { app } from "./en-US/app";
 import { common } from "./en-US/common";
-import { layout } from "./en-US/layout";
 import { library } from "./en-US/library";
 import { metadata } from "./en-US/metadata";
 import { navigation } from "./en-US/navigation";
@@ -43,7 +42,6 @@ export const enUS = {
     ...metadata,
     ...settings,
     ...navigation,
-    ...layout,
     ...search,
     ...source,
     ...notification,

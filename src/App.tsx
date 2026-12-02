@@ -26,6 +26,7 @@ import type { AboutTab } from "./components/about-dialog";
 import { TvFullscreenPrompt } from "./components/tv";
 import { handleKey } from "./lib";
 import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
+import { registerBrowserOAuthEnvironment } from "@/lib/plugins/browserOAuthEnvironment";
 import { registerTagLibTagWriter } from "@/lib/metadata/registerTagWriter";
 import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMetadataReader";
 import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
@@ -56,6 +57,7 @@ const disposeAppModules = registerAppModules();
 // Wire the browser persistence adapter behind the core store port for the
 // lifetime of the app, before any component/provider calls into core.
 registerBrowserStoreProvider();
+registerBrowserOAuthEnvironment();
 registerTagLibTagWriter();
 registerBrowserMetadataReader();
 registerBrowserSourceProvider();

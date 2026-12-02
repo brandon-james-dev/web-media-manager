@@ -413,7 +413,6 @@ navigation.sync,Sincronización
 navigation.sidebar,Barra lateral de listas y sincronización
 navigation.closeSidebar,Cerrar la barra lateral
 navigation.sidebarBlocked,Esta vista ya está abierta en pantalla completa
-layout.resizePanel,Cambiar tamaño del panel
 search.label,Buscar
 search.placeholder,Buscar...
 search.clear,Borrar búsqueda

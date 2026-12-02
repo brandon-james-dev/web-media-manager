@@ -1,7 +1,6 @@
 import { aboutResources } from "./about";
 import { appResources } from "./app";
 import { commonResources } from "./common";
-import { layoutResources } from "./layout";
 import { libraryResources } from "./library";
 import { metadataResources } from "./metadata";
 import { navigationResources } from "./navigation";
@@ -38,7 +37,6 @@ export const WMM_RESOURCES = {
   ...metadataResources,
   ...settingsResources,
   ...navigationResources,
-  ...layoutResources,
   ...searchResources,
   ...sourceResources,
   ...notificationResources,

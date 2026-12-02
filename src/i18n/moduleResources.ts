@@ -1,3 +1,4 @@
+import { layout, layoutResources } from "../modules/themes/i18n";
 import { oauth, oauthResources } from "../modules/plugins/i18n";
 import { sync, syncResources } from "../modules/sync/i18n";
 import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
@@ -15,6 +16,7 @@ import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
  * ```
  */
 export const MODULE_RESOURCE_DESCRIPTORS = {
+  ...layoutResources,
   ...oauthResources,
   ...syncResources,
   ...visualizerResources,
@@ -29,6 +31,7 @@ export const MODULE_RESOURCE_DESCRIPTORS = {
  * ```
  */
 export const MODULE_EN_US_TEXT = {
+  ...layout,
   ...oauth,
   ...sync,
   ...visualizer,
@@ -48,6 +51,7 @@ export const MODULE_EN_US_TEXT = {
  */
 export const MODULE_I18N_NAMESPACES: Readonly<Record<string, string>> = {
   plugins: "oauth",
+  themes: "layout",
   sync: "sync",
   visualizers: "visualizer",
 };
