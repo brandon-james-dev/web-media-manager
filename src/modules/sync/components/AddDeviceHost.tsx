@@ -94,8 +94,8 @@ export function AddDeviceProvider({ children }: { children: ReactNode }) {
       if (result) {
         notification$.next({
           id: uuidv7(),
-          title: t("notification.deviceAdded"),
-          detail: t("notification.deviceAddedDetail", [result.name]),
+          title: t("sync.deviceAdded"),
+          detail: t("sync.deviceAddedDetail", [result.name]),
           kind: "Device added",
           state: "completed",
         });
@@ -110,7 +110,7 @@ export function AddDeviceProvider({ children }: { children: ReactNode }) {
 
     notification$.next({
       id: uuidv7(),
-      title: t("notification.deviceAddError"),
+      title: t("sync.deviceAddError"),
       detail: errorMessage,
       kind: "Device add error",
       state: "error",

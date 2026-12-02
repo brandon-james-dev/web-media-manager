@@ -36,7 +36,7 @@ export function RemovalNotification({
   const label =
     notification.kind === "Source Remove"
       ? t("notification.removingMusicSource")
-      : t("notification.removingTracks");
+      : t("sync.removingTracks");
 
   return (
     <ItemContent>

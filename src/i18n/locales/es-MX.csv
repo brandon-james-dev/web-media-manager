@@ -509,7 +509,6 @@ notification.importingPlaylists,Importando listas
 notification.playlistsPhase,Importando listas
 notification.generatingThumbnails,Generando miniaturas
 notification.downloadingSongs,Descargando canciones
-notification.removingTracks,Eliminando pistas
 notification.removingMusicSource,Eliminando fuente de música
 notification.completed,Completado
 notification.progressCount,{0} / {1}
@@ -534,53 +533,9 @@ notification.jobCanceled,{0} cancelada
 notification.jobTypeThumbnailGeneration,Generación de miniaturas
 notification.jobTypeBulkImport,Importación masiva
 notification.jobTypeBulkEdit,Edición masiva
-notification.jobTypeDeviceSync,Sincronización con el dispositivo
-notification.jobTypeDeviceRemove,Eliminación de pistas del dispositivo
 notification.jobTypeSourceRemove,Eliminación de fuente de música
 notification.jobTypeOfflineDownload,Descarga sin conexión
-notification.alreadyOnDevice,Ya está en el dispositivo
-notification.skippedOnDeviceOne,{0} canción omitida: ya está en el dispositivo conectado.
-notification.skippedOnDeviceMany,{0} canciones omitidas: ya están en el dispositivo conectado.
-notification.skippedOnDeviceOther,{0} canciones omitidas: ya están en el dispositivo conectado.
 notification.notAvailableOffline,No está disponible sin conexión
 notification.skippedNotOfflineOne,{0} canción omitida: solo se pueden sincronizar las canciones descargadas. Usa la columna Sin conexión para descargarlas primero.
 notification.skippedNotOfflineMany,{0} canciones omitidas: solo se pueden sincronizar las canciones descargadas. Usa la columna Sin conexión para descargarlas primero.
 notification.skippedNotOfflineOther,{0} canciones omitidas: solo se pueden sincronizar las canciones descargadas. Usa la columna Sin conexión para descargarlas primero.
-notification.noSongsToSync,No hay canciones para sincronizar
-notification.noSongsToSyncDetail,La cola de sincronización estaba vacía al iniciar. Agrega al menos una canción e inténtalo de nuevo.
-notification.theDevice,el dispositivo
-notification.syncCanceled,Sincronización cancelada
-notification.syncCanceledDetail,Se detuvo la sincronización con {0}.
-notification.syncError,Error al sincronizar el dispositivo
-notification.syncErrorDetail,La sincronización con {0} no terminó.
-notification.deviceRefreshError,Error al actualizar el dispositivo
-notification.deviceRefreshErrorDetail,"Se sincronizó, pero no se pudo actualizar la lista del dispositivo: {0}"
-notification.nothingWritten,No se escribió nada en {0}
-notification.tracksNotSyncedOne,{0} pista no sincronizada
-notification.tracksNotSyncedMany,{0} pistas no sincronizadas
-notification.tracksNotSyncedOther,{0} pistas no sincronizadas
-notification.tracksSkippedDetailOne,"No se pudo leer {0} pista, así que quedó fuera. Sigue en la cola, sin marca."
-notification.tracksSkippedDetailMany,"No se pudieron leer {0} pistas, así que quedaron fuera. Siguen en la cola, sin marca."
-notification.tracksSkippedDetailOther,"No se pudieron leer {0} pistas, así que quedaron fuera. Siguen en la cola, sin marca."
-notification.tracksNotFoundOne,{0} pista no encontrada en {1}
-notification.tracksNotFoundMany,{0} pistas no encontradas en {1}
-notification.tracksNotFoundOther,{0} pistas no encontradas en {1}
-notification.tracksUnverifiedDetailOne,"Se escribió {0} pista, pero no se encontró al volver a leer el dispositivo. Sigue en la cola, sin marca."
-notification.tracksUnverifiedDetailMany,"Se escribieron {0} pistas, pero no se encontraron al volver a leer el dispositivo. Siguen en la cola, sin marca."
-notification.tracksUnverifiedDetailOther,"Se escribieron {0} pistas, pero no se encontraron al volver a leer el dispositivo. Siguen en la cola, sin marca."
-notification.syncedTo,Sincronizado con {0}
-notification.tracksWrittenOne,{0} pista escrita en el dispositivo.
-notification.tracksWrittenMany,{0} pistas escritas en el dispositivo.
-notification.tracksWrittenOther,{0} pistas escritas en el dispositivo.
-notification.removeTracksError,Error al eliminar pistas
-notification.tracksRemoved,Pistas eliminadas
-notification.tracksRemovedDetailOne,Se eliminó {0} pista de {1}.
-notification.tracksRemovedDetailMany,Se eliminaron {0} pistas de {1}.
-notification.tracksRemovedDetailOther,Se eliminaron {0} pistas de {1}.
-notification.addDeviceError,Error al agregar el dispositivo
-notification.deviceNotAvailable,Dispositivo no disponible
-notification.deviceNotAvailableDetail,El dispositivo {0} ya no está conectado. Vuelve a conectarlo e inténtalo de nuevo.
-notification.syncStartError,No se pudo iniciar la sincronización
-notification.deviceAdded,Dispositivo agregado
-notification.deviceAddedDetail,{0} conectado
-notification.deviceAddError,Error al agregar el dispositivo

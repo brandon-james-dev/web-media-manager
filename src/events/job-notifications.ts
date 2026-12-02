@@ -17,8 +17,8 @@ const JOB_TYPE_KEYS = {
   "Thumbnail Generation": "notification.jobTypeThumbnailGeneration",
   "Bulk Import": "notification.jobTypeBulkImport",
   "Bulk Edit": "notification.jobTypeBulkEdit",
-  "Device Sync": "notification.jobTypeDeviceSync",
-  "Device Remove": "notification.jobTypeDeviceRemove",
+  "Device Sync": "sync.jobTypeDeviceSync",
+  "Device Remove": "sync.jobTypeDeviceRemove",
   "Source Remove": "notification.jobTypeSourceRemove",
   "Offline Download": "notification.jobTypeOfflineDownload",
 } as const satisfies Record<string, WmmResourceKey>;

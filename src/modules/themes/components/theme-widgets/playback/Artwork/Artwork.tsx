@@ -6,7 +6,6 @@ import type { IRValue } from "@/modules/themes/core";
 import { wmmBus } from "@/events";
 import { usePlayback } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/core/media";
 import type { ElementProps } from "@/modules/themes/lib/render/browser";
 import { WidgetFrame } from "../../shared/WidgetFrame";
 
@@ -38,7 +37,6 @@ export function ThemeArtwork({ node, style }: ElementProps) {
     >
       <AlbumArtImage
         songId={nowPlaying?.id}
-        thumbSize={ThumbnailSize.thumb256}
         className={cn(
           "size-full",
           fit === "contain" ? "object-contain" : "object-cover"

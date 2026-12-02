@@ -11,7 +11,6 @@ import {
 import { attrBool, attrString } from "@/modules/themes/core";
 import { usePlayback, useVisualizer } from "@/hooks";
 import { useTranslation } from "@/i18n";
-import { ThumbnailSize } from "@/core/media";
 import {
   useTabStripButtonClass,
   useTabStripStart,
@@ -90,7 +89,6 @@ export function ThemeVisualizer({ node, style }: ElementProps) {
           showArtwork ? (
             <AlbumArtImage
               songId={nowPlaying?.id}
-              thumbSize={ThumbnailSize.thumb512}
               className="size-full object-contain"
               fallback={
                 <span className="flex size-full items-center justify-center bg-muted">

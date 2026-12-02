@@ -186,8 +186,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Queue Skipped",
           state: "completed",
-          title: i18n.t("notification.alreadyOnDevice"),
-          detail: i18n.t("notification.skippedOnDevice", [skipped]),
+          title: i18n.t("sync.alreadyOnDevice"),
+          detail: i18n.t("sync.skippedOnDevice", [skipped]),
         });
       }
 
@@ -320,8 +320,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Sync Device Error",
           state: "error",
-          title: i18n.t("notification.noSongsToSync"),
-          detail: i18n.t("notification.noSongsToSyncDetail"),
+          title: i18n.t("sync.noSongsToSync"),
+          detail: i18n.t("sync.noSongsToSyncDetail"),
         });
         return;
       }
@@ -378,9 +378,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             id: uuidv7(),
             kind: "Sync Device",
             state: "canceled",
-            title: i18n.t("notification.syncCanceled"),
-            detail: i18n.t("notification.syncCanceledDetail", [
-              device?.name ?? i18n.t("notification.theDevice"),
+            title: i18n.t("sync.syncCanceled"),
+            detail: i18n.t("sync.syncCanceledDetail", [
+              device?.name ?? i18n.t("sync.theDevice"),
             ]),
           });
         }
@@ -392,9 +392,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Sync Device Error",
           state: "error",
-          title: i18n.t("notification.syncError"),
-          detail: i18n.t("notification.syncErrorDetail", [
-            device?.name ?? i18n.t("notification.theDevice"),
+          title: i18n.t("sync.syncError"),
+          detail: i18n.t("sync.syncErrorDetail", [
+            device?.name ?? i18n.t("sync.theDevice"),
           ]),
         });
         return;
@@ -422,14 +422,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Device Refresh Error",
           state: "error",
-          title: i18n.t("notification.deviceRefreshError"),
-          detail: i18n.t("notification.deviceRefreshErrorDetail", [
+          title: i18n.t("sync.deviceRefreshError"),
+          detail: i18n.t("sync.deviceRefreshErrorDetail", [
             String(error),
           ]),
         });
       }
 
-      const name = device?.name ?? i18n.t("notification.theDevice");
+      const name = device?.name ?? i18n.t("sync.theDevice");
 
       // Songs that could not be read are reported even with the sync UI on
       // screen: a run that silently left songs out looked like a success.
@@ -440,11 +440,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           state: "error",
           title:
             summary.added.length === 0 && summary.alreadyPresent.length === 0
-              ? i18n.t("notification.nothingWritten", [name])
-              : i18n.t("notification.tracksNotSynced", [
+              ? i18n.t("sync.nothingWritten", [name])
+              : i18n.t("sync.tracksNotSynced", [
                   summary.skipped.length,
                 ]),
-          detail: i18n.t("notification.tracksSkippedDetail", [
+          detail: i18n.t("sync.tracksSkippedDetail", [
             summary.skipped.length,
           ]),
         });
@@ -458,11 +458,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Sync Device Error",
           state: "error",
-          title: i18n.t("notification.tracksNotFound", [
+          title: i18n.t("sync.tracksNotFound", [
             summary.unverified.length,
             name,
           ]),
-          detail: i18n.t("notification.tracksUnverifiedDetail", [
+          detail: i18n.t("sync.tracksUnverifiedDetail", [
             summary.unverified.length,
           ]),
         });
@@ -476,8 +476,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Sync Device",
           state: "completed",
-          title: i18n.t("notification.syncedTo", [name]),
-          detail: i18n.t("notification.tracksWritten", [
+          title: i18n.t("sync.syncedTo", [name]),
+          detail: i18n.t("sync.tracksWritten", [
             summary.added.length,
           ]),
         });
@@ -561,7 +561,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           type: "Device Remove",
           payload: { device: syncDevice, trackIds },
           kind: "Device Remove",
-          title: i18n.t("notification.removingTracks"),
+          title: i18n.t("sync.removingTracks"),
           bulk: trackIds.length > 1,
           // Drop each track from the listing as the run deletes it, so the
           // contents shrink with the removal instead of waiting for a rescan.
@@ -602,7 +602,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           id: uuidv7(),
           kind: "Device Remove Error",
           state: "error",
-          title: i18n.t("notification.removeTracksError"),
+          title: i18n.t("sync.removeTracksError"),
           detail: String(error),
         });
         return;
@@ -616,8 +616,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         id: uuidv7(),
         kind: "Device Remove",
         state: "completed",
-        title: i18n.t("notification.tracksRemoved"),
-        detail: i18n.t("notification.tracksRemovedDetail", [
+        title: i18n.t("sync.tracksRemoved"),
+        detail: i18n.t("sync.tracksRemovedDetail", [
           trackIds.length,
           syncDevice.name,
         ]),
@@ -756,8 +756,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             id: uuidv7(),
             kind: "Sync Device Error",
             state: "error",
-            title: i18n.t("notification.deviceNotAvailable"),
-            detail: i18n.t("notification.deviceNotAvailableDetail", [id]),
+            title: i18n.t("sync.deviceNotAvailable"),
+            detail: i18n.t("sync.deviceNotAvailableDetail", [id]),
           });
         },
         onFailed: (_id, error) => {
@@ -769,7 +769,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             id: uuidv7(),
             kind: "Sync Device Error",
             state: "error",
-            title: i18n.t("notification.syncStartError"),
+            title: i18n.t("sync.syncStartError"),
             detail:
               error instanceof Error ? error.message : String(error),
           });

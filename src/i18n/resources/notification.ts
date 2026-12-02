@@ -30,9 +30,6 @@ export const notificationResources = {
   "notification.downloadingSongs": text(
     "Progress heading for a bulk offline download."
   ),
-  "notification.removingTracks": text(
-    "Progress heading for a device track removal."
-  ),
   "notification.removingMusicSource": text(
     "Progress heading for a music source removal."
   ),
@@ -75,20 +72,11 @@ export const notificationResources = {
   ),
   "notification.jobTypeBulkImport": text("Job name for a bulk import."),
   "notification.jobTypeBulkEdit": text("Job name for a bulk edit."),
-  "notification.jobTypeDeviceSync": text("Job name for a device sync."),
-  "notification.jobTypeDeviceRemove": text("Job name for a device removal."),
   "notification.jobTypeSourceRemove": text(
     "Job name for a music source removal."
   ),
   "notification.jobTypeOfflineDownload": text(
     "Job name for an offline download."
-  ),
-  "notification.alreadyOnDevice": text(
-    "Toast title when queued songs are already on the device."
-  ),
-  "notification.skippedOnDevice": plural(
-    "Toast detail for songs skipped because they are already on the device.",
-    ["count"]
   ),
   "notification.notAvailableOffline": text(
     "Toast title when queued songs are not downloaded."
@@ -96,90 +84,5 @@ export const notificationResources = {
   "notification.skippedNotOffline": plural(
     "Toast detail for songs skipped because they are not downloaded.",
     ["count"]
-  ),
-  "notification.noSongsToSync": text(
-    "Toast title when a sync starts with an empty queue."
-  ),
-  "notification.noSongsToSyncDetail": text(
-    "Toast detail explaining that the sync queue was empty."
-  ),
-  "notification.theDevice": text(
-    "Stand-in for a device name when the device is unknown."
-  ),
-  "notification.syncCanceled": text("Toast title when a device sync stops."),
-  "notification.syncCanceledDetail": template(
-    "Toast detail naming the device whose sync stopped.",
-    ["device"]
-  ),
-  "notification.syncError": text("Toast title when a device sync fails."),
-  "notification.syncErrorDetail": template(
-    "Toast detail naming the device whose sync did not finish.",
-    ["device"]
-  ),
-  "notification.deviceRefreshError": text(
-    "Toast title when the device listing cannot be re-read."
-  ),
-  "notification.deviceRefreshErrorDetail": template(
-    "Toast detail carrying the error from the device re-read.",
-    ["error"]
-  ),
-  "notification.nothingWritten": template(
-    "Toast title when a sync wrote nothing to the named device.",
-    ["device"]
-  ),
-  "notification.tracksNotSynced": plural(
-    "Toast title for tracks that were not synced.",
-    ["count"]
-  ),
-  "notification.tracksSkippedDetail": plural(
-    "Toast detail for tracks that could not be read.",
-    ["count"]
-  ),
-  "notification.tracksNotFound": plural(
-    "Toast title for tracks missing from the re-read device.",
-    ["count", "device"]
-  ),
-  "notification.tracksUnverifiedDetail": plural(
-    "Toast detail for tracks written but not found on the device.",
-    ["count"]
-  ),
-  "notification.syncedTo": template(
-    "Toast title naming the device a sync wrote to.",
-    ["device"]
-  ),
-  "notification.tracksWritten": plural(
-    "Toast detail for tracks written to the device.",
-    ["count"]
-  ),
-  "notification.removeTracksError": text(
-    "Toast title when removing tracks from a device fails."
-  ),
-  "notification.tracksRemoved": text(
-    "Toast title after tracks are removed from a device."
-  ),
-  "notification.tracksRemovedDetail": plural(
-    "Toast detail for tracks removed from the named device.",
-    ["count", "device"]
-  ),
-  "notification.addDeviceError": text(
-    "Toast title when adding a device fails."
-  ),
-  "notification.deviceNotAvailable": text(
-    "Toast title when the device to sync is not connected."
-  ),
-  "notification.deviceNotAvailableDetail": template(
-    "Toast detail naming the device that is no longer connected.",
-    ["device"]
-  ),
-  "notification.syncStartError": text(
-    "Toast title when a device sync cannot start."
-  ),
-  "notification.deviceAdded": text("Toast title after a device is added."),
-  "notification.deviceAddedDetail": template(
-    "Toast detail naming the device that connected.",
-    ["device"]
-  ),
-  "notification.deviceAddError": text(
-    "Toast title when adding a device raises an error."
   ),
 } as const satisfies Record<string, ResourceDescriptor>;

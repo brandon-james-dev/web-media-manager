@@ -98,4 +98,101 @@ export const syncResources = {
   "sync.nothingSynced": text("Shown when the device holds no tracks."),
 
   // visualizer
+  "sync.removingTracks": text(
+    "Progress heading for a device track removal."
+  ),
+  "sync.jobTypeDeviceSync": text("Job name for a device sync."),
+  "sync.jobTypeDeviceRemove": text("Job name for a device removal."),
+  "sync.alreadyOnDevice": text(
+    "Toast title when queued songs are already on the device."
+  ),
+  "sync.skippedOnDevice": plural(
+    "Toast detail for songs skipped because they are already on the device.",
+    ["count"]
+  ),
+  "sync.noSongsToSync": text(
+    "Toast title when a sync starts with an empty queue."
+  ),
+  "sync.noSongsToSyncDetail": text(
+    "Toast detail explaining that the sync queue was empty."
+  ),
+  "sync.theDevice": text(
+    "Stand-in for a device name when the device is unknown."
+  ),
+  "sync.syncCanceled": text("Toast title when a device sync stops."),
+  "sync.syncCanceledDetail": template(
+    "Toast detail naming the device whose sync stopped.",
+    ["device"]
+  ),
+  "sync.syncError": text("Toast title when a device sync fails."),
+  "sync.syncErrorDetail": template(
+    "Toast detail naming the device whose sync did not finish.",
+    ["device"]
+  ),
+  "sync.deviceRefreshError": text(
+    "Toast title when the device listing cannot be re-read."
+  ),
+  "sync.deviceRefreshErrorDetail": template(
+    "Toast detail carrying the error from the device re-read.",
+    ["error"]
+  ),
+  "sync.nothingWritten": template(
+    "Toast title when a sync wrote nothing to the named device.",
+    ["device"]
+  ),
+  "sync.tracksNotSynced": plural(
+    "Toast title for tracks that were not synced.",
+    ["count"]
+  ),
+  "sync.tracksSkippedDetail": plural(
+    "Toast detail for tracks that could not be read.",
+    ["count"]
+  ),
+  "sync.tracksNotFound": plural(
+    "Toast title for tracks missing from the re-read device.",
+    ["count", "device"]
+  ),
+  "sync.tracksUnverifiedDetail": plural(
+    "Toast detail for tracks written but not found on the device.",
+    ["count"]
+  ),
+  "sync.syncedTo": template(
+    "Toast title naming the device a sync wrote to.",
+    ["device"]
+  ),
+  "sync.tracksWritten": plural(
+    "Toast detail for tracks written to the device.",
+    ["count"]
+  ),
+  "sync.removeTracksError": text(
+    "Toast title when removing tracks from a device fails."
+  ),
+  "sync.tracksRemoved": text(
+    "Toast title after tracks are removed from a device."
+  ),
+  "sync.tracksRemovedDetail": plural(
+    "Toast detail for tracks removed from the named device.",
+    ["count", "device"]
+  ),
+  "sync.addDeviceError": text(
+    "Toast title when adding a device fails."
+  ),
+  "sync.deviceNotAvailable": text(
+    "Toast title when the device to sync is not connected."
+  ),
+  "sync.deviceNotAvailableDetail": template(
+    "Toast detail naming the device that is no longer connected.",
+    ["device"]
+  ),
+  "sync.syncStartError": text(
+    "Toast title when a device sync cannot start."
+  ),
+  "sync.deviceAdded": text("Toast title after a device is added."),
+  "sync.deviceAddedDetail": template(
+    "Toast detail naming the device that connected.",
+    ["device"]
+  ),
+  "sync.deviceAddError": text(
+    "Toast title when adding a device raises an error."
+  ),
 } as const satisfies Record<string, ResourceDescriptor>;

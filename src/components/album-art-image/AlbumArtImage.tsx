@@ -70,7 +70,7 @@ export function AlbumArtImage(props: AlbumArtImageProps) {
 
       loadingRef.current = true;
 
-      const picture = await getPictureOfType(songId);
+      const picture = await getPictureOfType(songId, artworkType, thumbSize);
 
       if (!cancelled) {
         if (picture) {

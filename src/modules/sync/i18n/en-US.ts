@@ -44,4 +44,51 @@ export const sync = {
     "sync.nothingSynced": "Nothing synced yet",
 
     // visualizer
+    "sync.removingTracks": "Removing Tracks",
+    "sync.jobTypeDeviceSync": "Device Sync",
+    "sync.jobTypeDeviceRemove": "Device Remove",
+    "sync.alreadyOnDevice": "Already on device",
+    "sync.skippedOnDeviceOne":
+      "{0} song skipped: already on the connected device.",
+    "sync.skippedOnDeviceOther":
+      "{0} songs skipped: already on the connected device.",
+    "sync.noSongsToSync": "No songs to sync",
+    "sync.noSongsToSyncDetail":
+      "The sync queue was empty when sync started. Please queue at least one song and try again.",
+    "sync.theDevice": "the device",
+    "sync.syncCanceled": "Sync canceled",
+    "sync.syncCanceledDetail": "The sync to {0} was stopped.",
+    "sync.syncError": "Error syncing device",
+    "sync.syncErrorDetail": "The sync to {0} did not finish.",
+    "sync.deviceRefreshError": "Error refreshing device",
+    "sync.deviceRefreshErrorDetail":
+      "Synced, but the device listing could not be refreshed: {0}",
+    "sync.nothingWritten": "Nothing was written to {0}",
+    "sync.tracksNotSyncedOne": "{0} track not synced",
+    "sync.tracksNotSyncedOther": "{0} tracks not synced",
+    "sync.tracksSkippedDetailOne":
+      "{0} track could not be read, so it was left out. It is still in the queue, without a checkmark.",
+    "sync.tracksSkippedDetailOther":
+      "{0} tracks could not be read, so they were left out. They are still in the queue, without a checkmark.",
+    "sync.tracksNotFoundOne": "{0} track not found on {1}",
+    "sync.tracksNotFoundOther": "{0} tracks not found on {1}",
+    "sync.tracksUnverifiedDetailOne":
+      "{0} track was written but could not be found when the device was re-read. It is still in the queue, without a checkmark.",
+    "sync.tracksUnverifiedDetailOther":
+      "{0} tracks were written but could not be found when the device was re-read. They are still in the queue, without a checkmark.",
+    "sync.syncedTo": "Synced to {0}",
+    "sync.tracksWrittenOne": "{0} track written to the device.",
+    "sync.tracksWrittenOther": "{0} tracks written to the device.",
+    "sync.removeTracksError": "Error removing tracks",
+    "sync.tracksRemoved": "Tracks removed",
+    "sync.tracksRemovedDetailOne": "Removed {0} track from {1}.",
+    "sync.tracksRemovedDetailOther": "Removed {0} tracks from {1}.",
+    "sync.addDeviceError": "Error adding device",
+    "sync.deviceNotAvailable": "Device not available",
+    "sync.deviceNotAvailableDetail":
+      "The device {0} is no longer connected. Reconnect it and try again.",
+    "sync.syncStartError": "Sync could not start",
+    "sync.deviceAdded": "Device added",
+    "sync.deviceAddedDetail": "{0} connected",
+    "sync.deviceAddError": "Device add error",
 };

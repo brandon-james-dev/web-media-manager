@@ -43,3 +43,48 @@ sync.dropToQueue,Suelta pistas aquí para ponerlas en cola
 sync.refreshDevice,Actualizar el contenido del dispositivo
 sync.rereadDevice,Volver a leer el contenido del dispositivo
 sync.nothingSynced,Todavía no hay nada sincronizado
+sync.removingTracks,Eliminando pistas
+sync.jobTypeDeviceSync,Sincronización con el dispositivo
+sync.jobTypeDeviceRemove,Eliminación de pistas del dispositivo
+sync.alreadyOnDevice,Ya está en el dispositivo
+sync.skippedOnDeviceOne,{0} canción omitida: ya está en el dispositivo conectado.
+sync.skippedOnDeviceMany,{0} canciones omitidas: ya están en el dispositivo conectado.
+sync.skippedOnDeviceOther,{0} canciones omitidas: ya están en el dispositivo conectado.
+sync.noSongsToSync,No hay canciones para sincronizar
+sync.noSongsToSyncDetail,La cola de sincronización estaba vacía al iniciar. Agrega al menos una canción e inténtalo de nuevo.
+sync.theDevice,el dispositivo
+sync.syncCanceled,Sincronización cancelada
+sync.syncCanceledDetail,Se detuvo la sincronización con {0}.
+sync.syncError,Error al sincronizar el dispositivo
+sync.syncErrorDetail,La sincronización con {0} no terminó.
+sync.deviceRefreshError,Error al actualizar el dispositivo
+sync.deviceRefreshErrorDetail,"Se sincronizó, pero no se pudo actualizar la lista del dispositivo: {0}"
+sync.nothingWritten,No se escribió nada en {0}
+sync.tracksNotSyncedOne,{0} pista no sincronizada
+sync.tracksNotSyncedMany,{0} pistas no sincronizadas
+sync.tracksNotSyncedOther,{0} pistas no sincronizadas
+sync.tracksSkippedDetailOne,"No se pudo leer {0} pista, así que quedó fuera. Sigue en la cola, sin marca."
+sync.tracksSkippedDetailMany,"No se pudieron leer {0} pistas, así que quedaron fuera. Siguen en la cola, sin marca."
+sync.tracksSkippedDetailOther,"No se pudieron leer {0} pistas, así que quedaron fuera. Siguen en la cola, sin marca."
+sync.tracksNotFoundOne,{0} pista no encontrada en {1}
+sync.tracksNotFoundMany,{0} pistas no encontradas en {1}
+sync.tracksNotFoundOther,{0} pistas no encontradas en {1}
+sync.tracksUnverifiedDetailOne,"Se escribió {0} pista, pero no se encontró al volver a leer el dispositivo. Sigue en la cola, sin marca."
+sync.tracksUnverifiedDetailMany,"Se escribieron {0} pistas, pero no se encontraron al volver a leer el dispositivo. Siguen en la cola, sin marca."
+sync.tracksUnverifiedDetailOther,"Se escribieron {0} pistas, pero no se encontraron al volver a leer el dispositivo. Siguen en la cola, sin marca."
+sync.syncedTo,Sincronizado con {0}
+sync.tracksWrittenOne,{0} pista escrita en el dispositivo.
+sync.tracksWrittenMany,{0} pistas escritas en el dispositivo.
+sync.tracksWrittenOther,{0} pistas escritas en el dispositivo.
+sync.removeTracksError,Error al eliminar pistas
+sync.tracksRemoved,Pistas eliminadas
+sync.tracksRemovedDetailOne,Se eliminó {0} pista de {1}.
+sync.tracksRemovedDetailMany,Se eliminaron {0} pistas de {1}.
+sync.tracksRemovedDetailOther,Se eliminaron {0} pistas de {1}.
+sync.addDeviceError,Error al agregar el dispositivo
+sync.deviceNotAvailable,Dispositivo no disponible
+sync.deviceNotAvailableDetail,El dispositivo {0} ya no está conectado. Vuelve a conectarlo e inténtalo de nuevo.
+sync.syncStartError,No se pudo iniciar la sincronización
+sync.deviceAdded,Dispositivo agregado
+sync.deviceAddedDetail,{0} conectado
+sync.deviceAddError,Error al agregar el dispositivo
