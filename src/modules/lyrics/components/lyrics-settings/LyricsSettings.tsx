@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "cn";
 
-import { getLyricsSettingsStore } from "@/core/ports";
+import { getLyricsSettingsStore } from "@/modules/lyrics/core/ports";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

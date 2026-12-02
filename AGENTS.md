@@ -78,7 +78,10 @@ error fails the build before Vite starts.
   around those boundaries. A module depends on them; they never depend on a
   module.
 - **A port lives in `src/core/ports` when core or several modules use it**, and
-  in `modules/<id>/core/ports/` when only that module does. Ports that exist to
+  in `modules/<id>/core/ports/` when only that module does. A barrel export does
+  not exempt a single-module port: `modules.test.ts` attributes imports from the
+  `@/core/ports` barrel to the port that exports the symbol, so reaching a
+  private port through the barrel still fails. Ports that exist to
   keep core from importing a module (`syncService`, `tagWriter`) must stay in
   core — moving them into the module recreates the cycle they break.
 - Never hardcode user-facing text. App-wide text goes in

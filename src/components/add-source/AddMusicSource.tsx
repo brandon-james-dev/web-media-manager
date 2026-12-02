@@ -16,27 +16,9 @@ import { usePluginSourceStrategies } from "@/hooks/usePluginSourceStrategies";
 import { sourceKindIcon } from "../source-kind/sourceKindUi";
 import { PluginThumbnail } from "@/modules/plugins";
 import type { IMusicSourceStrategy } from "@/core/sources";
-import type { MusicSource } from "@/models";
 import { isLocalSource, localSourceFolders } from "@/core/contracts/sources";
 import { MusicSourceConfigForm } from "./MusicSourceConfigForm";
-
-export interface AddMusicSourceProps {
-  onSourceAdded?: () => void | Promise<void>;
-  compact?: boolean;
-  /**
-   * Render the flow in place instead of in a dialog: the trigger button is
-   * replaced by the type list / form once opened.
-   */
-  inline?: boolean;
-  /** Called when an edit-mode dialog closes (so the caller can clear the editing source). */
-  onClose?: () => void;
-  /**
-   * When set, the dialog opens in EDIT mode: it skips the source-type list,
-   * pre-fills the config form with the stored source's config, and the
-   * submit calls the strategy's `updateSource` instead of `add`.
-   */
-  editingSource?: MusicSource | null;
-}
+import type { AddMusicSourceProps } from "./AddMusicSourceProps";
 
 /**
  * Flow for attaching a new music source. Step 1 lists the available source

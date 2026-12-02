@@ -235,27 +235,65 @@ describe("module boundaries", () => {
   it("keeps a module-private port out of core/ports", () => {
     const violations: string[] = [];
     const portDir = join(SRC, "core", "ports");
-    const barrel = readFileSync(join(portDir, "index.ts"), "utf8");
     const portNames = readdirSync(portDir)
       .filter((entry) => entry.endsWith(".ts"))
       .filter((entry) => entry !== "index.ts" && !entry.endsWith(".test.ts"))
       .map((entry) => entry.slice(0, -3));
 
+    // The symbols each port file exports, so an import from the `@/core/ports`
+    // barrel can be attributed to the port it comes from. Without this, a
+    // module could reach a private port through the barrel and stay invisible.
+    const symbolsByPort = new Map<string, Set<string>>();
+    for (const port of portNames) {
+      const source = readFileSync(join(portDir, `${port}.ts`), "utf8");
+      const names = new Set<string>();
+      for (const match of source.matchAll(
+        /export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|class|interface|type|enum)\s+([A-Za-z0-9_$]+)/g
+      )) {
+        names.add(match[1]);
+      }
+      symbolsByPort.set(port, names);
+    }
+
+    /** Named bindings a file imports from the `@/core/ports` barrel. */
+    function barrelBindingsOf(source: string): string[] {
+      const names: string[] = [];
+      for (const match of source.matchAll(
+        /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s+["']@\/core\/ports["']/g
+      )) {
+        for (const raw of match[1].split(",")) {
+          const name = raw
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)[0]
+            .trim();
+          if (name) names.push(name);
+        }
+      }
+      return names;
+    }
+
     const importers = new Map<string, string[]>();
+    const addImporter = (port: string, path: string) => {
+      const list = importers.get(port) ?? [];
+      list.push(relative(SRC, path));
+      importers.set(port, list);
+    };
+
     for (const path of walk(SRC)) {
-      for (const specifier of specifiersOf(readFileSync(path, "utf8"))) {
+      const source = readFileSync(path, "utf8");
+      for (const specifier of specifiersOf(source)) {
         const match = specifier.match(/^@\/core\/ports\/([^/]+)$/);
-        if (!match) continue;
-        const list = importers.get(match[1]) ?? [];
-        list.push(relative(SRC, path));
-        importers.set(match[1], list);
+        if (match) addImporter(match[1], path);
+      }
+      for (const binding of barrelBindingsOf(source)) {
+        for (const [port, symbols] of symbolsByPort) {
+          if (symbols.has(binding)) addImporter(port, path);
+        }
       }
     }
 
     for (const port of portNames) {
-      // A port the barrel re-exports is public API: app lib and several
-      // modules reach it through `@/core/ports`, so it belongs in core.
-      if (barrel.includes(`"./${port}"`)) continue;
       const users = importers.get(port) ?? [];
       if (users.length === 0) continue;
       const owners = new Set(

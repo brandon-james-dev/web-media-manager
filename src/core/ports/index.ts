@@ -31,11 +31,6 @@ export {
 export type { PlayHistoryStore } from "./playHistory";
 export type { PackageFileRecord, PackageFileStore } from "./packageFiles";
 export {
-  getLyricsSettingsStore,
-  setLyricsSettingsStoreProvider,
-} from "./lyrics";
-export type { LyricsSettings, LyricsSettingsStore } from "./lyrics";
-export {
   getLyricsProviderRegistry,
   setLyricsProviderRegistryProvider,
 } from "./lyricsProviders";

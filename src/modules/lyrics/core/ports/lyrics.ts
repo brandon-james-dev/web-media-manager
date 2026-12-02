@@ -6,6 +6,10 @@
  * never depend on a concrete storage backend. The browser binding is Dexie
  * (`appSettings`).
  *
+ * This lives in the lyrics module rather than `@/core/ports` because only
+ * `modules/lyrics` reads it: core never asks for lyrics settings, so keeping
+ * it in core would publish a module-private port as app-wide API.
+ *
  * @example
  * ```ts
  * const store = getLyricsSettingsStore();
@@ -55,7 +59,7 @@ export function setLyricsSettingsStoreProvider(
 export function getLyricsSettingsStore(): LyricsSettingsStore {
   if (!lyricsSettingsStoreProvider) {
     throw new Error(
-      "[core/ports/lyrics] No lyrics settings store provider registered — call setLyricsSettingsStoreProvider() during bootstrap."
+      "[modules/lyrics/core/ports/lyrics] No lyrics settings store provider registered — call setLyricsSettingsStoreProvider() during bootstrap."
     );
   }
   return lyricsSettingsStoreProvider();

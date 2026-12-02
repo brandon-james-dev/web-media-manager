@@ -3,10 +3,8 @@ import type {
   LyricsQuery,
   LyricsResult,
 } from "@/core/contracts";
-import {
-  getLyricsProviderRegistry,
-  getLyricsSettingsStore,
-} from "@/core/ports";
+import { getLyricsProviderRegistry } from "@/core/ports";
+import { getLyricsSettingsStore } from "./ports";
 
 /**
  * Reads the registered application id. Providers that need none keep working

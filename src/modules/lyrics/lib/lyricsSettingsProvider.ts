@@ -1,4 +1,4 @@
-import { setLyricsSettingsStoreProvider } from "@/core/ports";
+import { setLyricsSettingsStoreProvider } from "../core/ports";
 import { DexieLyricsSettingsStore } from "./DexieLyricsSettingsStore";
 
 /**

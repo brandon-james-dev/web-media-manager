@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LyricsResult } from "@/core/contracts";
-import {
-  setLyricsProviderRegistryProvider,
-  setLyricsSettingsStoreProvider,
-} from "@/core/ports";
+import { setLyricsProviderRegistryProvider } from "@/core/ports";
+import { setLyricsSettingsStoreProvider } from "./ports";
 import { createLyricsProviderRegistry } from "./createLyricsProviderRegistry";
 import { searchLyrics } from "./searchLyrics";
 

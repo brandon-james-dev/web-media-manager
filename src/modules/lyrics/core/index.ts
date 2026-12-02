@@ -12,6 +12,11 @@
  * ```
  */
 export { createLyricsProviderRegistry } from "./createLyricsProviderRegistry";
+export {
+  getLyricsSettingsStore,
+  setLyricsSettingsStoreProvider,
+} from "./ports";
+export type { LyricsSettings, LyricsSettingsStore } from "./ports";
 export { rankLyricsResults } from "./rankLyricsResults";
 export type { IRankedLyricsResult } from "./rankLyricsResults";
 export { searchLyrics } from "./searchLyrics";
