@@ -22,10 +22,10 @@
  * `?raw` import is a Vite feature this plain TS runner does not understand.
  */
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseCsv, serializeCsv } from "../src/i18n/csv";
-import { createCsvLanguageRows } from "../src/i18n/csvPack";
+import { CSV_HEADER } from "../src/i18n/csvPack";
 import { MODULE_I18N_NAMESPACES } from "../src/i18n/moduleResources";
 import { getLanguagePackKeys, getResourceNamespace } from "../src/i18n/resources";
 import type { WmmLanguage } from "../src/i18n/types";
@@ -60,9 +60,15 @@ function writePack(
   file: string,
   language: WmmLanguage,
   existing: ReadonlyMap<string, string>,
-  namespace?: string
+  options: { namespace?: string; exclude?: readonly string[] } = {}
 ): void {
-  const packKeys = getLanguagePackKeys(language, namespace);
+  const all = getLanguagePackKeys(language, options.namespace);
+  const packKeys = options.exclude?.length
+    ? all.filter(
+        (key) =>
+          !options.exclude?.includes(getResourceNamespace(key as never))
+      )
+    : all;
   const added = packKeys.filter((key) => !existing.has(key));
   const dropped = [...existing.keys()].filter(
     (key) => !packKeys.includes(key)
@@ -70,7 +76,10 @@ function writePack(
 
   writeFileSync(
     file,
-    serializeCsv(createCsvLanguageRows(language, existing, namespace)),
+    serializeCsv([
+      [...CSV_HEADER, language],
+      ...packKeys.map((key) => [key, existing.get(key) ?? ""]),
+    ]),
     "utf8"
   );
 
@@ -106,15 +115,21 @@ for (const name of files) {
     )
   );
 
-  writePack(file, language, appOwned);
+  writePack(file, language, appOwned, {
+    exclude: MODULE_NAMESPACES.map(({ namespace }) => namespace),
+  });
 
   for (const { id, namespace } of MODULE_NAMESPACES) {
     const moduleFile = path.join(MODULES_DIR, id, "i18n", name);
-    const moduleExisting = new Map(
-      [...existing].filter(
-        ([key]) => getResourceNamespace(key as never) === namespace
-      )
-    );
-    writePack(moduleFile, language, moduleExisting, namespace);
+    // Read the module's own file first: its rows were just removed from the
+    // app-wide file, so falling back to `existing` would wipe translations.
+    const moduleExisting = existsSync(moduleFile)
+      ? readExisting(moduleFile, language)
+      : new Map(
+          [...existing].filter(
+            ([key]) => getResourceNamespace(key as never) === namespace
+          )
+        );
+    writePack(moduleFile, language, moduleExisting, { namespace });
   }
 }

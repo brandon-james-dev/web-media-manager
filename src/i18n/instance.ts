@@ -15,12 +15,18 @@ import { loadCsvLanguagePack, mergeCsvLanguagePacks } from "./csvPack";
 import { enUS } from "./en-US";
 import { I18nService } from "./I18nService";
 import { CSV_LANGUAGE_SOURCES } from "./locales";
+import { MODULE_I18N_NAMESPACES } from "./moduleResources";
 import { localStorageLanguageStore } from "./storage";
 import type { LanguagePack, WmmLanguage } from "./types";
 import type { ResourceIssue } from "./validation";
 
+/** Every namespace a module owns; the app-wide CSV excludes them. */
+const MODULE_NAMESPACES = Object.values(MODULE_I18N_NAMESPACES);
+
 const loadedCsvPacks = mergeCsvLanguagePacks(
-  CSV_LANGUAGE_SOURCES.map((source) => loadCsvLanguagePack(source))
+  CSV_LANGUAGE_SOURCES.map((source) =>
+    loadCsvLanguagePack(source, MODULE_NAMESPACES)
+  )
 );
 
 /** Everything the CSV loader reported, one entry per problem. */

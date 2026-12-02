@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parseCsv } from "../csv";
 import { createCsvLanguageRows } from "../csvPack";
 import { getLanguagePackKeys } from "../resources";
+import { MODULE_I18N_NAMESPACES } from "../moduleResources";
 import { CSV_LANGUAGE_SOURCES } from "./index";
+
+/** Every namespace a module owns, so the app-wide file excludes them. */
+const MODULE_NAMESPACES = Object.values(MODULE_I18N_NAMESPACES);
 
 const SYNC_HINT =
   "Run `npm run i18n:sync` to rewrite the CSV from the registry, then commit the result.";
@@ -17,7 +21,10 @@ describe("shipped language CSVs", () => {
       const expected = createCsvLanguageRows(
         source.language,
         new Map(body.map((row) => [row[0] ?? "", row[1] ?? ""])),
-        source.namespace
+        {
+          namespace: source.namespace,
+          exclude: source.namespace ? undefined : MODULE_NAMESPACES,
+        }
       ).slice(1);
       const problems: string[] = [];
 
@@ -60,7 +67,11 @@ describe("shipped language CSVs", () => {
         .filter((key) => key !== "");
 
       expect(keys).toEqual(
-        getLanguagePackKeys(source.language, source.namespace)
+        getLanguagePackKeys(source.language, source.namespace).filter(
+          (key) =>
+            source.namespace !== undefined ||
+            !MODULE_NAMESPACES.includes(key.slice(0, key.indexOf(".")))
+        )
       );
     }
   });

@@ -233,7 +233,9 @@ export function validateResourceRegistry(
 export function validateLanguagePack(
   language: string,
   entries: Iterable<readonly [string, unknown]>,
-  file: string = `src/i18n/${language}.ts`
+  file: string = `src/i18n/${language}.ts`,
+  namespace?: string,
+  exclude: readonly string[] = []
 ): ResourceIssue[] {
   const issues: ResourceIssue[] = [];
   const seen = new Set<string>();
@@ -360,8 +362,9 @@ export function validateLanguagePack(
     }
   }
 
-  for (const key of getLanguagePackKeys(language)) {
+  for (const key of getLanguagePackKeys(language, namespace)) {
     if (seen.has(key)) continue;
+    if (exclude.includes(key.slice(0, key.indexOf(".")))) continue;
     const form = forms.get(key);
     issues.push(
       issue(

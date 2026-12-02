@@ -109,7 +109,10 @@ function invalidLanguageTagIssue(source: CsvLanguageSource): ResourceIssue {
  * with an empty translation is "not translated yet": it is left out of the
  * pack so the default language answers, and validation reports it.
  */
-export function loadCsvLanguagePack(source: CsvLanguageSource): {
+export function loadCsvLanguagePack(
+  source: CsvLanguageSource,
+  exclude: readonly string[] = []
+): {
   pack: LanguagePack;
   issues: ResourceIssue[];
 } {
@@ -151,7 +154,13 @@ export function loadCsvLanguagePack(source: CsvLanguageSource): {
     entries.push([key, value]);
   }
 
-  const issues = validateLanguagePack(source.language, entries, source.file);
+  const issues = validateLanguagePack(
+    source.language,
+    entries,
+    source.file,
+    source.namespace,
+    exclude
+  );
   const rejected = new Set(
     issues.filter((entry) => entry.severity === "error").map((entry) => entry.key)
   );
@@ -184,11 +193,15 @@ export function loadCsvLanguagePack(source: CsvLanguageSource): {
 export function createCsvLanguageRows(
   language: WmmLanguage,
   existing?: ReadonlyMap<string, string>,
-  namespace?: string
+  options: { namespace?: string; exclude?: readonly string[] } = {}
 ): string[][] {
   const rows: string[][] = [[...CSV_HEADER, language]];
 
-  for (const key of getLanguagePackKeys(language, namespace)) {
+  for (const key of getLanguagePackKeys(language, options.namespace)) {
+    if (options.exclude?.length) {
+      const namespace = key.slice(0, key.indexOf("."));
+      if (options.exclude.includes(namespace)) continue;
+    }
     rows.push([key, existing?.get(key) ?? ""]);
   }
 
