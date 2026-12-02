@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isPluginMetadataProvider } from "@/core/plugins";
-import itunes from "../../../../examples/metadata/itunes/manifest.json";
+import itunes from "../../../../../examples/metadata/itunes/manifest.json";
 import { validatePluginManifest } from "./validateManifest";
 
 const visualizerManifest = {

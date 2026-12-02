@@ -1,6 +1,6 @@
 import { safeStorageGet, safeStorageSet } from "@/core/ui";
 import { wmmBus } from "@/events";
-import { getPluginManager } from "@/core/plugins";
+import { getPluginManager } from "@/modules/plugins";
 
 const SEEDED_KEY = "wmm.visualizer.exampleSeeded.aurora";
 const LEGACY_SEEDED_KEY = "wmm.visualizer.exampleSeeded";

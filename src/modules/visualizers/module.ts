@@ -1,4 +1,10 @@
 import { defineModule } from "@/modules/defineModule";
+import {
+  setBuiltinPluginsProvider,
+  setExampleSeederProvider,
+} from "@/modules/plugins";
+import { BUILTIN_VISUALIZERS } from "./lib/builtin";
+import { ensureExampleVisualizers } from "./lib/seedExampleVisualizers";
 import type { ModuleManifest } from "@/modules/types";
 
 /**
@@ -13,4 +19,8 @@ import type { ModuleManifest } from "@/modules/types";
 export const visualizersModule: ModuleManifest = defineModule({
   id: "visualizers",
   folders: ["core", "lib", "components", "hooks", "providers"],
+  register: () => {
+    setBuiltinPluginsProvider(() => BUILTIN_VISUALIZERS);
+    setExampleSeederProvider(ensureExampleVisualizers);
+  },
 });

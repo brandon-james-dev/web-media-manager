@@ -13,43 +13,10 @@
  *    `contracts/PluginProvider`.
  *  - new runtimes: add a descriptor in `@/core/visualizers/contracts`
  *    `VisualizerRuntime` and a host factory in `@/lib/visualizers`.
- *  - hosts live outside this module: `@/lib/plugins` for the manager instance
+ *  - hosts live outside this module: `@/modules/plugins` for the manager instance
  *    and boot, `@/lib/visualizers` for runtime hosts.
  */
 export * from "./contracts";
-export {
-  PluginManager,
-  PluginInstallError,
-  PluginLoadError,
-} from "./PluginManager";
-export type {
-  BuiltinPlugin,
-  InstallPluginOptions,
-  InstallPluginResult,
-  InspectedPlugin,
-  PluginManagerOptions,
-} from "./PluginManager";
-export { coerceSettingsValues, getDefaultSettings } from "./manifest/settings";
-export {
-  parsePluginManifestJson,
-  validatePluginManifest,
-} from "./manifest/validateManifest";
-export type {
-  ManifestIssue,
-  ManifestIssueCode,
-  ManifestIssueSeverity,
-  ManifestValidationResult,
-} from "./manifest/validateManifest";
-export {
-  DEFAULT_ZIP_LIMITS,
-  PackageArchiveError,
-  readZipArchive,
-} from "@/lib/packages";
-export type {
-  PackageArchiveEntry,
-  PackageArchiveErrorCode,
-  ReadZipOptions,
-} from "@/lib/packages";
 export {
   beginPluginOAuth,
   clearPluginOAuthTokens,
@@ -65,6 +32,7 @@ export {
   getPluginManager,
   setPluginManagerProvider,
 } from "./pluginManagerPort";
+export type { PluginManagerPort } from "./pluginManagerPort";
 export { expandHeaders, expandTemplate } from "./expandTemplate";
 export {
   getVisualizerPluginStore,

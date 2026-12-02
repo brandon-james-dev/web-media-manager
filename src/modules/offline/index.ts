@@ -16,45 +16,7 @@
  *
  * @module
  */
-export {
-  clearOfflineAudio,
-  deleteOfflineAudio,
-  deleteOfflineAudioForSource,
-  getOfflineAudio,
-  getOfflineAudioBytes,
-  getOfflineAudioTotalSize,
-  hasOfflineAudio,
-  listOfflineSongIds,
-  onOfflineAudioChanged,
-  putOfflineAudio,
-  sumOfflineSizes,
-  type OfflineAudioRecord,
-} from "./lib/offlineAudioStore";
-export {
-  albumOfflineBatchId,
-  cacheSongOffline,
-  cacheSongsOffline,
-  removeSongOffline,
-  resolveSongBytesWithCache,
-  resolveThroughSource,
-  type CacheSongsResult,
-  type SongBytesResolver,
-} from "./lib/songOffline";
-export {
-  advanceOfflineBatch,
-  clearOfflineBatch,
-  completeOfflineBatch,
-  getOfflineDownloadSnapshot,
-  isSongDownloading,
-  onOfflineDownloadsChanged,
-  resetOfflineBatches,
-  startOfflineBatch,
-  type OfflineDownloadBatch,
-} from "./lib/offlineDownloads";
-export {
-  runOfflineDownloadJob,
-  type OfflineDownloadJobResult,
-} from "./lib/offlineDownloadJob";
+export * from "./core";
 
 export { OfflineCell } from "./components/OfflineCell";
 export { OfflineDownloadButton } from "./components/OfflineDownloadButton";

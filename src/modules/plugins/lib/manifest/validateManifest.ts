@@ -3,7 +3,7 @@ import {
   type PluginKind,
   type PluginSettingDescriptor,
   type VisualizerPluginManifest,
-} from "../contracts/PluginManifest";
+} from "@/core/plugins/contracts/PluginManifest";
 import type {
   PluginAlbumFieldMap,
   PluginAlbumSearchDescriptor,
@@ -22,7 +22,7 @@ import type {
   PluginSourceConfigField,
   PluginSourceFieldMap,
   PluginSourceProviderDescriptor,
-} from "../contracts/PluginProvider";
+} from "@/core/plugins/contracts/PluginProvider";
 import {
   getRuntimeDescriptor,
   isVisualizerRuntime,

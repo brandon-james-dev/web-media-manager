@@ -4,8 +4,8 @@ import type {
   InstalledPlugin,
   PluginSettingsRecord,
 } from "@/core/plugins/contracts";
-import { DexiePackageFileStore } from "./DexiePackageFileStore";
-import { getWmmMusicDb } from "./WmmMusicDb";
+import { DexiePackageFileStore } from "@/modules/plugins/lib/DexiePackageFileStore";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 /**
  * Dexie-backed plugin store: one row per plugin, one row per file (raw bytes),

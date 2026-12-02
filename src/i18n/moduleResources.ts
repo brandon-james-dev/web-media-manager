@@ -1,3 +1,4 @@
+import { oauth, oauthResources } from "../modules/plugins/i18n";
 import { sync, syncResources } from "../modules/sync/i18n";
 import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
 
@@ -14,6 +15,7 @@ import { visualizer, visualizerResources } from "../modules/visualizers/i18n";
  * ```
  */
 export const MODULE_RESOURCE_DESCRIPTORS = {
+  ...oauthResources,
   ...syncResources,
   ...visualizerResources,
 };
@@ -27,6 +29,25 @@ export const MODULE_RESOURCE_DESCRIPTORS = {
  * ```
  */
 export const MODULE_EN_US_TEXT = {
+  ...oauth,
   ...sync,
   ...visualizer,
+};
+
+/**
+ * Each module's i18n namespace, keyed by module id.
+ *
+ * A module folder is named for the feature (`visualizers`) while its namespace
+ * is singular (`visualizer`), so the CSV loader needs the mapping to know which
+ * keys a module's own language file carries.
+ *
+ * @example
+ * ```ts
+ * MODULE_I18N_NAMESPACES.visualizers; // "visualizer"
+ * ```
+ */
+export const MODULE_I18N_NAMESPACES: Readonly<Record<string, string>> = {
+  plugins: "oauth",
+  sync: "sync",
+  visualizers: "visualizer",
 };

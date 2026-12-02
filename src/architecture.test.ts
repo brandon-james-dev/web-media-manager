@@ -128,8 +128,9 @@ describe("architecture", () => {
 
   it("registers app modules at bootstrap", () => {
     const app = readFileSync(join(SRC, "App.tsx"), "utf8");
-    expect(app).toContain("registerModules(");
-    expect(app).toContain("themesModule");
+    expect(app).toContain("registerAppModules(");
+    const registry = readFileSync(join(SRC, "modules", "registry.ts"), "utf8");
+    expect(registry).toContain("themesModule");
   });
 
   it("keeps the core barrel free of .tsx modules", () => {    const seen = new Set<string>();

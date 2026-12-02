@@ -2,7 +2,7 @@ import type {
   LyricsSettings,
   LyricsSettingsStore,
 } from "@/core/ports/lyrics";
-import { getWmmMusicDb } from "./WmmMusicDb";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 const APPLICATION_ID_KEY = "lyrics.applicationId";
 

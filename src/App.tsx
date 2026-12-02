@@ -13,7 +13,7 @@ import { useIsTv } from "./hooks/useIsMobile";
 import { NavBar } from "./layout";
 import { SongProvider, VisualizerProvider } from "./providers";
 import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
-import { OAuthCallback } from "./components/oauth-callback";
+import { OAuthCallback } from "@/modules/plugins";
 import { ThemeProvider } from "@/modules/themes/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { ThemeTrialBar } from "@/modules/themes/components/theme-provider/ThemeTrialBar";
@@ -30,10 +30,8 @@ import { registerTagLibTagWriter } from "@/lib/metadata/registerTagWriter";
 import { registerBrowserMetadataReader } from "./lib/metadata/reader/browserMetadataReader";
 import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
 import { registerBrowserJobService } from "./lib/background-jobs/jobServiceProvider";
-import { registerBrowserVisualizerStoreProvider } from "@/lib/persistence/browser/visualizerStoreProvider";
 import { registerBrowserThemeStoreProvider } from "@/modules/themes/lib/store/themeStoreProvider";
-import { registerBrowserLyricsSettingsStoreProvider } from "@/lib/persistence/browser/lyricsSettingsProvider";
-import { initializePlugins } from "./lib/plugins";
+import { initializePlugins } from "@/modules/plugins";
 import { resumeInterruptedJobs } from "./lib/background-jobs";
 import { ensureFavorites } from "./core/playlists";
 import { getThemeNavigationHandler } from "@/modules/themes/core";
@@ -45,8 +43,6 @@ import {
   useThemedLayoutPending,
   useThemedLayoutSelection,
 } from "@/modules/themes/lib/render/browser";
-import { themesModule } from "@/modules/themes/module";
-import { registerModules } from "./core/modules";
 import { registerAppModules } from "./modules";
 import "./events/job-notifications";
 import "./events/playlist-import-events";
@@ -64,9 +60,7 @@ registerTagLibTagWriter();
 registerBrowserMetadataReader();
 registerBrowserSourceProvider();
 registerBrowserJobService();
-registerBrowserVisualizerStoreProvider();
 registerBrowserThemeStoreProvider();
-registerBrowserLyricsSettingsStoreProvider();
 
 // Restore jobs a previous session left unfinished, then re-import every
 // configured source on startup so the library stays in sync
@@ -92,10 +86,8 @@ import.meta.hot?.dispose(disconnectCommandDispatch);
 // contributions here, so adding a capability means adding a module to this
 // list rather than editing a central switch table. A hot reload re-runs this
 // module; drop the old registrations first.
-const disposeModules = registerModules([themesModule]);
 import.meta.hot?.dispose(() => {
   disposeAppModules();
-  disposeModules();
 });
 
 /**

@@ -1,6 +1,6 @@
 import type { Playlist, Song, SyncDevice } from "@/models";
 import type { SyncMusicSource } from "@/core/contracts/sources";
-import { DexieSyncDeviceStore } from "@/lib/persistence/dexie/DexieSyncDeviceStore";
+import { DexieSyncDeviceStore } from "@/modules/sync/lib/DexieSyncDeviceStore";
 import { DeviceScanner } from "./DeviceScanner";
 import { type UsbDeviceInfo } from "./usb";
 import {

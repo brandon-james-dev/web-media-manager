@@ -1,0 +1,11 @@
+key,es-MX
+oauth.connect,Conectar
+oauth.disconnect,Desconectar
+oauth.statusConnected,Conectado
+oauth.statusDisconnected,Sin conectar
+oauth.finishing,Finalizando la autorización...
+oauth.connected,Autorización completada.
+oauth.failed,La autorización falló.
+oauth.backToSettings,Volver a Ajustes
+oauth.missingCode,El proveedor no devolvió ningún código de autorización.
+oauth.noPending,No había ninguna autorización en curso en este navegador. Vuelve a empezar desde los ajustes del complemento.

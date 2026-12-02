@@ -21,7 +21,6 @@
  * @module
  */
 export * from "./core";
-export * from "./lib";
 export * from "./components";
 export * from "./hooks/useVisualizer";
 export * from "./hooks/useVisualizerPlugins";

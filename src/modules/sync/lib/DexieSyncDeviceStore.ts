@@ -1,6 +1,6 @@
 import type { SyncDeviceRecord } from "@/models";
 import type { SyncMusicSource } from "@/core/contracts/sources";
-import { getWmmMusicDb } from "./WmmMusicDb";
+import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 /**
  * Device records, stored as `sources` rows with kind "sync".

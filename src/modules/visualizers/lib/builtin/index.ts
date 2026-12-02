@@ -1,4 +1,4 @@
-import type { BuiltinPlugin } from "@/core/plugins";
+import type { BuiltinPlugin } from "@/modules/plugins";
 import type { VisualizerPluginManifest } from "@/core/plugins/contracts";
 import thumbnailUrl from "./aurora/thumbnail.png?url";
 import * as aurora from "./aurora";

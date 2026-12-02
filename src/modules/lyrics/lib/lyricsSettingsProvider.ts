@@ -1,5 +1,5 @@
 import { setLyricsSettingsStoreProvider } from "@/core/ports";
-import { DexieLyricsSettingsStore } from "../dexie/DexieLyricsSettingsStore";
+import { DexieLyricsSettingsStore } from "./DexieLyricsSettingsStore";
 
 /**
  * Browser binding for the lyrics settings port. Called during app bootstrap,

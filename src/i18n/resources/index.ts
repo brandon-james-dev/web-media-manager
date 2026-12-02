@@ -6,7 +6,6 @@ import { libraryResources } from "./library";
 import { metadataResources } from "./metadata";
 import { navigationResources } from "./navigation";
 import { notificationResources } from "./notification";
-import { oauthResources } from "./oauth";
 import { MODULE_RESOURCE_DESCRIPTORS } from "../moduleResources";
 import { playbackResources } from "./playback";
 import { playlistResources } from "./playlist";
@@ -43,7 +42,6 @@ export const WMM_RESOURCES = {
   ...searchResources,
   ...sourceResources,
   ...notificationResources,
-  ...oauthResources,
 };
 
 export * from "./descriptors";

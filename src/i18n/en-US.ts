@@ -6,7 +6,6 @@ import { library } from "./en-US/library";
 import { metadata } from "./en-US/metadata";
 import { navigation } from "./en-US/navigation";
 import { notification } from "./en-US/notification";
-import { oauth } from "./en-US/oauth";
 import { MODULE_EN_US_TEXT } from "./moduleResources";
 import { playback } from "./en-US/playback";
 import { playlist } from "./en-US/playlist";
@@ -48,6 +47,5 @@ export const enUS = {
     ...search,
     ...source,
     ...notification,
-    ...oauth,
   },
 } as const satisfies DefaultLanguagePack;

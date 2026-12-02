@@ -2,7 +2,7 @@ import type { ThemeRow } from "@/core/contracts";
 import type { PackageFileStore } from "@/core/ports/packageFiles";
 import type { InstalledTheme, PackageFileRecordInput, ThemeStore } from "@/modules/themes/core";
 import { mimeTypeOf } from "@/lib/packages";
-import { DexiePackageFileStore } from "@/lib/persistence/dexie/DexiePackageFileStore";
+import { DexiePackageFileStore } from "@/modules/plugins";
 import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 const ACTIVE_THEME_KEY = "activeThemeId";

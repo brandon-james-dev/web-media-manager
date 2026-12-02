@@ -2,7 +2,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULE_FOLDERS } from "./types";
-import { APP_MODULES } from "./registry";
 
 const SRC = new URL("..", import.meta.url).pathname;
 const MODULES = join(SRC, "modules");
@@ -88,11 +87,21 @@ describe("module boundaries", () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
-  it("registers only modules that exist on disk", () => {
-    const onDisk = new Set(foldersOf(MODULES));
-    const unknown = APP_MODULES.filter((module) => !onDisk.has(module.id));
-    expect(unknown.map((m) => m.id), unknown.map((m) => m.id).join("\n")).toEqual(
-      []
-    );
+  it("keeps lib out of every module barrel", () => {
+    const violations: string[] = [];
+
+    for (const id of foldersOf(MODULES)) {
+      const barrel = join(MODULES, id, "index.ts");
+      const source = readFileSync(barrel, "utf8");
+      for (const specifier of specifiersOf(source)) {
+        if (specifier === "./lib" || specifier.startsWith("./lib/")) {
+          violations.push(
+            `${relative(SRC, barrel)} -> ${specifier} (lib sits beneath core)`
+          );
+        }
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
   });
 });

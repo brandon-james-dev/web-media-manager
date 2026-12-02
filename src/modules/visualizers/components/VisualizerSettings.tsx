@@ -1,4 +1,4 @@
-import { PluginSettingsDialog } from "@/components/plugin-settings";
+import { PluginSettingsDialog } from "@/modules/plugins";
 import { useVisualizer } from "@/hooks";
 import type { VisualizerSettingsProps } from "./VisualizerSettingsProps";
 

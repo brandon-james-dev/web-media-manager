@@ -1,7 +1,7 @@
 import type {
   PluginSettingDescriptor,
   PluginSettingsValues,
-} from "../contracts/PluginManifest";
+} from "@/core/plugins/contracts/PluginManifest";
 
 /** Settings declared by a manifest, with their defaults applied. */
 export function getDefaultSettings(

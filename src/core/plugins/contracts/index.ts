@@ -36,3 +36,7 @@ export type {
   LoadedVisualizerPlugin,
   PluginSettingsRecord,
 } from "./InstalledPlugin";
+export { getRuntimeDescriptor } from "./VisualizerRuntime";
+export type {
+  VisualizerRuntimeDescriptor,
+} from "./VisualizerRuntime";

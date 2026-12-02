@@ -1,7 +1,7 @@
 import { ChevronDown, Globe } from "lucide-react";
 import { Itunes, Musicbrainz } from "@thesvg/react";
 import { Input } from "../ui/input";
-import { PluginThumbnail } from "../plugin-manager";
+import { PluginThumbnail } from "@/modules/plugins";
 import { MetadataProvider } from "@/core/searching";
 import { SplitButton } from "../split-button/SplitButton";
 import { useTranslation } from "@/i18n";

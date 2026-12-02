@@ -1,17 +1,17 @@
-import { createLyricsProviderRegistry } from "@/modules/lyrics/core";
+import { createLyricsProviderRegistry } from "@/modules/lyrics";
 import { createMetadataProviderRegistry } from "@/core/metadata";
 import {
   setLyricsProviderRegistryProvider,
   setMetadataProviderRegistryProvider,
 } from "@/core/ports";
 import { setPluginManagerProvider } from "@/core/plugins/pluginManagerPort";
-import { getPluginManager } from "@/lib/plugins/getPluginManager";
+import { getPluginManager } from "./getPluginManager";
+import { runExampleSeeder } from "./builtinPlugins";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
 import { registerBuiltinLyricsProviders } from "@/lib/lyrics-providers/registerBuiltinLyricsProviders";
-import { refreshPluginMetadataProviders } from "@/modules/metadata-providers/lib/plugin/refreshPluginMetadataProviders";
-import { registerBuiltinMetadataProviders } from "@/modules/metadata-providers/lib/registerBuiltinMetadataProviders";
+import { refreshPluginMetadataProviders } from "@/modules/metadata-providers";
+import { registerBuiltinMetadataProviders } from "@/modules/metadata-providers";
 import { refreshPluginSourceStrategies } from "@/lib/sources";
-import { ensureExampleVisualizers } from "@/modules/visualizers/lib/seedExampleVisualizers";
 
 /**
  * Brings the plugin host up after the store providers are registered.
@@ -43,7 +43,7 @@ export async function initializePlugins(): Promise<void> {
   setPluginManagerProvider(getPluginManager);
 
   try {
-    await ensureExampleVisualizers();
+    await runExampleSeeder();
   } catch {
     // A failed seed leaves the installed set as it was.
   }

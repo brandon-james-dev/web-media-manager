@@ -1,0 +1,48 @@
+key,es-MX
+visualizer.title,Visualizador
+visualizer.select,Seleccionar visualizador
+visualizer.settings,Configuración del visualizador
+visualizer.loadingPlugins,Cargando complementos...
+visualizer.noneInstalled,Aún no hay visualizadores instalados.
+visualizer.noVisualizerInstalled,No hay ningún visualizador instalado.
+visualizer.installVisualizer,Instalar un visualizador
+visualizer.loadingVisualizer,Cargando visualizador…
+visualizer.unknownAuthor,Autor desconocido
+visualizer.configureNamed,Configurar {0}
+visualizer.pluginsTitle,Complementos de visualizadores
+visualizer.pluginsDescription,Instala un complemento desde un archivo ZIP o administra los que ya están instalados.
+visualizer.installed,Instalados
+visualizer.install,Instalar
+visualizer.fieldId,Id
+visualizer.fieldRuntime,Entorno
+visualizer.fieldAuthor,Autor
+visualizer.fieldEntry,Entrada
+visualizer.fieldFiles,Archivos
+visualizer.fieldSize,Tamaño
+visualizer.fieldInstalled,Instalado
+visualizer.removeConfirm,¿Quitar {0} y sus archivos guardados?
+visualizer.removePlugin,Quitar complemento
+visualizer.selectToSeeDetails,Elige un complemento para ver sus detalles.
+visualizer.pluginZip,ZIP del complemento
+visualizer.zipHint,El archivo debe contener un manifest.json en la raíz (o dentro de una sola carpeta de nivel superior).
+visualizer.chooseZip,Elige un archivo ZIP
+visualizer.browse,Examinar
+visualizer.updateIfInstalled,Actualizar si ya está instalado
+visualizer.updateIfInstalledHint,Reemplaza un complemento existente con el mismo id.
+visualizer.installing,Instalando...
+visualizer.installPlugin,Instalar complemento
+visualizer.installFailed,No se pudo instalar el complemento
+visualizer.removeFailed,No se pudo quitar el complemento
+visualizer.runtimeFailed,El visualizador se detuvo
+visualizer.loadingExample,Cargando ejemplo...
+visualizer.installExample,Instalar el ejemplo de aurora
+visualizer.installedNamed,Se instaló {0} {1}.
+visualizer.exampleNotFound,No se encontró el complemento de ejemplo ({0}).
+visualizer.settingsNamed,Configuración de {0}
+visualizer.settingsDescription,La configuración se guarda con el complemento y se restaura en el siguiente inicio.
+visualizer.selectToConfigure,Elige un visualizador para configurarlo.
+visualizer.noSettings,Este visualizador no tiene configuración.
+visualizer.resetDefaults,Restablecer valores predeterminados
+visualizer.runtimeWebgl,Shader de WebGL
+visualizer.runtimeCanvas2d,Canvas 2D (TypeScript)
+visualizer.runtimeWasm,WebAssembly

@@ -58,8 +58,8 @@ import {
 import {
   PluginManagerDialog,
   PluginThumbnail,
-} from "@/components/plugin-manager";
-import { PluginSettingsDialog } from "@/components/plugin-settings";
+} from "@/modules/plugins";
+import { PluginSettingsDialog } from "@/modules/plugins";
 
 const THEME_OPTIONS = [
   { value: "light", labelKey: "settings.themeLight", icon: Sun },
@@ -457,7 +457,11 @@ export function Settings() {
                 </Button>
               </div>
 
-              <PluginManagerDialog />
+              <PluginManagerDialog
+                visualizerSelector={
+                  <VisualizerSelector variant="list" className="min-h-64 flex-1" />
+                }
+              />
               <VisualizerSettings pluginId={settingsPluginId} />
             </div>
 

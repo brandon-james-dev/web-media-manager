@@ -13,13 +13,4 @@
  *
  * @module
  */
-export {
-  lookupMetadataOnline,
-  type IOnlineMetadata,
-  type MetadataProvider,
-} from "@/core/searching/online";
-export { registerBuiltinMetadataProviders } from "./lib/registerBuiltinMetadataProviders";
-export { refreshPluginMetadataProviders } from "./lib/plugin/refreshPluginMetadataProviders";
-export { PluginMetadataService } from "./lib/plugin/PluginMetadataService";
-export { ItunesMetadataService } from "./lib/itunes";
-export { MusicBrainzMetadataService } from "./lib/musicbrainz";
+export * from "./core";

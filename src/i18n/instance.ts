@@ -11,7 +11,7 @@
  * time.
  */
 
-import { loadCsvLanguagePack } from "./csvPack";
+import { loadCsvLanguagePack, mergeCsvLanguagePacks } from "./csvPack";
 import { enUS } from "./en-US";
 import { I18nService } from "./I18nService";
 import { CSV_LANGUAGE_SOURCES } from "./locales";
@@ -19,18 +19,16 @@ import { localStorageLanguageStore } from "./storage";
 import type { LanguagePack, WmmLanguage } from "./types";
 import type { ResourceIssue } from "./validation";
 
-const loadedCsvPacks = CSV_LANGUAGE_SOURCES.map((source) =>
-  loadCsvLanguagePack(source)
+const loadedCsvPacks = mergeCsvLanguagePacks(
+  CSV_LANGUAGE_SOURCES.map((source) => loadCsvLanguagePack(source))
 );
 
 /** Everything the CSV loader reported, one entry per problem. */
-export const CSV_PACK_ISSUES: readonly ResourceIssue[] = loadedCsvPacks.flatMap(
-  (entry) => entry.issues
-);
+export const CSV_PACK_ISSUES: readonly ResourceIssue[] = loadedCsvPacks.issues;
 
 export const LANGUAGE_PACKS: readonly LanguagePack[] = [
   enUS,
-  ...loadedCsvPacks.map((entry) => entry.pack),
+  ...loadedCsvPacks.packs,
 ];
 
 export const DEFAULT_LANGUAGE: WmmLanguage = "en-US";

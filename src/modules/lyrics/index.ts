@@ -13,7 +13,6 @@
  * @module
  */
 export * from "./core";
-export * from "./lib";
 
 export { LyricsDialog } from "./components/lyrics-dialog/LyricsDialog";
 export { LyricsSearchDialog } from "./components/lyrics-search-dialog/LyricsSearchDialog";

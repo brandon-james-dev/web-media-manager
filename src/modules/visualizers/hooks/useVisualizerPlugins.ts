@@ -6,7 +6,7 @@ import type {
   PluginSettingDescriptor,
   PluginSettingsValues,
 } from "@/core/plugins";
-import { getPluginManager } from "@/core/plugins";
+import { getPluginManager } from "@/modules/plugins";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
 import { refreshPluginMetadataProviders } from "@/modules/metadata-providers";
 import { refreshPluginSourceStrategies, removeSourcesForPlugin } from "@/lib/sources";

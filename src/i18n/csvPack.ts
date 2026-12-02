@@ -33,6 +33,12 @@ export interface CsvLanguageSource {
   csv: string;
   /** Repo path, used in issue messages: `src/i18n/locales/es-MX.csv`. */
   file: string;
+  /**
+   * The namespace this file carries. Absent for the app-wide file, which holds
+   * every namespace; a module's own CSV sets it so the file only lists that
+   * module's keys.
+   */
+  namespace?: string;
 }
 
 /** The header every language CSV starts with. */
@@ -177,15 +183,48 @@ export function loadCsvLanguagePack(source: CsvLanguageSource): {
  */
 export function createCsvLanguageRows(
   language: WmmLanguage,
-  existing?: ReadonlyMap<string, string>
+  existing?: ReadonlyMap<string, string>,
+  namespace?: string
 ): string[][] {
   const rows: string[][] = [[...CSV_HEADER, language]];
 
-  for (const key of getLanguagePackKeys(language)) {
+  for (const key of getLanguagePackKeys(language, namespace)) {
     rows.push([key, existing?.get(key) ?? ""]);
   }
 
   return rows;
+}
+
+/**
+ * Merges the loaded packs into one pack per language.
+ *
+ * A language can ship several CSVs — the app-wide file plus one per module —
+ * and they all describe the same language, so they combine into a single pack.
+ * A later file wins on a duplicate key, which cannot happen while each module
+ * owns a distinct namespace.
+ */
+export function mergeCsvLanguagePacks(
+  entries: readonly { pack: LanguagePack; issues: ResourceIssue[] }[]
+): { packs: LanguagePack[]; issues: ResourceIssue[] } {
+  const byLanguage = new Map<string, LanguagePack>();
+
+  for (const { pack } of entries) {
+    const current = byLanguage.get(pack.language);
+    if (!current) {
+      byLanguage.set(pack.language, {
+        language: pack.language,
+        nativeName: pack.nativeName,
+        resources: { ...pack.resources },
+      });
+      continue;
+    }
+    Object.assign(current.resources, pack.resources);
+  }
+
+  return {
+    packs: [...byLanguage.values()],
+    issues: entries.flatMap((entry) => entry.issues),
+  };
 }
 
 /**
@@ -197,7 +236,8 @@ export function createCsvLanguageRows(
  * returns with `?raw` and `eager`.
  */
 export function createCsvLanguageSources(
-  files: Record<string, string>
+  files: Record<string, string>,
+  namespaces: Readonly<Record<string, string>> = {}
 ): CsvLanguageSource[] {
   return Object.entries(files)
     .map(([path, csv]) => {
@@ -205,13 +245,31 @@ export function createCsvLanguageSources(
         path.lastIndexOf("/") + 1,
         -CSV_EXTENSION.length
       );
+      const moduleId = moduleIdOf(path);
+      const namespace = moduleId ? namespaces[moduleId] : undefined;
 
       return {
         language: name,
         nativeName: nativeLanguageName(name),
         csv,
-        file: `${LOCALES_DIR}/${name}${CSV_EXTENSION}`,
+        file: moduleId
+          ? `src/modules/${moduleId}/i18n/${name}${CSV_EXTENSION}`
+          : `${LOCALES_DIR}/${name}${CSV_EXTENSION}`,
+        ...(namespace ? { namespace } : {}),
       };
     })
-    .sort((left, right) => left.language.localeCompare(right.language));
+    .sort(
+      (left, right) =>
+        left.language.localeCompare(right.language) ||
+        (left.namespace ?? "").localeCompare(right.namespace ?? "")
+    );
+}
+
+/**
+ * The module id a glob path belongs to, when the path is a module's own CSV
+ * (`../../modules/sync/i18n/es-MX.csv`). The app-wide file has no module.
+ */
+function moduleIdOf(path: string): string | undefined {
+  const match = /modules\/([^/]+)\/i18n\//.exec(path);
+  return match?.[1];
 }

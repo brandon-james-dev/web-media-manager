@@ -16,7 +16,8 @@ describe("shipped language CSVs", () => {
       const body = rows.slice(1);
       const expected = createCsvLanguageRows(
         source.language,
-        new Map(body.map((row) => [row[0] ?? "", row[1] ?? ""]))
+        new Map(body.map((row) => [row[0] ?? "", row[1] ?? ""])),
+        source.namespace
       ).slice(1);
       const problems: string[] = [];
 
@@ -58,7 +59,9 @@ describe("shipped language CSVs", () => {
         .map((row) => row[0] ?? "")
         .filter((key) => key !== "");
 
-      expect(keys).toEqual(getLanguagePackKeys(source.language));
+      expect(keys).toEqual(
+        getLanguagePackKeys(source.language, source.namespace)
+      );
     }
   });
 });

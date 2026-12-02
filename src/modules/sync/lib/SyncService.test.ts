@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
   restored: [] as string[],
 }));
 
-vi.mock("@/lib/persistence/dexie/DexieSyncDeviceStore", () => ({
+vi.mock("@/modules/sync/lib/DexieSyncDeviceStore", () => ({
   DexieSyncDeviceStore: class {
     async getAll() {
       return h.records;

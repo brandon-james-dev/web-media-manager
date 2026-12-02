@@ -5,7 +5,9 @@ import type { ModuleManifest } from "./types";
 import { lyricsModule } from "./lyrics/module";
 import { metadataProvidersModule } from "./metadata-providers/module";
 import { offlineModule } from "./offline/module";
+import { pluginsModule } from "./plugins/module";
 import { syncModule } from "./sync/module";
+import { themesModule } from "./themes/module";
 import { visualizersModule } from "./visualizers/module";
 
 /**
@@ -27,10 +29,10 @@ export const APP_MODULES: readonly ModuleManifest[] = [
   lyricsModule,
   metadataProvidersModule,
   offlineModule,
+  pluginsModule,
   syncModule,
+  themesModule,
   visualizersModule,
-  // themesModule,
-  // pluginsModule,
   // sourcesModule,
   // metadataModule,
 ];

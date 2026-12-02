@@ -36,3 +36,4 @@ export {
 export type { ILyricLine, ISyncIssue, SyncIssueReason } from "../lib";
 export type { LyricsResult as ILyricsResult } from "@/core/contracts";
 export { computeWaveformPeaks } from "@/lib/waveform";
+export { registerBrowserLyricsSettingsStoreProvider } from "../lib/lyricsSettingsProvider";

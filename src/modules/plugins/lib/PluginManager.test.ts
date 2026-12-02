@@ -5,11 +5,11 @@ import type {
   PackageFileRecord,
   PackageFileStore,
 } from "@/core/ports/packageFiles";
-import type { VisualizerPluginStore } from "./pluginStore";
+import type { VisualizerPluginStore } from "@/core/plugins/pluginStore";
 import type {
   InstalledPlugin,
   PluginSettingsRecord,
-} from "./contracts";
+} from "@/core/plugins/contracts";
 import { PluginInstallError, PluginManager } from "./PluginManager";
 
 class MemoryPackageFileStore implements PackageFileStore {

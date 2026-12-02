@@ -10,12 +10,14 @@ import { useRef, useState } from "react";
 import { cn } from "cn";
 
 import {
+  type PluginKind,
+} from "@/core/plugins";
+import {
   PluginInstallError,
   type InstallPluginResult,
   type ManifestIssue,
-  type PluginKind,
-} from "@/core/plugins";
-import { getRuntimeDescriptor } from "@/modules/visualizers/core";
+} from "../../lib";
+import { getRuntimeDescriptor } from "@/core/plugins";
 import {
   useInstallPlugin,
   useStoredPlugins,
@@ -44,7 +46,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { VisualizerSelector } from "@/modules/visualizers/components";
 import { PluginThumbnail } from "./PluginThumbnail";
 import type { PluginManagerDialogProps } from "./PluginManagerDialogProps";
 
@@ -145,6 +146,7 @@ export function PluginManagerDialog({
   onOpenChange,
   className,
   kind = "visualizer",
+  visualizerSelector,
 }: PluginManagerDialogProps) {
   const { t } = useTranslation();
   const {
@@ -311,10 +313,7 @@ export function PluginManagerDialog({
           <TabsContent value="installed" className="min-h-0">
             <div className="flex flex-col gap-3 md:flex-row">
               {kind === "visualizer" ? (
-                <VisualizerSelector
-                  variant="list"
-                  className="min-h-64 flex-1"
-                />
+                (visualizerSelector ?? null)
               ) : (
                 <ScrollArea className="min-h-64 flex-1 rounded-lg border">
                   <div className="flex flex-col gap-1 p-2">

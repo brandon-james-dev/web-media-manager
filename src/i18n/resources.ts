@@ -201,9 +201,14 @@ export function getPluralCategories(language: string): PluralCategory[] {
 }
 
 /** Every pack key a language needs, in registry order, plurals expanded. */
-export function getLanguagePackKeys(language: string): string[] {
+export function getLanguagePackKeys(
+  language: string,
+  namespace?: string
+): string[] {
   const categories = getPluralCategories(language);
-  return WMM_RESOURCE_KEYS.flatMap((key) =>
+  return WMM_RESOURCE_KEYS.filter(
+    (key) => namespace === undefined || getResourceNamespace(key) === namespace
+  ).flatMap((key) =>
     isPluralResource(key)
       ? categories.map((category) => pluralFormKey(key, category))
       : [key]

@@ -1,4 +1,4 @@
-import { text, type ResourceDescriptor } from "./descriptors";
+import { text, type ResourceDescriptor } from "../../../i18n/resources/descriptors";
 
 /** Resource descriptors for the `oauth` namespace. */
 export const oauthResources = {

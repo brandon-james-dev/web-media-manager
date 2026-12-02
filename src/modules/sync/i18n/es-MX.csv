@@ -1,0 +1,45 @@
+key,es-MX
+sync.title,Sincronización
+sync.queue,Cola de sincronización
+sync.devices,Dispositivos
+sync.noDevices,No hay dispositivos de sincronización
+sync.addDevice,Agregar dispositivo
+sync.start,Iniciar sincronización
+sync.cancel,Cancelar sincronización
+sync.addToQueue,Agregar a la cola de sincronización
+sync.removeFromQueue,Quitar de la cola
+sync.removeFromDevice,Quitar del dispositivo
+sync.syncing,Sincronizando
+sync.readingDevices,Leyendo la biblioteca del dispositivo…
+sync.readingDevice,Leyendo {0}…
+sync.readingDeviceProgress,Leyendo {0} ({1}/{2} pistas)...
+sync.readingDeviceTracks,{0}/{1} pistas
+sync.readingDeviceHint,Las bibliotecas grandes tardan más. Mantén el dispositivo conectado.
+sync.completed,Sincronización completada
+sync.progressCancel,"Progreso de sincronización, haz clic para cancelar"
+sync.clearQueueAction,Borrar cola
+sync.clearQueueTitle,¿Borrar la cola sincronizada?
+sync.clearQueueHint,Borrar la cola sincronizada
+sync.clearQueueLabel,"Sincronización completada, borra la cola"
+sync.clearQueueDescriptionOne,{0} pista se escribió en el dispositivo. Borrar la cola no la quita del dispositivo.
+sync.clearQueueDescriptionMany,{0} pistas se escribieron en el dispositivo. Borrar la cola no las quita del dispositivo.
+sync.clearQueueDescriptionOther,{0} pistas se escribieron en el dispositivo. Borrar la cola no las quita del dispositivo.
+sync.emptyQueueHint,Agrega pistas para sincronizar
+sync.syncQueuedOne,Sincronizar {0} pista en cola con el dispositivo
+sync.syncQueuedMany,Sincronizar {0} pistas en cola con el dispositivo
+sync.syncQueuedOther,Sincronizar {0} pistas en cola con el dispositivo
+sync.syncQueueToDevice,Sincronizar la cola con el dispositivo
+sync.selectAllQueued,Seleccionar todas las pistas en cola
+sync.selectAllSynced,Seleccionar todas las pistas sincronizadas
+sync.removeSelectedCount,Quitar {0} seleccionadas
+sync.removeSelectedTracks,Quitar {0} pistas seleccionadas
+sync.removeSelectedFromDevice,Quitar {0} seleccionadas del dispositivo
+sync.removeSelectedTracksFromDevice,Quitar {0} pistas seleccionadas del dispositivo
+sync.trackCountOne,"{0} pista, {1}"
+sync.trackCountMany,"{0} pistas, {1}"
+sync.trackCountOther,"{0} pistas, {1}"
+sync.syncedToDevice,Sincronizada con el dispositivo
+sync.dropToQueue,Suelta pistas aquí para ponerlas en cola
+sync.refreshDevice,Actualizar el contenido del dispositivo
+sync.rereadDevice,Volver a leer el contenido del dispositivo
+sync.nothingSynced,Todavía no hay nada sincronizado

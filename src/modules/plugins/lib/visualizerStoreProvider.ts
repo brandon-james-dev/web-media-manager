@@ -1,5 +1,5 @@
 import { setVisualizerPluginStoreProvider } from "@/core/plugins/pluginStore";
-import { DexieVisualizerPluginStore } from "../dexie/DexieVisualizerPluginStore";
+import { DexieVisualizerPluginStore } from "./DexieVisualizerPluginStore";
 
 /**
  * Browser binding for the visualizer plugin store port. Called during app
