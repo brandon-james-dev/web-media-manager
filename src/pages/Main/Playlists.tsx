@@ -30,7 +30,8 @@ import {
 } from "@/components/library-sidebar";
 import { setCurrentNavSongs } from "@/components/editor";
 import { useIsCompact, useIsMobile } from "@/hooks/useIsMobile";
-import { getPlaylistStore, getSourcesStore } from "@/core/ports";
+import { favoritesThenName, usePlaylistList } from "@/hooks/usePlaylistList";
+import { getSourcesStore } from "@/core/ports";
 import {
   addSongsToPlaylist,
   deletePlaylist,
@@ -144,7 +145,6 @@ export function Playlists({
   const { t } = useTranslation();
   const { songs } = useSongs();
   const { hiddenSongIds } = useHiddenSongs();
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [selectedId, setSelectedId] = useState<string>();
   const [searchParams] = useSearchParams();
   // Set when the sidebar opened a playlist, so the full view lands on it.
@@ -197,62 +197,10 @@ export function Playlists({
   //#endregion
 
   //#region Data
-  useEffect(() => {
-    let cancelled = false;
-    const store = (() => {
-      try {
-        return getPlaylistStore();
-      } catch {
-        // No playlist store registered for this binding.
-        return null;
-      }
-    })();
-    if (!store) return;
-
-    const sortByName = (list: Playlist[]) =>
-      [...list].sort(
-        (a, b) =>
-          Number(Boolean(b.isFavorites)) - Number(Boolean(a.isFavorites)) ||
-          a.name.localeCompare(b.name)
-      );
-
-    store.getAll().then((next) => {
-      if (!cancelled) setPlaylists(sortByName(next));
-    });
-
-    const offAdded = store.onAdded((playlist) =>
-      setPlaylists((prev) =>
-        prev.some((p) => p.id === playlist.id)
-          ? prev
-          : sortByName([...prev, playlist])
-      )
-    );
-    const offUpdated = store.onUpdated((playlist) =>
-      setPlaylists((prev) =>
-        sortByName(prev.map((p) => (p.id === playlist.id ? playlist : p)))
-      )
-    );
-    const offDeleted = store.onDeleted((playlist) =>
-      setPlaylists((prev) => prev.filter((p) => p.id !== playlist.id))
-    );
-    const offCleared = store.onStoreCleared(() => setPlaylists([]));
-    // A bulk import writes playlists from a worker, which store listeners on
-    // this thread never see; the import event says to reload.
-    const offImported = wmmBus.on("wmm.playlists.imported", () => {
-      store.getAll().then((next) => {
-        if (!cancelled) setPlaylists(sortByName(next));
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      offAdded();
-      offUpdated();
-      offDeleted();
-      offCleared();
-      offImported();
-    };
-  }, []);
+  const playlists = usePlaylistList({
+    sort: favoritesThenName,
+    reloadOn: ["wmm.playlists.imported"],
+  });
 
   const songsById = useMemo(() => {
     const map = new Map<string, Song>();

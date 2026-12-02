@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { getPlayHistoryStore, getPlaylistStore } from "@/core/ports";
+import { getPlayHistoryStore } from "@/core/ports";
 import { wmmBus } from "@/events";
 import { useSongs } from "@/hooks";
+import { usePlaylistList } from "@/hooks/usePlaylistList";
 import { buildRecencyMap, orderCollections, type RecencyMap } from "@/lib/tv";
 import type { Playlist, Song } from "@/models";
 
@@ -45,42 +46,10 @@ const HISTORY_LIMIT = 500;
  */
 export function useTvCollections(): TvCollections {
   const { filteredSongs } = useSongs();
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const playlists = usePlaylistList({
+    reloadOn: ["wmm.playlists.imported"],
+  });
   const [recency, setRecency] = useState<RecencyMap>(() => new Map());
-
-  useEffect(() => {
-    const store = (() => {
-      try {
-        return getPlaylistStore();
-      } catch {
-        return null;
-      }
-    })();
-    if (!store) return;
-
-    let cancelled = false;
-    store.getAll().then((next) => {
-      if (!cancelled) setPlaylists(next);
-    });
-    const offAdded = store.onAdded((playlist) =>
-      setPlaylists((prev) => [...prev, playlist])
-    );
-    const offUpdated = store.onUpdated((playlist) =>
-      setPlaylists((prev) =>
-        prev.map((p) => (p.id === playlist.id ? playlist : p))
-      )
-    );
-    const offDeleted = store.onDeleted((playlist) =>
-      setPlaylists((prev) => prev.filter((p) => p.id !== playlist.id))
-    );
-
-    return () => {
-      cancelled = true;
-      offAdded();
-      offUpdated();
-      offDeleted();
-    };
-  }, []);
 
   // History is written when a track passes the scrobble threshold, so reload
   // it whenever a track starts rather than only on mount.

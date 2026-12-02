@@ -8,6 +8,8 @@ export * from "./useHiddenSongs";
 export * from "./useSourceKinds";
 export * from "./useIsMobile";
 export * from "./useSourceEditable";
+export * from "./useStoreList";
+export * from "./usePlaylistList";
 
 export * from "./useMetadataProviders";
 export * from "./useMetadataProviderSelection";

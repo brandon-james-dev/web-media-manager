@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { getPlaylistStore } from "@/core/ports";
 import {
   addSongsToPlaylist,
   isPlaylistReadOnly,
   savePlaylist,
 } from "@/core/playlists";
-import type { MusicSource, Playlist, Song } from "@/models";
+import { byName, usePlaylistList } from "@/hooks/usePlaylistList";
+import type { MusicSource, Song } from "@/models";
 import { FAVORITES_PLAYLIST_ID } from "@/models";
 import { useTranslation } from "@/i18n";
 import type { SongMenuNotify } from "./types";
@@ -38,52 +38,11 @@ export function useSongMenuPlaylists({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const playlists = usePlaylistList({
+    sort: byName,
+    reloadOn: ["wmm.playlists.imported"],
+  });
   const [newPlaylistOpen, setNewPlaylistOpen] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const store = (() => {
-      try {
-        return getPlaylistStore();
-      } catch {
-        return null;
-      }
-    })();
-    if (!store) return;
-
-    const sortByName = (list: Playlist[]) =>
-      [...list].sort((a, b) => a.name.localeCompare(b.name));
-
-    store.getAll().then((next) => {
-      if (!cancelled) setPlaylists(sortByName(next));
-    });
-
-    const offAdded = store.onAdded((playlist) =>
-      setPlaylists((prev) =>
-        prev.some((p) => p.id === playlist.id)
-          ? prev
-          : sortByName([...prev, playlist])
-      )
-    );
-    const offUpdated = store.onUpdated((playlist) =>
-      setPlaylists((prev) =>
-        sortByName(prev.map((p) => (p.id === playlist.id ? playlist : p)))
-      )
-    );
-    const offDeleted = store.onDeleted((playlist) =>
-      setPlaylists((prev) => prev.filter((p) => p.id !== playlist.id))
-    );
-    const offCleared = store.onStoreCleared(() => setPlaylists([]));
-
-    return () => {
-      cancelled = true;
-      offAdded();
-      offUpdated();
-      offDeleted();
-      offCleared();
-    };
-  }, []);
 
   /**
    * Playlists synced from a read-only source can't take new songs, and the
