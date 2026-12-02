@@ -33,8 +33,6 @@ export const APP_MODULES: readonly ModuleManifest[] = [
   syncModule,
   themesModule,
   visualizersModule,
-  // sourcesModule,
-  // metadataModule,
 ];
 
 /**

@@ -15,7 +15,7 @@ import { registerBrowserVisualizerStoreProvider } from "./lib/visualizerStorePro
  */
 export const pluginsModule = defineModule({
   id: "plugins",
-  folders: ["components", "lib"],
+  folders: ["components", "core", "i18n", "lib"],
   register: () => {
     registerBrowserVisualizerStoreProvider();
   },

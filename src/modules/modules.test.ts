@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULE_FOLDERS } from "./types";
+import { APP_MODULES } from "./registry";
 
 const SRC = new URL("..", import.meta.url).pathname;
 const MODULES = join(SRC, "modules");
@@ -99,6 +100,43 @@ describe("module boundaries", () => {
             `${relative(SRC, barrel)} -> ${specifier} (lib sits beneath core)`
           );
         }
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("keeps every core facade a curated surface, not a lib re-export", () => {
+    const violations: string[] = [];
+    const wholesale = /export\s+\*\s+from\s+"\.\.?\/lib"/;
+
+    for (const id of foldersOf(MODULES)) {
+      const facade = join(MODULES, id, "core", "index.ts");
+      if (!existsSync(facade)) continue;
+      const source = readFileSync(facade, "utf8");
+      if (wholesale.test(source)) {
+        violations.push(
+          `${relative(SRC, facade)} re-exports all of lib (list the parts the UI may call)`
+        );
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("declares every folder a module owns on disk", () => {
+    const violations: string[] = [];
+
+    for (const module of APP_MODULES) {
+      const onDisk = foldersOf(join(MODULES, module.id)).sort();
+      const declared = [...module.folders].sort();
+      const missing = onDisk.filter((folder) => !declared.includes(folder as never));
+      const extra = declared.filter((folder) => !onDisk.includes(folder));
+      if (missing.length > 0) {
+        violations.push(`${module.id} owns undeclared: ${missing.join(", ")}`);
+      }
+      if (extra.length > 0) {
+        violations.push(`${module.id} declares absent: ${extra.join(", ")}`);
       }
     }
 

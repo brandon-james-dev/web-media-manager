@@ -33,6 +33,13 @@ export {
   setPluginManagerProvider,
 } from "./pluginManagerPort";
 export type { PluginManagerPort } from "./pluginManagerPort";
+export {
+  getBuiltinPlugins,
+  runExampleSeeder,
+  setBuiltinPluginsProvider,
+  setExampleSeederProvider,
+} from "./builtinPluginsPort";
+export type { BuiltinPlugin } from "./builtinPluginsPort";
 export { expandHeaders, expandTemplate } from "./expandTemplate";
 export {
   getVisualizerPluginStore,

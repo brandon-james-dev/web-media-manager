@@ -1,8 +1,9 @@
 /**
  * Metadata provider public surface.
  *
- * The concrete services live in `lib/`; this facade is what the module barrel
- * exports, so `lib` stays beneath `core` and outside the public API.
+ * The concrete services live in `lib/`; this facade lists only what the UI and
+ * other modules may call, so `lib` stays beneath `core` and outside the public
+ * API.
  *
  * @example
  * ```ts
@@ -18,6 +19,3 @@ export {
 } from "@/core/searching/online";
 export { registerBuiltinMetadataProviders } from "../lib/registerBuiltinMetadataProviders";
 export { refreshPluginMetadataProviders } from "../lib/plugin/refreshPluginMetadataProviders";
-export { PluginMetadataService } from "../lib/plugin/PluginMetadataService";
-export { ItunesMetadataService } from "../lib/itunes";
-export { MusicBrainzMetadataService } from "../lib/musicbrainz";

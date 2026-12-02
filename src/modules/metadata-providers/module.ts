@@ -10,5 +10,5 @@ import { defineModule } from "../defineModule";
  */
 export const metadataProvidersModule = defineModule({
   id: "metadata-providers",
-  folders: ["lib"],
+  folders: ["core", "lib"],
 });

@@ -1,3 +1,4 @@
+import type { BuiltinPlugin } from "@/core/plugins";
 import type { PackageFileRecord } from "@/core/ports/packageFiles";
 import type { VisualizerPluginStore } from "@/core/plugins/pluginStore";
 import {
@@ -8,7 +9,6 @@ import {
   type PluginSettingsValues,
   type VisualizerPluginManifest,
 } from "@/core/plugins/contracts";
-import type { VisualizerPluginModule } from "@/core/plugins/contracts/VisualizerPlugin";
 import { coerceSettingsValues, getDefaultSettings } from "./manifest/settings";
 import {
   parsePluginManifestJson,
@@ -44,14 +44,7 @@ export interface PluginManagerOptions {
 }
 
 /** A visualizer that ships with the app rather than as a ZIP. */
-export interface BuiltinPlugin {
-  manifest: VisualizerPluginManifest;
-  /** Already-imported entry module; a built-in needs no blob or transpile. */
-  module?: VisualizerPluginModule;
-  thumbnail?: { bytes: Uint8Array; mimeType: string };
-  /** Bundled asset URL, fetched on demand instead of held in memory. */
-  thumbnailUrl?: string;
-}
+export type { BuiltinPlugin } from "@/core/plugins";
 
 export interface InspectedPlugin {
   manifest: VisualizerPluginManifest;

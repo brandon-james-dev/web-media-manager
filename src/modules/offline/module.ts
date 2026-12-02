@@ -20,7 +20,7 @@ import { setOfflineSongIdSource } from "@/core/offline";
  */
 export const offlineModule = defineModule({
   id: "offline",
-  folders: ["components", "hooks", "lib", "workers"],
+  folders: ["components", "core", "hooks", "lib", "workers"],
   workers: {
     "Offline Download": { run: runOfflineDownload, resume: fromCheckpoint },
   },

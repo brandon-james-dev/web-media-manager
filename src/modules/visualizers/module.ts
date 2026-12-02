@@ -2,7 +2,7 @@ import { defineModule } from "@/modules/defineModule";
 import {
   setBuiltinPluginsProvider,
   setExampleSeederProvider,
-} from "@/modules/plugins";
+} from "@/core/plugins";
 import { BUILTIN_VISUALIZERS } from "./lib/builtin";
 import { ensureExampleVisualizers } from "./lib/seedExampleVisualizers";
 import type { ModuleManifest } from "@/modules/types";
@@ -18,7 +18,7 @@ import type { ModuleManifest } from "@/modules/types";
  */
 export const visualizersModule: ModuleManifest = defineModule({
   id: "visualizers",
-  folders: ["core", "lib", "components", "hooks", "providers"],
+  folders: ["components", "core", "hooks", "i18n", "lib", "providers"],
   register: () => {
     setBuiltinPluginsProvider(() => BUILTIN_VISUALIZERS);
     setExampleSeederProvider(ensureExampleVisualizers);

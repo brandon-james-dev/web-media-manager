@@ -1,42 +1,21 @@
-import type { BuiltinPlugin } from "./PluginManager";
-
 /**
- * Port for the builtin plugin list.
+ * Builtin plugin list and example seeder, bound through `@/core/plugins`.
  *
- * The manager is constructed with the builtins the host ships, but the list
- * belongs to the feature that owns those plugins (visualizers today). The host
- * registers it at bootstrap, so this module never imports a sibling module.
- */
-let builtinPluginsProvider: (() => readonly BuiltinPlugin[]) | null = null;
-
-/** Register the builtin plugin list during bootstrap. */
-export function setBuiltinPluginsProvider(
-  provider: () => readonly BuiltinPlugin[]
-): void {
-  builtinPluginsProvider = provider;
-}
-
-/** The builtin plugins the host ships, or none when nothing is registered. */
-export function getBuiltinPlugins(): readonly BuiltinPlugin[] {
-  return builtinPluginsProvider?.() ?? [];
-}
-
-/**
- * Port for the bundled example plugins.
+ * The ports live in core so the module that owns the builtins (visualizers)
+ * can bind them without importing this module. This file keeps the module's
+ * own import path working.
  *
- * Seeding the examples is the owning feature's job, so the host registers the
- * seeder at bootstrap and this module calls it without importing a sibling.
+ * @example
+ * ```ts
+ * import { getBuiltinPlugins } from "@/modules/plugins";
+ * ```
+ *
+ * @module
  */
-let exampleSeederProvider: (() => Promise<void>) | null = null;
-
-/** Register the example-plugin seeder during bootstrap. */
-export function setExampleSeederProvider(
-  provider: () => Promise<void>
-): void {
-  exampleSeederProvider = provider;
-}
-
-/** Seed the bundled example plugins, if a seeder is registered. */
-export async function runExampleSeeder(): Promise<void> {
-  await exampleSeederProvider?.();
-}
+export {
+  getBuiltinPlugins,
+  runExampleSeeder,
+  setBuiltinPluginsProvider,
+  setExampleSeederProvider,
+} from "@/core/plugins";
+export type { BuiltinPlugin } from "@/core/plugins";
