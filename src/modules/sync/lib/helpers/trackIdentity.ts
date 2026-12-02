@@ -1,4 +1,5 @@
-import type { Song, SyncDevice } from "@/models";
+import type { Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 /**
  * Identity used to decide whether a library song is already on a device.

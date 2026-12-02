@@ -6,7 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Song, SyncDevice, SyncTrack } from "@/models";
+import type { Song } from "@/models";
+import type { SyncDevice, SyncTrack } from "@/modules/sync/models";
 import { SyncContext } from "../hooks/useSync";
 import { commandDispatcher, wmmBus } from "@/events";
 import { getStore } from "@/core/system";

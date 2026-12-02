@@ -1,4 +1,4 @@
-import type { SyncDeviceRecord, SyncDevice } from "@/models";
+import type { SyncDeviceRecord, SyncDevice } from "@/modules/sync/models";
 import { DeviceScanner } from "../../core/DeviceScanner";
 
 import type { DeviceReadProgress } from "../detectors/DeviceDetector";

@@ -1,4 +1,5 @@
-import type { Playlist, SyncDevice, Song } from "@/models";
+import type { Playlist, Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type {
   DbSession,
   ISyncStrategy,

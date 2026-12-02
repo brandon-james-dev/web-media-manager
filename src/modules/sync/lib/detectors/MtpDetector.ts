@@ -1,5 +1,5 @@
 import type { DeviceDetector } from "./DeviceDetector";
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type { UsbDeviceInfo } from "../usb";
 
 export class MtpDetector implements DeviceDetector {

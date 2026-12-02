@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo } from "react";
-import type { Song, SyncDevice } from "@/models";
+import type { Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type { UsbDeviceInfo } from "@/modules/sync/lib";
 
 export interface SyncContextValue {

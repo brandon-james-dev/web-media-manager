@@ -1,4 +1,4 @@
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type { UsbDeviceInfo } from "@/core/contracts/UsbDeviceInfo";
 import { SyncService } from "./SyncService";
 import { mapUsbDevice, USB_DEVICE_FILTERS } from "../lib/usb";

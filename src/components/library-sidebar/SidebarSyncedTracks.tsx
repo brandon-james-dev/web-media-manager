@@ -6,7 +6,7 @@ import { formatBytes } from "@/core/format";
 import { useTranslation } from "@/i18n";
 import { wmmBus } from "@/events";
 import { cn } from "cn";
-import type { SyncTrack } from "@/models";
+import type { SyncTrack } from "@/modules/sync";
 
 interface SidebarSyncedTracksProps {
   deviceId: string;

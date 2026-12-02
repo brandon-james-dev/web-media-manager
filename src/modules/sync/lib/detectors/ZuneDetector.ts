@@ -5,12 +5,7 @@ import {
   Zune,
   ZUNE_VENDOR_ID,
 } from "zunesync-ts";
-import type {
-  SyncDevice,
-  SyncLibrary,
-  SyncPlaylist,
-  SyncTrack,
-} from "@/models";
+import type { SyncDevice, SyncLibrary, SyncPlaylist, SyncTrack } from "@/modules/sync/models";
 import type { DeviceDetector, DeviceReadProgress } from "./DeviceDetector";
 import type { UsbDeviceInfo } from "../usb";
 import { findUsbDevice, WebUsbMtpTransport } from "../zune";

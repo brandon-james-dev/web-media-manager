@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import {
   hasConnectedDevice,
   markDeviceDisconnected,

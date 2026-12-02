@@ -1,4 +1,5 @@
-import type { Playlist, Song, SyncDevice } from "@/models";
+import type { Playlist, Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 /** What happened to one song in a sync run. */
 export interface SyncSongOutcome {

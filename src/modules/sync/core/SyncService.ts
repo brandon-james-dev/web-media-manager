@@ -1,4 +1,5 @@
-import type { Playlist, Song, SyncDevice } from "@/models";
+import type { Playlist, Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type { SyncMusicSource } from "@/core/contracts/sources";
 import { DexieSyncDeviceStore } from "@/modules/sync/lib/DexieSyncDeviceStore";
 import { DeviceScanner } from "./DeviceScanner";

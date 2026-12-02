@@ -1,4 +1,4 @@
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 /**
  * Mark the device with this serial as disconnected, leaving the others alone.

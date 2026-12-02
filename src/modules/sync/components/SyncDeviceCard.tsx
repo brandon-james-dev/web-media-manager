@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "cn";
 
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import { formatBytes } from "@/core/format";
 import { useSync } from "../hooks/useSync";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";

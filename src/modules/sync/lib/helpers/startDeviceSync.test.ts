@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import { startDeviceSync } from "./startDeviceSync";
 
 const device = { id: "zune-120", name: "Zune 120" } as SyncDevice;

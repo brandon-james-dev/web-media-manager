@@ -1,4 +1,4 @@
-import type { SyncDevice, SyncDeviceRecord } from "@/models";
+import type { SyncDevice, SyncDeviceRecord } from "@/modules/sync/models";
 
 export function mapSyncDeviceToRecord(device: SyncDevice): SyncDeviceRecord {
   return {

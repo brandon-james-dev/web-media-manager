@@ -5,13 +5,7 @@ import {
   Itdb,
   writeSysInfo,
 } from "itunesdb-ts";
-import type {
-  SyncArtwork,
-  SyncDevice,
-  SyncLibrary,
-  SyncPlaylist,
-  SyncTrack,
-} from "@/models";
+import type { SyncArtwork, SyncDevice, SyncLibrary, SyncPlaylist, SyncTrack } from "@/modules/sync/models";
 import type { DeviceDetector, DeviceReadProgress } from "./DeviceDetector";
 import { uuidv7 } from "uuidv7";
 import { mapUsbDevice, USB_DEVICE_FILTERS } from "../usb";

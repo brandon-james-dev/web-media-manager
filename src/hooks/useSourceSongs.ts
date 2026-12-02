@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useSync } from "@/modules/sync";
-import type { Song, SyncTrack } from "@/models";
+import type { Song } from "@/models";
+import type { SyncTrack } from "@/modules/sync";
 
 /**
  * Map one on-device track to a `Song` row.

@@ -1,4 +1,4 @@
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 export interface StartDeviceSyncDeps {
   findDevice: (deviceId: string) => SyncDevice | undefined;

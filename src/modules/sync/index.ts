@@ -19,6 +19,8 @@ export {
 } from "./core";
 export type { AddDeviceFn } from "./core";
 
+export * from "./models";
+
 export * from "./components";
 
 export { SyncContext, useDeviceSourceIds, useSync, useSyncUiVisible } from "./hooks/useSync";

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Song, SyncDevice } from "@/models";
+import type { Song } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 /**
  * A Zune does not rebuild its ZMDB as objects arrive: the new tracks only

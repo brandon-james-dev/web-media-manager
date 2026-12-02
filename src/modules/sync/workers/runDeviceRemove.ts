@@ -1,5 +1,5 @@
 import { SyncService } from "@/modules/sync/core/SyncService";
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /** Thrown from the progress callback to stop a run that was cancelled. */

@@ -1,4 +1,4 @@
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 
 /**
  * Serialise the two writers of the device list.

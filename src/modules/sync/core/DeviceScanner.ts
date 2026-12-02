@@ -1,4 +1,4 @@
-import type { SyncDevice } from "@/models";
+import type { SyncDevice } from "@/modules/sync/models";
 import { getDetectors } from "../lib/detectors";
 import type { DeviceReadProgress } from "../lib/detectors/DeviceDetector";
 import { mapUsbDevice, USB_DEVICE_FILTERS } from "../lib/usb";

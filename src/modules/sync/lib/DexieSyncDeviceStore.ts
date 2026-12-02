@@ -1,4 +1,4 @@
-import type { SyncDeviceRecord } from "@/models";
+import type { SyncDeviceRecord } from "@/modules/sync/models";
 import type { SyncMusicSource } from "@/core/contracts/sources";
 import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
