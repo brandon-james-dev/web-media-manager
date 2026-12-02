@@ -57,6 +57,24 @@ function stripComments(source: string): string {
     .replace(/^\s*\/\/.*$/gm, "");
 }
 
+/**
+ * Drops `import type` statements before the folder graph is built.
+ *
+ * A type-only import is erased at compile time, so it cannot create the
+ * runtime cycle this guard exists to prevent. The bus and the dispatcher are
+ * typed against the composed taxonomy in `@/modules/taxonomy` while modules
+ * import the bus, which is only acyclic because that edge is type-only.
+ *
+ * A value import of the same specifier still counts, so the guard keeps
+ * catching real cycles.
+ */
+function stripTypeOnlyImports(source: string): string {
+  return source.replace(
+    /import\s+type\s+[^;]*?from\s+["'][^"']+["'];?/g,
+    ""
+  );
+}
+
 function libSpecifiers(source: string): string[] {
   return [...source.matchAll(/from\s+["'](@\/lib[^"']*)["']/g)].map(
     (match) => match[1]
@@ -179,9 +197,8 @@ describe("architecture", () => {
     const edges = new Map<string, Set<string>>();
     for (const path of walk(SRC)) {
       const from = folderOf(path);
-      const source = stripComments(readFileSync(path, "utf8")).replace(
-        /import\s+type\s+[^;]*?from\s+["'][^"']+["'];?/g,
-        ""
+      const source = stripTypeOnlyImports(
+        stripComments(readFileSync(path, "utf8"))
       );
       for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
         const to = folderOfSpecifier(match[1], path);
@@ -211,5 +228,17 @@ describe("architecture", () => {
 
     for (const node of edges.keys()) visit(node);
     expect(cycles, cycles.join("\n")).toEqual([]);
+  });
+
+  it("counts a value import but not a type-only import", () => {
+    const source = [
+      'import type { WmmCommandName } from "@/modules/taxonomy";',
+      'import { wmmBus } from "@/events";',
+    ].join("\n");
+
+    const kept = stripTypeOnlyImports(source);
+
+    expect(kept).not.toContain("@/modules/taxonomy");
+    expect(kept).toContain("@/events");
   });
 });
