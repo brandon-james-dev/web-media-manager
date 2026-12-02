@@ -174,14 +174,14 @@ Web Media Manager
 │   ├── Package validation and IR compiler
 │   ├── Token runtime and first-paint mirror
 │   ├── Layout renderer and stylesheet builder
-│   ├── Theme widgets (src/components/theme-widgets)
-│   └── Public API (src/core/themes)
+│   ├── Theme widgets (src/modules/themes/components/theme-widgets)
+│   └── Public API (src/modules/themes)
 │
 ├── Lyrics
 │   ├── LRC model (parse, serialize, validate, trim)
 │   ├── Provider strategies (LRCLIB)
 │   ├── Timed lyrics editor
-│   └── Waveform peaks (src/lib/waveform)
+│   └── Waveform peaks (src/modules/lyrics/lib)
 │
 ├── Workers
 │   ├── Job pool
@@ -192,6 +192,78 @@ Web Media Manager
     ├── Secrets
     └── Settings
 ```
+
+### Modules
+
+A feature lives in one vertical slice under `src/modules/<id>/`. The slice mirrors
+the `src` root, so a developer moving into a module finds the same places to put
+code they already know. A module's `index.ts` is its only public API: outside code
+imports `@/modules/<id>` and nothing deeper.
+
+`src/modules/registry.ts` holds `APP_MODULES`, the boot list. Commenting out an
+entry drops that feature for the run — no code deletion, no build flag, no runtime
+toggle to reset.
+
+#### Adding a module
+
+1. **Create the folder.** `src/modules/<id>/`, using only folders that exist at the
+   root of `src`: `assets`, `components`, `core`, `dto`, `events`, `hooks`, `i18n`,
+   `kernel`, `layout`, `lib`, `models`, `pages`, `providers`, `styles`, `workers`.
+   A folder you create but do not declare fails the boundary test, and a name
+   outside that list fails `defineModule` at load.
+
+2. **Declare it** in `src/modules/<id>/module.ts`:
+
+   ```ts
+   import { defineModule } from "@/modules/defineModule";
+
+   export const podcastsModule = defineModule({
+     id: "podcasts",
+     folders: ["components", "core", "hooks", "i18n", "lib"],
+   });
+   ```
+
+   Optional fields, each with a working example in the repo:
+
+   | Field      | Use when                  | Example                                              |
+   | ---------- | ------------------------- | ---------------------------------------------------- |
+   | `tables`   | it adds Dexie tables      | `[{ name: "podcastEpisodes", schema: "songId, publishedAt" }]` |
+   | `workers`  | it owns job bodies        | `syncModule` — `{ "Device Sync": { run, resume: fromCheckpoint } }` |
+   | `register` | it binds ports at boot    | `syncModule` — `setSyncServiceFactory(...)`           |
+
+3. **Add the public API** at `src/modules/<id>/index.ts`. `lib` must not appear
+   here. A lib-only module gets a curated `core/index.ts` facade and does
+   `export * from "./core"`; list the specific names, because a wholesale
+   `export * from "../lib"` fails the curated-surface test. Core calling into lib
+   internally is fine.
+
+4. **Add i18n** only if the module owns a namespace: `src/modules/<id>/i18n/`
+   with `resources.ts`, `en-US.ts`, `es-MX.csv` and `index.ts`. Then add three
+   spreads in `src/i18n/moduleResources.ts` (`MODULE_RESOURCE_DESCRIPTORS`,
+   `MODULE_EN_US_TEXT`, `MODULE_I18N_NAMESPACES`) and run `npm run i18n:sync`.
+   Module i18n files must import descriptors relatively
+   (`../../../i18n/resources/descriptors`) because the sync script runs through
+   jiti, which does not resolve `@/`.
+
+5. **Add events** only if it has commands or events:
+   `src/modules/<id>/events/index.ts` exporting `<ID>_COMMANDS` / `<ID>_EVENTS`
+   as `as const`, then spread them in `src/modules/taxonomy.ts`. The name unions
+   and payload maps derive automatically.
+
+6. **Register it** by adding one line to `APP_MODULES` in
+   `src/modules/registry.ts`.
+
+7. **Verify** with `npx tsc -b && npm test && npm run lint && npm run build`.
+   `src/modules/modules.test.ts` and `src/architecture.test.ts` catch undeclared
+   folders, a missing `index.ts`, cross-module deep imports, `lib` in a barrel,
+   wholesale lib re-exports and folder cycles.
+
+Two things not to do: infrastructure is not a module (`persistence`, `sources` and
+`metadata` stay in `src/lib`, because sources and metadata are core to the
+application and the kernel sits around those boundaries), and
+`registerAppModules()` must stay at the top of bootstrap —
+`src/bootstrapOrder.test.ts` pins it before `registerBrowserStoreProvider()`,
+because the store provider opens Dexie and a late `registerDbTables()` throws.
 
 ## Current Development Status
 
@@ -296,7 +368,7 @@ Palette, font and color scheme tokens with a localStorage first-paint mirror
 Layout renderer for desktop, tablet, mobile and TV layouts
 Stylesheet builder for button, slider and panel styles and their states
 18 theme widgets, each a definition.ts plus a component
-Widgets built only on the src/core/themes public API (guard test enforced)
+Widgets built only on the src/modules/themes public API (guard test enforced)
 Example themes: Classic Blue (desktop), Tonal (desktop + mobile), Sage (palette only)
 ```
 
