@@ -20,7 +20,7 @@ import { ArrowDownAZ, ArrowUpAZ, GalleryHorizontal, Grid2x2, Volume2, X } from "
 import { useIsCompact, useIsPhoneLandscape } from "@/hooks/useIsMobile";
 import { formatTrackDuration } from "@/core/format";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
-import { buildLetterIndex, scrollListToIndex } from "@/core/ui";
+import { buildAlphabet, buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { wmmBus } from "@/events";
 import { TanstackSongTable } from "@/components/song-table";
 import { TrackItem } from "@/components/track-item";
@@ -35,7 +35,7 @@ import { useTranslation } from "@/i18n";
 
 export function Albums() {
   //#region State
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const isCompact = useIsCompact();
   const isPhoneLandscape = useIsPhoneLandscape();
   const [flippedIndex, setFlippedIndex] = useState<number | null>(null);
@@ -121,6 +121,10 @@ export function Albums() {
     [albums, sortField],
   );
   const availableLetters = useMemo(() => new Set(letterIndex.keys()), [letterIndex]);
+  const alphabet = useMemo(
+    () => buildAlphabet(letterIndex.keys(), language),
+    [letterIndex, language]
+  );
 
   const coverFlowItems = useMemo<CoverFlowItem[]>(
     () =>
@@ -369,6 +373,9 @@ export function Albums() {
           </ScrollArea>
           <AlphabetScrubber
             availableLetters={availableLetters}
+            letters={alphabet}
+            letterIndex={letterIndex}
+            itemCount={albums.length}
             className={isCompact ? "right-0" : "right-3"}
             autoHide={isCompact}
             hoverOnly={!isCompact}

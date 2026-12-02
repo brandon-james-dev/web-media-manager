@@ -9,7 +9,7 @@ import { TrackItem } from "@/components/track-item";
 import { DraggableTrack } from "@/components/library-sidebar";
 import { ItemGroup } from "@/components/ui/item";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
-import { buildLetterIndex, scrollListToIndex } from "@/core/ui";
+import { buildAlphabet, buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { useIsCompact } from "@/hooks/useIsMobile";
 import { getStore } from "@/core/system";
 import { wmmBus } from "@/events";
@@ -25,7 +25,7 @@ import type { MainContext } from "./MainLayout";
 
 export function Songs() {
   //#region State
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [musicSources, setMusicSources] = useState<MusicSource[]>([]);
   const [selectedSongIds, setSelectedSongIds] = useState<string[]>([]);
   const [isEditMultiple, setIsEditMultiple] = useState<boolean>(false);
@@ -67,6 +67,10 @@ export function Songs() {
       })
     );
   }, [visibleSongs, sort, songSort]);
+  const alphabet = useMemo(
+    () => buildAlphabet(letterIndex.keys(), language),
+    [letterIndex, language]
+  );
 
   // Highlight the row of the currently playing song in the mobile list.
   useEffect(() => {
@@ -279,6 +283,9 @@ export function Songs() {
             {letterIndex.size > 0 && (
               <AlphabetScrubber
                 availableLetters={new Set(letterIndex.keys())}
+                letters={alphabet}
+                letterIndex={letterIndex}
+                itemCount={visibleSongs.length}
                 className={isCompact ? "right-0" : "right-3"}
                 autoHide={isCompact}
                 hoverOnly={!isCompact}

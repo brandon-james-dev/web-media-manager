@@ -16,8 +16,11 @@
 export type { NowPlayingUiState, NowPlayingUiStore } from "./nowPlayingUi";
 export { ALPHABET_LETTERS } from "./alphabet";
 export {
+  alphabetForLocale,
+  buildAlphabet,
   buildLetterIndex,
   firstLetter,
+  letterForPosition,
   scrollListToIndex,
 } from "./alphabet";
 export {

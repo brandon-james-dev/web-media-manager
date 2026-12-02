@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
-import { buildLetterIndex, scrollListToIndex } from "@/core/ui";
+import { buildAlphabet, buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { useShufflePlay, useSourceSongs, useSongs } from "@/hooks";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useOutletContext } from "react-router";
@@ -46,7 +46,7 @@ const ALL_ARTISTS = "__all_artists__";
  */
 export function Artists() {
   //#region State
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { filteredSongs } = useSongs();
   const { setQuery } = useSongs();
   const { setSort, activeMode, selectedSourceIds } =
@@ -201,6 +201,10 @@ export function Artists() {
     () => new Set(artistLetterIndex.keys()),
     [artistLetterIndex]
   );
+  const artistAlphabet = useMemo(
+    () => buildAlphabet(artistLetterIndex.keys(), language),
+    [artistLetterIndex, language]
+  );
 
   // All Artists groups albums under each artist (in the list's A–Z / Z–A
   // order) so a sticky artist header can label them; a single artist needs
@@ -227,6 +231,10 @@ export function Artists() {
   const groupLetters = useMemo(
     () => new Set(groupLetterIndex.keys()),
     [groupLetterIndex]
+  );
+  const groupAlphabet = useMemo(
+    () => buildAlphabet(groupLetterIndex.keys(), language),
+    [groupLetterIndex, language]
   );
 
   /**
@@ -478,6 +486,9 @@ export function Artists() {
           {artistLetterIndex.size > 0 && (
             <AlphabetScrubber
               availableLetters={artistLetters}
+              letters={artistAlphabet}
+              letterIndex={artistLetterIndex}
+              itemCount={orderedArtists.length + 1}
               reversed={sortDesc}
               autoHide={isCompact}
               hoverOnly={!isCompact}
@@ -621,6 +632,9 @@ export function Artists() {
           {isAllArtists && groupLetterIndex.size > 0 && (
             <AlphabetScrubber
               availableLetters={groupLetters}
+              letters={groupAlphabet}
+              letterIndex={groupLetterIndex}
+              itemCount={albumGroups.length}
               reversed={sortDesc}
               className={isCompact ? "right-0" : "right-3"}
               autoHide={isCompact}
