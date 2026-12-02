@@ -135,6 +135,26 @@ describe("module boundaries", () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
+  it("gives every module core its own files, not a lib pass-through", () => {
+    const violations: string[] = [];
+
+    for (const id of foldersOf(MODULES)) {
+      const facade = join(MODULES, id, "core", "index.ts");
+      if (!existsSync(facade)) continue;
+      const source = readFileSync(facade, "utf8");
+      const ownFiles = specifiersOf(source).filter((specifier) =>
+        specifier.startsWith("./")
+      );
+      if (ownFiles.length === 0) {
+        violations.push(
+          `${relative(SRC, facade)} exports only from lib (add core/<method>.ts files)`
+        );
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
     it("declares every folder a module owns on disk", () => {
     const violations: string[] = [];
 

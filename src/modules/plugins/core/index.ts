@@ -1,11 +1,12 @@
 /**
  * Plugin public surface.
  *
- * The implementation lives in `lib/`; this facade lists only what the UI and
- * other modules may call, so `lib` stays beneath `core` and outside the public
- * API. The portable contract and port surface stays in `@/core/plugins`, so
- * core lib code (sources, persistence, metadata) reads plugins without
- * depending on this module.
+ * Each public method has its own file here, so a developer browsing `core/`
+ * finds every command without reading `lib/`. The implementation stays in
+ * `lib/`; these files are the surface the UI and other modules may call. The
+ * portable contract and port surface stays in `@/core/plugins`, so core lib
+ * code (sources, persistence, metadata) reads plugins without depending on
+ * this module.
  *
  * @example
  * ```ts
@@ -14,17 +15,15 @@
  *
  * @module
  */
-export {
-  getBuiltinPlugins,
-  getPluginManager,
-  initializePlugins,
-} from "../lib";
-export { DexiePackageFileStore } from "../lib/DexiePackageFileStore";
+export { DexiePackageFileStore } from "./DexiePackageFileStore";
+export { getBuiltinPlugins } from "./getBuiltinPlugins";
+export type { BuiltinPlugin } from "./getBuiltinPlugins";
+export { getPluginManager } from "./getPluginManager";
+export { initializePlugins } from "./initializePlugins";
 export type {
-  BuiltinPlugin,
   InspectedPlugin,
   InstallPluginOptions,
   InstallPluginResult,
   ManifestValidationResult,
   PluginManagerOptions,
-} from "../lib";
+} from "./initializePlugins";

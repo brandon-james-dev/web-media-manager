@@ -1,9 +1,9 @@
 /**
  * Metadata provider public surface.
  *
- * The concrete services live in `lib/`; this facade lists only what the UI and
- * other modules may call, so `lib` stays beneath `core` and outside the public
- * API.
+ * Each public method has its own file here, so a developer browsing `core/`
+ * finds every command without reading `lib/`. The concrete services stay in
+ * `lib/`; these files are the surface the UI and other modules may call.
  *
  * @example
  * ```ts
@@ -12,10 +12,10 @@
  *
  * @module
  */
-export {
-  lookupMetadataOnline,
-  type IOnlineMetadata,
-  type MetadataProvider,
-} from "@/core/searching/online";
-export { registerBuiltinMetadataProviders } from "../lib/registerBuiltinMetadataProviders";
-export { refreshPluginMetadataProviders } from "../lib/plugin/refreshPluginMetadataProviders";
+export { lookupMetadataOnline } from "./lookupMetadataOnline";
+export type {
+  IOnlineMetadata,
+  MetadataProvider,
+} from "./lookupMetadataOnline";
+export { refreshPluginMetadataProviders } from "./refreshPluginMetadataProviders";
+export { registerBuiltinMetadataProviders } from "./registerBuiltinMetadataProviders";
