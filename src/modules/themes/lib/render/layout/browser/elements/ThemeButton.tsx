@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useTranslation } from "@/i18n";
 import type { WmmResourceKey } from "@/i18n";
 import { wmmBus } from "@/events";
-import type { WmmCommandName, WmmCommandPayload } from "@/events";
+import type { WmmCommandName, WmmCommandPayload } from "@/modules/taxonomy";
 import type { IconName } from "@/modules/themes/core/componentModel/iconNames";
 import { attrRef, attrString } from "@/modules/themes/core/componentModel/attributes";
 import { buildCommandPayload } from "../../commandPayload";

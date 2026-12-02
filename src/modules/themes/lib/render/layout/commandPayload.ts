@@ -1,5 +1,5 @@
-import { WMM_THEME_COMMANDS } from "@/events/taxonomy";
-import type { WmmCommandName } from "@/events/taxonomy";
+import { WMM_THEME_COMMANDS } from "@/modules/taxonomy";
+import type { WmmCommandName } from "@/modules/taxonomy";
 
 /**
  * The payload a theme button sends with its command: the parsed parameter

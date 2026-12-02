@@ -47,7 +47,7 @@ export type WmmDomain =
  * Single source of truth — the key is the name, the value is its payload type
  * (`undefined` when the command carries no payload).
  */
-export const WMM_COMMANDS = {
+export const APP_COMMANDS = {
   // playback
   "wmm.playback.playpause": undefined,
   "wmm.playback.next": undefined,
@@ -92,15 +92,6 @@ export const WMM_COMMANDS = {
   // playlists
   "wmm.playlists.save": undefined,
   "wmm.playlists.addSong": {} as { songId: string },
-  // sync
-  "wmm.sync.start": undefined,
-  "wmm.sync.addDevice": undefined,
-  "wmm.sync.refreshDevices": undefined,
-  "wmm.sync.sync": {} as { deviceId: string },
-  "wmm.sync.clearQueue": undefined,
-  "wmm.sync.removeTracks": {} as { deviceId: string; trackIds: number[] },
-  "wmm.sync.queueSongs": {} as { songIds: string[] },
-  "wmm.sync.dequeueSongs": {} as { songIds: string[] },
   // ui
   "wmm.ui.openSettings": undefined,
   "wmm.ui.openShortcuts": undefined,
@@ -118,12 +109,12 @@ export const WMM_COMMANDS = {
   "wmm.visualizer.openSettings": undefined,
 } as const;
 
-/** Command names (derived). */
-export type WmmCommandName = keyof typeof WMM_COMMANDS;
+/** App-inherent command names (derived). Modules add theirs in `modules/taxonomy`. */
+export type AppCommandName = keyof typeof APP_COMMANDS;
 
-/** Payload for a command (derived; `undefined` when the command carries none). */
-export type WmmCommandPayload = {
-  [N in WmmCommandName]: (typeof WMM_COMMANDS)[N];
+/** Payload for an app-inherent command. */
+export type AppCommandPayload = {
+  [N in AppCommandName]: (typeof APP_COMMANDS)[N];
 };
 
 // ---------------------------------------------------------------- events
@@ -131,7 +122,7 @@ export type WmmCommandPayload = {
  * Events: things the app emits to report state changes.
  * Single source of truth — key is the name, value is its payload type.
  */
-export const WMM_EVENTS = {
+export const APP_EVENTS = {
   // playback state
   "wmm.playback.started": {} as { songId: string; positionSeconds?: number },
   "wmm.playback.paused": {} as { songId: string },
@@ -188,11 +179,6 @@ export const WMM_EVENTS = {
     songId: string;
     toIndex: number;
   },
-  // sync
-  "wmm.sync.queued": {} as { songIds: string[] },
-  "wmm.sync.dequeued": {} as { songIds: string[] },
-  "wmm.sync.deviceAdded": {} as { deviceId: string },
-  "wmm.sync.syncCompleted": {} as { deviceId: string },
   // ui
   "wmm.ui.selectionChanged": {} as { songIds: string[] },
   "wmm.ui.viewChanged": {} as { view: string },
@@ -206,11 +192,11 @@ export const WMM_EVENTS = {
 } as const;
 
 /** Event names (derived). */
-export type WmmEventName = keyof typeof WMM_EVENTS;
+export type AppEventName = keyof typeof APP_EVENTS;
 
-/** Payload for an event (derived; `undefined` when the event carries none). */
-export type WmmEventPayload = {
-  [N in WmmEventName]: (typeof WMM_EVENTS)[N];
+/** Payload for an app-inherent event. */
+export type AppEventPayload = {
+  [N in AppEventName]: (typeof APP_EVENTS)[N];
 };
 
 // -------------------------------------------------------- theme commands
@@ -251,7 +237,7 @@ export interface WmmThemeCommand {
  * stays small and each entry states what its parameter may be.
  */
 export const WMM_THEME_COMMANDS: Readonly<
-  Partial<Record<WmmCommandName, WmmThemeCommand>>
+  Partial<Record<string, WmmThemeCommand>>
 > = {
   "wmm.playback.playpause": {},
   "wmm.playback.next": {},
@@ -284,32 +270,24 @@ export const WMM_THEME_COMMANDS: Readonly<
 
 // ------------------------------------------------------------- envelope
 /** A command issued from a user gesture / config binding. */
-export interface WmmCommand<C extends WmmCommandName = WmmCommandName> {
+export interface WmmCommand<C extends string = AppCommandName> {
   kind: "command";
   name: C;
-  payload?: WmmCommandPayload[C];
+  payload?: unknown;
 }
 
 /** An event emitted by the app. */
-export interface WmmEvent<E extends WmmEventName = WmmEventName> {
+export interface WmmEvent<E extends string = AppEventName> {
   kind: "event";
   name: E;
-  payload?: WmmEventPayload[E];
+  payload?: unknown;
 }
 
 /** The unified message carried on the WmmBus. */
-export type WmmMessage = WmmCommand | WmmEvent;
+export type WmmMessage = WmmCommand<string> | WmmEvent<string>;
 
-/** All known command/event names that a UI config may bind to (derived). */
-export const WMM_COMMAND_NAMES = Object.keys(WMM_COMMANDS) as WmmCommandName[];
-export const WMM_EVENT_NAMES = Object.keys(WMM_EVENTS) as WmmEventName[];
+/** App-inherent command names, for the composed registry to merge. */
+export const APP_COMMAND_NAMES = Object.keys(APP_COMMANDS) as AppCommandName[];
 
-/** Type guard: is a name a known command? (used for config/gesture validation) */
-export function isWmmCommand(name: string): name is WmmCommandName {
-  return (WMM_COMMAND_NAMES as readonly string[]).includes(name);
-}
-
-/** Type guard: is a name a known event? */
-export function isWmmEvent(name: string): name is WmmEventName {
-  return (WMM_EVENT_NAMES as readonly string[]).includes(name);
-}
+/** App-inherent event names, for the composed registry to merge. */
+export const APP_EVENT_NAMES = Object.keys(APP_EVENTS) as AppEventName[];

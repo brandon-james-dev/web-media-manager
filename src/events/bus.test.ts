@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
+import "@/modules/taxonomy";
 import { wmmBus } from "./bus";
 
 /**

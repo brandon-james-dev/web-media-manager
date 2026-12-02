@@ -179,9 +179,11 @@ describe("architecture", () => {
     const edges = new Map<string, Set<string>>();
     for (const path of walk(SRC)) {
       const from = folderOf(path);
-      for (const match of stripComments(readFileSync(path, "utf8")).matchAll(
-        /from\s+["']([^"']+)["']/g
-      )) {
+      const source = stripComments(readFileSync(path, "utf8")).replace(
+        /import\s+type\s+[^;]*?from\s+["'][^"']+["'];?/g,
+        ""
+      );
+      for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
         const to = folderOfSpecifier(match[1], path);
         if (!to || to === from) continue;
         if (!edges.has(from)) edges.set(from, new Set());

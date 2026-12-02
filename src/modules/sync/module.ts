@@ -19,7 +19,7 @@ import { runDeviceSync } from "./workers/runDeviceSync";
  */
 export const syncModule = defineModule({
   id: "sync",
-  folders: ["components", "core", "hooks", "i18n", "lib", "providers", "workers"],
+  folders: ["components", "core", "events", "hooks", "i18n", "lib", "providers", "workers"],
   workers: {
     "Device Sync": { run: runDeviceSync, resume: fromCheckpoint },
     "Device Remove": { run: runDeviceRemove, resume: fromCheckpoint },

@@ -1,17 +1,31 @@
 import { Subject, filter, map, type Observable } from "rxjs";
+import { APP_COMMAND_NAMES, APP_EVENT_NAMES, type WmmMessage } from "./taxonomy";
 import type {
   WmmCommandName,
   WmmCommandPayload,
   WmmEventName,
   WmmEventPayload,
-  WmmMessage,
-} from "./taxonomy";
-import {
-  isWmmCommand,
-  isWmmEvent,
-  WMM_COMMAND_NAMES,
-  WMM_EVENT_NAMES,
-} from "./taxonomy";
+} from "@/modules/taxonomy";
+
+/**
+ * The valid names, registered once by the composed taxonomy.
+ *
+ * The bus cannot import the composed registry at runtime: modules import the
+ * bus, so that would close a folder cycle. The registry therefore calls
+ * `registerTaxonomyNames` when it loads, and the bus validates against these
+ * sets. Until it does, no name is valid.
+ */
+let commandNames: ReadonlySet<string> = new Set(APP_COMMAND_NAMES);
+let eventNames: ReadonlySet<string> = new Set(APP_EVENT_NAMES);
+
+/** Register the composed name sets. Called by `@/modules/taxonomy`. */
+export function registerTaxonomyNames(
+  commands: readonly string[],
+  events: readonly string[]
+): void {
+  commandNames = new Set(commands);
+  eventNames = new Set(events);
+}
 
 /**
  * WMM application bus.
@@ -44,7 +58,7 @@ class WmmBus {
     name: C,
     payload?: WmmCommandPayload[C]
   ): boolean {
-    if (!isWmmCommand(name)) return false;
+    if (!commandNames.has(name)) return false;
 
     this.messages.next({
       kind: "command",
@@ -62,7 +76,7 @@ class WmmBus {
     name: E,
     payload?: WmmEventPayload[E]
   ): boolean {
-    if (!isWmmEvent(name)) return false;
+    if (!eventNames.has(name)) return false;
 
     this.messages.next({
       kind: "event",
@@ -134,5 +148,12 @@ class WmmBus {
 /** Singleton app bus. */
 export const wmmBus = new WmmBus();
 
-/** List names currently known (for debug/validation surfaces). */
-export { WMM_COMMAND_NAMES, WMM_EVENT_NAMES, isWmmCommand, isWmmEvent };
+/** The names currently registered (for debug/validation surfaces). */
+export function knownCommandNames(): string[] {
+  return [...commandNames];
+}
+
+/** The event names currently registered. */
+export function knownEventNames(): string[] {
+  return [...eventNames];
+}

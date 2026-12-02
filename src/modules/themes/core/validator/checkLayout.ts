@@ -1,5 +1,5 @@
-import { WMM_THEME_COMMANDS } from "@/events/taxonomy";
-import type { WmmCommandName } from "@/events/taxonomy";
+import { WMM_THEME_COMMANDS } from "@/modules/taxonomy";
+import type { WmmCommandName } from "@/modules/taxonomy";
 import { ElementCategory, LAYOUT_ELEMENTS } from "@/modules/themes/core/componentModel";
 import { IssueSeverity } from "@/modules/themes/core/issues";
 import type { ThemeIssue } from "@/modules/themes/core/issues";

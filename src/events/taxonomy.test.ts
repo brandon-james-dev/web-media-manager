@@ -7,7 +7,7 @@ import {
   WMM_THEME_COMMANDS,
   isWmmCommand,
   isWmmEvent,
-} from "./taxonomy";
+} from "@/modules/taxonomy";
 
 describe("taxonomy", () => {
   it("derives the command name list exactly from the command record", () => {

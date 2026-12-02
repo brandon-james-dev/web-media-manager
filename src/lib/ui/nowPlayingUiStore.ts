@@ -1,4 +1,4 @@
-import type { WmmEventName, WmmEventPayload } from "@/events";
+import type { WmmEventName, WmmEventPayload } from "@/modules/taxonomy";
 import { wmmBus } from "@/events";
 import type { NowPlayingUiState, NowPlayingUiStore } from "@/core/ui";
 

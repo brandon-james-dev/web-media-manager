@@ -1,4 +1,4 @@
-import type { WmmCommandName, WmmCommandPayload } from "./taxonomy";
+import type { WmmCommandName, WmmCommandPayload } from "@/modules/taxonomy";
 import { wmmBus } from "./bus";
 
 /**
@@ -78,7 +78,10 @@ export const commandDispatcher = new CommandDispatcher();
 export function connectCommandDispatch(): () => void {
   const sub = wmmBus.messages$.subscribe((msg) => {
     if (msg.kind === "command") {
-      commandDispatcher.invoke(msg.name, msg.payload);
+      commandDispatcher.invoke(
+        msg.name as WmmCommandName,
+        msg.payload as never
+      );
     }
   });
   return () => sub.unsubscribe();

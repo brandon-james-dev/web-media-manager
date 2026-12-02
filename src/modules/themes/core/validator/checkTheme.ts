@@ -1,5 +1,5 @@
-import { WMM_THEME_COMMANDS } from "@/events/taxonomy";
-import type { WmmCommandName } from "@/events/taxonomy";
+import { WMM_THEME_COMMANDS } from "@/modules/taxonomy";
+import type { WmmCommandName } from "@/modules/taxonomy";
 import {
   ICON_NAMES,
   PALETTE_SLOTS,
