@@ -16,9 +16,6 @@
 export {
   allMusicSourceStrategies,
   musicSourceStrategies,
-  refreshPluginSourceStrategies,
-  removeSourcesForPlugin,
-  resyncAllSources,
 } from "@/lib/sources";
 export type {
   IMusicSourceStrategy,
@@ -26,3 +23,6 @@ export type {
   MusicSourceProbe,
   RegisteredPluginSource,
 } from "@/lib/sources";
+export { resyncAllSources } from "./resyncAllSources";
+export { refreshPluginSourceStrategies } from "./refreshPluginSourceStrategies";
+export { removeSourcesForPlugin } from "./removeSourcesForPlugin";

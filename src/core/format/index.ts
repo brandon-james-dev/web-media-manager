@@ -11,8 +11,8 @@
  *
  * @module
  */
-export { formatBytes } from "@/lib/format/formatBytes";
+export { formatBytes } from "./formatBytes";
 export {
   formatTrackDuration,
   type DurationUnit,
-} from "@/lib/format/formatTrackDuration";
+} from "./formatTrackDuration";

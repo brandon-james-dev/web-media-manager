@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -149,6 +149,31 @@ describe("architecture", () => {
       violations,
       `Only the platform binding set names registerBrowser* bindings.\n${violations.join("\n")}`
     ).toEqual([]);
+  });
+
+  it("gives every core folder its own implementation files", () => {
+    const violations: string[] = [];
+    const core = join(SRC, "core");
+
+    for (const folder of readdirSync(core)) {
+      const dir = join(core, folder);
+      if (!statSync(dir).isDirectory()) continue;
+      const barrel = join(dir, "index.ts");
+      if (!existsSync(barrel)) continue;
+      const own = readdirSync(dir).filter(
+        (entry) =>
+          entry !== "index.ts" &&
+          /\.tsx?$/.test(entry) &&
+          !/\.test\.tsx?$/.test(entry)
+      );
+      if (own.length === 0) {
+        violations.push(
+          `${relative(SRC, barrel)} exports only from lib (add core/${folder}/<method>.ts files)`
+        );
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
   });
 
   it("keeps src/lib free of app component imports", () => {

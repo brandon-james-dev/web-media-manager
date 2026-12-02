@@ -9,7 +9,7 @@ import type {
 import { getPluginManager } from "@/modules/plugins";
 import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refreshPluginLyricsProviders";
 import { refreshPluginMetadataProviders } from "@/modules/metadata-providers";
-import { refreshPluginSourceStrategies, removeSourcesForPlugin } from "@/lib/sources";
+import { refreshPluginSourceStrategies, removeSourcesForPlugin } from "@/core/sources";
 import {
   clearPluginSettingSecrets,
   setPluginSettingSecret,

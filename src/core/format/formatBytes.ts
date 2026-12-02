@@ -1,3 +1,12 @@
+/**
+ * Format a byte count as `B`, `KB`, `MB`, `GB` or `TB`, one decimal place
+ * above bytes.
+ *
+ * @example
+ * ```ts
+ * formatBytes(1536); // "1.5 KB"
+ * ```
+ */
 export function formatBytes(bytes: number): string {
   const units = ["B", "KB", "MB", "GB", "TB"];
 

@@ -9,7 +9,7 @@ import { TrackItem } from "@/components/track-item";
 import { DraggableTrack } from "@/components/library-sidebar";
 import { ItemGroup } from "@/components/ui/item";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
-import { buildLetterIndex, scrollListToIndex } from "@/lib/alphabet";
+import { buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { useIsCompact } from "@/hooks/useIsMobile";
 import { getStore } from "@/core/system";
 import { wmmBus } from "@/events";

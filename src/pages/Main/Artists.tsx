@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
-import { buildLetterIndex, scrollListToIndex } from "@/lib/alphabet";
+import { buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { useShufflePlay, useSourceSongs, useSongs } from "@/hooks";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useOutletContext } from "react-router";

@@ -1,6 +1,6 @@
 import { getSourcesStore, getStore } from "@/core/ports";
 import { deleteHiddenTracksForSource } from "@/lib/hidden-songs";
-import { deletePluginSourceSecret } from "./PluginSourceStrategy";
+import { deletePluginSourceSecret } from "@/lib/sources/plugin/PluginSourceStrategy";
 
 /**
  * Delete every music source a plugin contributed, with its songs.

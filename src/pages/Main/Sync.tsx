@@ -13,7 +13,7 @@ import { cn } from "cn";
 import { SidebarSyncedTracks, SidebarSyncQueue } from "@/components/library-sidebar";
 import { OfflineCell } from "@/modules/offline";
 import { SongSearchPanel } from "@/components/song-search";
-import { formatBytes } from "@/lib/format";
+import { formatBytes } from "@/core/format";
 import { songIdentity, trackIdentity } from "@/modules/sync/lib/helpers";
 import { hasConnectedDevice } from "@/modules/sync/lib/helpers/markDeviceDisconnected";
 import { wmmBus } from "@/events";

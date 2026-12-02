@@ -3,7 +3,7 @@ import { getPluginManager } from "@/core/plugins";
 import {
   setPluginSourceProviders,
   type RegisteredPluginSource,
-} from "./pluginSourceRegistry";
+} from "@/lib/sources/plugin/pluginSourceRegistry";
 
 /**
  * Reconciles the plugin source registry with the installed plugins.

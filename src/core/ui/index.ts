@@ -14,7 +14,12 @@
  * @module
  */
 export type { NowPlayingUiState, NowPlayingUiStore } from "./nowPlayingUi";
-export { ALPHABET_LETTERS } from "@/lib/alphabet";
+export { ALPHABET_LETTERS } from "./alphabet";
+export {
+  buildLetterIndex,
+  firstLetter,
+  scrollListToIndex,
+} from "./alphabet";
 export {
   getShortcuts,
   handleKey,

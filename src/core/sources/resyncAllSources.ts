@@ -1,5 +1,5 @@
 import { getSourcesStore } from "@/core/ports";
-import { getStrategyForSource } from "./config";
+import { getStrategyForSource } from "@/lib/sources/config";
 
 /**
  * Enqueue a resync (Bulk Import) run for every configured music source.
@@ -11,6 +11,11 @@ import { getStrategyForSource } from "./config";
  * payload (config/credentials for remote kinds). Sources whose strategy
  * can't sync (returns null) are skipped. Sources named in
  * `skipSourceIds` (an import was just restored for them) are not synced twice.
+ *
+ * @example
+ * ```ts
+ * await resyncAllSources(restored);
+ * ```
  */
 export async function resyncAllSources(
   skipSourceIds: ReadonlySet<string> = new Set()

@@ -20,7 +20,7 @@ vi.mock("@/core/ports", () => ({
   getSourcesStore: () => ({ getSources: async () => sources }),
 }));
 
-vi.mock("./index", () => ({
+vi.mock("@/lib/sources", () => ({
   allMusicSourceStrategies: [
     {
       kind: "sync",
@@ -41,7 +41,7 @@ vi.mock("./index", () => ({
   ],
 }));
 
-const { resyncAllSources } = await import("./resync");
+const { resyncAllSources } = await import("./resyncAllSources");
 
 describe("resyncAllSources", () => {
   it("keeps resyncing other sources when one device is unplugged", async () => {

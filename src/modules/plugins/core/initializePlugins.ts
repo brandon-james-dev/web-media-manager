@@ -11,7 +11,7 @@ import { refreshPluginLyricsProviders } from "@/lib/lyrics-providers/plugin/refr
 import { registerBuiltinLyricsProviders } from "@/lib/lyrics-providers/registerBuiltinLyricsProviders";
 import { refreshPluginMetadataProviders } from "@/modules/metadata-providers";
 import { registerBuiltinMetadataProviders } from "@/modules/metadata-providers";
-import { refreshPluginSourceStrategies } from "@/lib/sources";
+import { refreshPluginSourceStrategies } from "@/core/sources";
 
 /**
  * Brings the plugin host up after the store providers are registered.

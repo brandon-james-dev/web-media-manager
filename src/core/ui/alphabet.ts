@@ -1,3 +1,4 @@
+/** Every index letter a list can bucket under: `#` then A–Z. */
 export const ALPHABET_LETTERS = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
 /** Index letter of a string: A-Z (diacritics folded) or "#" for anything else. */
@@ -23,6 +24,11 @@ export function buildLetterIndex(
  * Scroll a ScrollArea so the item at `index` of `count` uniform items is at
  * the top. Proportional rather than per-element so it also works for
  * virtualized lists and multi-column grids.
+ *
+ * @example
+ * ```ts
+ * scrollListToIndex(gridRef.current, letterIndex.get("M") ?? 0, albums.length);
+ * ```
  */
 export function scrollListToIndex(
   root: HTMLElement | null,
