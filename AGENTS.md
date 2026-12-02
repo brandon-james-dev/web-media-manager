@@ -22,6 +22,7 @@ npx tsc -b             # typecheck only, project references
 npm test               # vitest run (124 files, node environment)
 npx vitest run src/core/contracts/combine.test.ts   # single file
 npm run i18n:sync      # regenerate locale CSVs from the resource registry
+npm run new:module     # scaffold a module slice (see README)
 npm run build:plugins  # pack examples/visualizers -> public/plugins
 npm run build:themes   # pack examples/themes -> public/themes
 ```

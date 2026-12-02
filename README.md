@@ -207,6 +207,19 @@ namespace, so a commented-out line leaves no unused import behind.
 
 #### Adding a module
 
+Scaffold it first:
+
+```bash
+npm run new:module podcasts                      # module.ts, index.ts, both registry lines
+npm run new:module podcasts core,components      # also create and declare folders
+npm run new:module -- podcasts --plan            # print the plan, write nothing
+```
+
+The script refuses an id that already exists, rejects a folder a module may not
+own, and writes only what the boundary tests require, so the result passes
+`npx tsc -b && npm test && npm run lint` immediately. The steps below are what it
+writes, and what to do by hand when a module needs more.
+
 1. **Create the folder.** `src/modules/<id>/`, using only folders that exist at the
    root of `src`: `assets`, `components`, `core`, `dto`, `events`, `hooks`, `i18n`,
    `kernel`, `layout`, `lib`, `models`, `pages`, `providers`, `styles`, `workers`.
