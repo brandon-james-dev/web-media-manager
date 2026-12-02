@@ -1,9 +1,10 @@
 /**
  * Offline audio public surface.
  *
- * Each public method has its own file here, so a developer browsing `core/`
- * finds every command without reading `lib/`. The implementation stays in
- * `lib/`; these files are the surface the UI and other modules may call.
+ * Each public method has its own file here holding the implementation, so a
+ * developer browsing `core/` reads the code without opening `lib/`. `lib/`
+ * keeps only the platform bindings these methods call: the Dexie audio store
+ * and the worker job body.
  *
  * @example
  * ```ts
@@ -13,6 +14,7 @@
  * @module
  */
 export { albumOfflineBatchId } from "./albumOfflineBatchId";
+export { cacheSongOffline } from "./cacheSongOffline";
 export { cacheSongsOffline } from "./cacheSongsOffline";
 export type { CacheSongsResult } from "./cacheSongsOffline";
 export { clearOfflineBatch } from "./clearOfflineBatch";

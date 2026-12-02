@@ -1,11 +1,29 @@
+import { PluginManager } from "../lib/PluginManager";
+import { getVisualizerPluginStore } from "@/core/plugins/pluginStore";
+import { getBuiltinPlugins } from "../lib/builtinPlugins";
+
+let manager: PluginManager | null = null;
+
 /**
- * The installed-plugin manager, or `null` before `initializePlugins` runs.
+ * The app's single PluginManager, bound to the registered plugin store port.
+ *
+ * One manager serves every plugin kind — visualizers, lyrics providers, music
+ * sources and metadata providers — so components and the refresh routines all
+ * read the same installed set. Components go through the TanStack Query hooks
+ * in `@/hooks/useVisualizerPlugins`, which call this.
  *
  * @example
  * ```ts
- * const manager = getPluginManager();
+ * const plugins = await getPluginManager().list();
  * ```
- *
- * @module
  */
-export { getPluginManager } from "../lib";
+export function getPluginManager(): PluginManager {
+  if (!manager) {
+    manager = new PluginManager({
+      store: getVisualizerPluginStore(),
+      builtins: [...getBuiltinPlugins()],
+    });
+  }
+
+  return manager;
+}

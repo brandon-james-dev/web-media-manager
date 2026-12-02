@@ -1,4 +1,4 @@
-import { SyncService } from "@/modules/sync/lib/SyncService";
+import { SyncService } from "@/modules/sync/core/SyncService";
 import type { SyncDevice } from "@/models";
 import type { WorkerProgress } from "@/workers/WorkerJob";
 

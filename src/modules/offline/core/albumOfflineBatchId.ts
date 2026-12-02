@@ -1,11 +1,17 @@
 /**
- * The download batch id an album's offline cache is grouped under.
+ * The batch id for an album's downloads. Album cards watch this so a card can
+ * show how many of its tracks are cached without knowing who started the work.
  *
  * @example
  * ```ts
- * const id = albumOfflineBatchId("al-123");
+ * const id = albumOfflineBatchId({ title: "Kid A", artist: "Radiohead" });
  * ```
  *
  * @module
  */
-export { albumOfflineBatchId } from "../lib/songOffline";
+export function albumOfflineBatchId(album: {
+  title: string;
+  artist: string;
+}): string {
+  return `album:${album.title}:${album.artist}`;
+}

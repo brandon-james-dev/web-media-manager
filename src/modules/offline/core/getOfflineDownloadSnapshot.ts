@@ -1,5 +1,5 @@
 /**
- * The current download batches, shaped for `useSyncExternalStore`.
+ * The current download batches, as one stable snapshot for `useSyncExternalStore`.
  *
  * @example
  * ```ts
@@ -8,5 +8,5 @@
  *
  * @module
  */
-export { getOfflineDownloadSnapshot } from "../lib/offlineDownloads";
-export type { OfflineDownloadBatch } from "../lib/offlineDownloads";
+export { getOfflineDownloadSnapshot } from "./offlineDownloads";
+export type { OfflineDownloadBatch } from "./offlineDownloads";

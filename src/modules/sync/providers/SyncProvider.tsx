@@ -14,11 +14,11 @@ import { getJobService } from "@/core/jobs";
 import type { BackgroundJob } from "@/events/background-job-events";
 import { getPlaylists } from "@/core/playlists";
 import {
-  SyncService,
   deviceTrackIdentities,
   isSongOnEveryDevice,
   type UsbDeviceInfo,
 } from "@/modules/sync/lib";
+import { SyncService } from "@/modules/sync/core/SyncService";
 import { isOnDevice, type SyncSongOutcome } from "@/modules/sync/lib/writers/ISyncStrategy";
 import { trackIdentity } from "@/modules/sync/lib/helpers/trackIdentity";
 import { markDeviceDisconnected } from "@/modules/sync/lib/helpers/markDeviceDisconnected";

@@ -5,7 +5,7 @@ const resolveThroughSource = vi.fn(
   async (): Promise<ArrayBuffer | null> => new ArrayBuffer(8)
 );
 
-vi.mock("./songOffline", () => ({ resolveThroughSource }));
+vi.mock("../core/resolveThroughSource", () => ({ resolveThroughSource }));
 
 const enqueued: { type: string; payload: any }[] = [];
 let completedListener: ((job: any) => void) | undefined;
@@ -40,7 +40,7 @@ vi.mock("@/core/jobs", () => ({
 
 const { runOfflineDownloadJob } = await import("./offlineDownloadJob");
 const { getOfflineDownloadSnapshot, resetOfflineBatches } = await import(
-  "./offlineDownloads"
+  "../core/offlineDownloads"
 );
 
 const song = (id: string): Song => ({

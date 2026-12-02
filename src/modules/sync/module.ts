@@ -1,7 +1,7 @@
 import { fromCheckpoint } from "@/core/jobs";
 import { setSyncServiceFactory } from "@/core/ports";
 import { defineModule } from "@/modules/defineModule";
-import { SyncService } from "./lib/SyncService";
+import { SyncService } from "./core/SyncService";
 import { runDeviceRemove } from "./workers/runDeviceRemove";
 import { runDeviceSync } from "./workers/runDeviceSync";
 

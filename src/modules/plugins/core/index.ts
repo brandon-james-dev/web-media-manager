@@ -24,6 +24,6 @@ export type {
   InspectedPlugin,
   InstallPluginOptions,
   InstallPluginResult,
-  ManifestValidationResult,
   PluginManagerOptions,
-} from "./initializePlugins";
+} from "../lib/PluginManager";
+export type { ManifestValidationResult } from "../lib/manifest/validateManifest";

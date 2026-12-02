@@ -21,7 +21,7 @@ vi.mock("@/modules/sync/lib/DexieSyncDeviceStore", () => ({
   },
 }));
 
-vi.mock("./helpers", () => ({
+vi.mock("../lib/helpers", () => ({
   mapSyncDeviceToRecord: (device: unknown) => device,
   waitForMount: async () => undefined,
   restoreSyncDevice: async (record: { id: string; name: string }) => {

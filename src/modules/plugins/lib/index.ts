@@ -1,12 +1,10 @@
 export { expandHeaders, expandTemplate } from "@/core/plugins/expandTemplate";
-export { getPluginManager } from "./getPluginManager";
 export {
   getBuiltinPlugins,
   runExampleSeeder,
   setBuiltinPluginsProvider,
   setExampleSeederProvider,
 } from "./builtinPlugins";
-export { initializePlugins } from "./initializePlugins";
 export { registerBrowserVisualizerStoreProvider } from "./visualizerStoreProvider";
 export { DexieVisualizerPluginStore } from "./DexieVisualizerPluginStore";
 export {

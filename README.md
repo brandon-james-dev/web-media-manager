@@ -236,8 +236,10 @@ toggle to reset.
    `export * from "./core"`; list the specific names, because a wholesale
    `export * from "../lib"` fails the curated-surface test. Core calling into lib
    internally is fine. Give each public method its own `core/<method>.ts` that
-   re-exports it, so browsing `core/` finds every command without reading `lib/`
-   — `modules.test.ts` fails a core that only re-exports lib.
+   holds the implementation, so browsing `core/` finds both the command and its
+   code without opening `lib/`; `lib/` keeps only the platform bindings (Dexie
+   stores, worker bodies, detectors). `modules.test.ts` fails a core file that
+   only re-exports lib.
 
 4. **Add i18n** only if the module owns a namespace: `src/modules/<id>/i18n/`
    with `resources.ts`, `en-US.ts`, `es-MX.csv` and `index.ts`. Then add three

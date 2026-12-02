@@ -8,7 +8,7 @@ const removeTracks = vi.fn(
   ): Promise<void> => {}
 );
 
-vi.mock("@/modules/sync/lib/SyncService", () => ({
+vi.mock("@/modules/sync/core/SyncService", () => ({
   SyncService: class {
     removeTracks = removeTracks;
   },

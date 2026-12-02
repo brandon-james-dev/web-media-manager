@@ -1,5 +1,5 @@
 /**
- * Clears a download batch's progress once it is no longer shown.
+ * Forget a download batch, e.g. once its tick has been shown long enough.
  *
  * @example
  * ```ts
@@ -8,4 +8,4 @@
  *
  * @module
  */
-export { clearOfflineBatch } from "../lib/offlineDownloads";
+export { clearOfflineBatch } from "./offlineDownloads";

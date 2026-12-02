@@ -37,6 +37,13 @@ function specifiersOf(source: string): string[] {
   return [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
 }
 
+/** Drops block and line comments so a doc block is not read as code. */
+function stripComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+}
+
 describe("module boundaries", () => {
   it("lets a module contain only folders found at the root of src", () => {
     const rootFolders = new Set(foldersOf(SRC));
@@ -149,6 +156,37 @@ describe("module boundaries", () => {
         violations.push(
           `${relative(SRC, facade)} exports only from lib (add core/<method>.ts files)`
         );
+      }
+    }
+
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("keeps core method files holding code, not a lib re-export", () => {
+    const violations: string[] = [];
+    const pureReExport =
+      /^\s*export\s+(?:type\s+)?\{[^}]*\}\s+from\s+"\.\.\/lib[^"]*";?\s*$/;
+
+    for (const id of foldersOf(MODULES)) {
+      const core = join(MODULES, id, "core");
+      if (!existsSync(core)) continue;
+      for (const path of walk(core)) {
+        if (path.endsWith(".test.ts")) continue;
+        if (path.endsWith(join("core", "index.ts"))) continue;
+        const body = stripComments(readFileSync(path, "utf8")).trim();
+        if (!body) continue;
+        const statements = body
+          .split(";")
+          .map((part) => part.trim())
+          .filter(Boolean);
+        const onlyLifts = statements.every((statement) =>
+          pureReExport.test(`${statement};`)
+        );
+        if (onlyLifts) {
+          violations.push(
+            `${relative(SRC, path)} only re-exports lib (move the implementation here)`
+          );
+        }
       }
     }
 

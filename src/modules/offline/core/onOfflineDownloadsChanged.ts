@@ -1,5 +1,5 @@
 /**
- * Subscribes to download-batch changes.
+ * Subscribe to download-batch changes. Returns the unsubscribe function.
  *
  * @example
  * ```ts
@@ -8,4 +8,4 @@
  *
  * @module
  */
-export { onOfflineDownloadsChanged } from "../lib/offlineDownloads";
+export { onOfflineDownloadsChanged } from "./offlineDownloads";

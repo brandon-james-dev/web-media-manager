@@ -4,7 +4,7 @@ import type {
   InstalledPlugin,
   PluginSettingsRecord,
 } from "@/core/plugins/contracts";
-import { DexiePackageFileStore } from "@/modules/plugins/lib/DexiePackageFileStore";
+import { DexiePackageFileStore } from "@/modules/plugins/core/DexiePackageFileStore";
 import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 /**

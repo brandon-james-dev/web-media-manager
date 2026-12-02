@@ -1,5 +1,7 @@
+import { deleteOfflineAudio } from "../lib/offlineAudioStore";
+
 /**
- * Drops one song's cached audio.
+ * Drop a song's cached audio. No-op when it was not cached.
  *
  * @example
  * ```ts
@@ -8,4 +10,6 @@
  *
  * @module
  */
-export { removeSongOffline } from "../lib/songOffline";
+export async function removeSongOffline(songId: string): Promise<void> {
+  await deleteOfflineAudio(songId);
+}

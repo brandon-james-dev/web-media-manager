@@ -1,5 +1,5 @@
 import type { SyncDeviceRecord, SyncDevice } from "@/models";
-import { DeviceScanner } from "../DeviceScanner";
+import { DeviceScanner } from "../../core/DeviceScanner";
 
 import type { DeviceReadProgress } from "../detectors/DeviceDetector";
 

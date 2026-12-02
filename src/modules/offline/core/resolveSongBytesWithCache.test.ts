@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Song } from "@/models";
-import { resolveSongBytesWithCache } from "./songOffline";
-import { sumOfflineSizes } from "./offlineAudioStore";
+import { resolveSongBytesWithCache } from "./resolveSongBytesWithCache";
+import { sumOfflineSizes } from "../lib/offlineAudioStore";
 
 function song(id: string): Song {
   return {

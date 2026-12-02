@@ -8,5 +8,5 @@
  *
  * @module
  */
-export { getBuiltinPlugins } from "../lib";
-export type { BuiltinPlugin } from "../lib";
+export { getBuiltinPlugins } from "@/core/plugins";
+export type { BuiltinPlugin } from "@/core/plugins";

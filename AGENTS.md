@@ -65,9 +65,10 @@ error fails the build before Vite starts.
   imports `@/modules/<id>` and nothing deeper. `lib` must never appear in a
   module barrel — it sits beneath `core`, so a lib-only module carries a
   curated `core/index.ts` facade listing the names the UI may call. Each public
-  method gets its own `core/<method>.ts` that re-exports it, so browsing `core/`
-  finds every command without reading `lib/`; `modules.test.ts` fails a core
-  that only re-exports lib. Adding a
+  method gets its own `core/<method>.ts` holding the implementation, so browsing
+  `core/` finds both the command and its code without opening `lib/`; `lib/`
+  keeps only the platform bindings (Dexie stores, worker bodies, detectors).
+  `modules.test.ts` fails a core file that only re-exports lib. Adding a
   module means one line in `APP_MODULES` (`src/modules/registry.ts`); commenting
   that line out drops the feature for the run. `README.md` has the full
   procedure and `src/modules/modules.test.ts` enforces the boundary.

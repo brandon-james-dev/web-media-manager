@@ -1,9 +1,9 @@
 /**
  * Metadata provider public surface.
  *
- * Each public method has its own file here, so a developer browsing `core/`
- * finds every command without reading `lib/`. The concrete services stay in
- * `lib/`; these files are the surface the UI and other modules may call.
+ * Each public method has its own file here holding the implementation, so a
+ * developer browsing `core/` reads the code without opening `lib/`. `lib/`
+ * keeps the concrete provider services these methods register.
  *
  * @example
  * ```ts
