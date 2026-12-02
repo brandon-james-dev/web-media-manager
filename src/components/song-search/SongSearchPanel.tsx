@@ -1,62 +1,10 @@
 import { Disc3, MicVocal, Plus, Search, Tag, X } from "lucide-react";
-import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TrackItem } from "@/components/track-item";
 import { useTranslation } from "@/i18n";
 import { cn } from "cn";
-import type { Song } from "@/models";
-
-export interface SongSearchArtist {
-  name: string;
-  trackCount: number;
-}
-
-export interface SongSearchAlbum {
-  key: string;
-  album: string;
-  artist?: string;
-  trackCount: number;
-}
-
-export interface SongSearchGenre {
-  name: string;
-  trackCount: number;
-}
-
-interface SongSearchPanelProps {
-  /** Current query text. */
-  query: string;
-  onQueryChange: (query: string) => void;
-  /** Heading of the results panel, e.g. "Add to playlist". */
-  title: string;
-  /** Accessible name of the input. */
-  ariaLabel: string;
-  placeholder?: string;
-  /** Songs matching the query, already filtered and capped by the caller. */
-  songs: Song[];
-  /** Artists matching the query, as group actions. */
-  artists: SongSearchArtist[];
-  /** Albums matching the query, as group actions. */
-  albums: SongSearchAlbum[];
-  /** Genres matching the query, as group actions. */
-  genres?: SongSearchGenre[];
-  onAddSong: (song: Song) => void;
-  onAddArtist: (artist: SongSearchArtist) => void;
-  onAddAlbum: (album: SongSearchAlbum) => void;
-  onAddGenre?: (genre: SongSearchGenre) => void;
-  /** Badges shown before a song's add button, e.g. "On device". */
-  renderSongBadges?: (song: Song) => ReactNode;
-  /** Extra controls shown before a song's add button, e.g. a download toggle. */
-  renderSongActions?: (song: Song) => ReactNode;
-  /** Whether a song's add button is disabled. */
-  isSongAddDisabled?: (song: Song) => boolean;
-  /** Title for a song's add button, e.g. why it is disabled. */
-  songAddTitle?: (song: Song) => string;
-  /** Whether a group's add button is disabled. */
-  isGroupAddDisabled?: (group: { name: string }) => boolean;
-  className?: string;
-}
+import type { SongSearchPanelProps } from "./SongSearchPanelProps";
 
 /**
  * The "search songs to add" field and its results panel.

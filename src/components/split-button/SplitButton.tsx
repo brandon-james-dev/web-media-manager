@@ -1,5 +1,4 @@
-import * as React from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -8,21 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import type { VariantProps } from "class-variance-authority";
-
-type DropdownSide = "left" | "right" | "top" | "bottom";
-
-type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
-
-interface SplitButtonProps {
-  label: string;
-  buttonVariant?: ButtonVariant; // primary button variant; default: "default"
-  buttonType?: "button" | "submit" | "reset"; // primary button type; default: "button"
-  onPrimaryClick: () => void;
-  menuItems: { label: React.ReactNode; onClick: () => void }[];
-  dropdownSide?: DropdownSide; // default: "right"
-  dropdownTriggerContent?: React.ReactNode; // custom content next to dropdown icon
-}
+import type { SplitButtonProps } from "./SplitButtonProps";
 
 export function SplitButton({
   label,

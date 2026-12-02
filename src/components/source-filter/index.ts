@@ -1,1 +1,2 @@
-export { SourceFilter, type SourceFilterProps } from "./SourceFilter";
+export * from "./SourceFilter";
+export type { SourceFilterProps } from "./SourceFilterProps";
