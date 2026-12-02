@@ -240,8 +240,21 @@ export function AlphabetScrubber({
   return (
     <div
       onWheel={handleWheel}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setShowBubble(e.pointerType !== "mouse");
+        update(e);
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) update(e);
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
       className={cn(
-        "absolute inset-y-0 z-raised flex items-center py-2 transition-opacity duration-300",
+        "absolute inset-y-0 z-raised flex w-11 touch-none items-center py-2 transition-opacity duration-300",
+        side === "right" ? "justify-end" : "justify-start",
         !shown && "opacity-0",
         !visible && "pointer-events-none",
         side === "right" ? "right-0" : "left-0",
@@ -251,20 +264,8 @@ export function AlphabetScrubber({
       <div
         ref={trackRef}
         role="group"
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
         aria-label={t("library.alphabetIndex")}
-        className="relative flex h-full max-h-136 w-6 touch-none flex-col rounded-full bg-background/40 select-none"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setShowBubble(e.pointerType !== "mouse");
-          update(e);
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) update(e);
-        }}
-        onPointerUp={end}
-        onPointerCancel={end}
+        className="pointer-events-none relative flex h-full max-h-136 w-6 flex-col rounded-full bg-background/40 select-none"
       >
         {letters.map((letter) => (
           <div
