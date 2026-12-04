@@ -67,6 +67,7 @@ function PWA(base: string) {
     },
     workbox: {
       globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       navigateFallback: `${base}index.html`,
       runtimeCaching: [
         // Album art / thumbnails / subsonic API streams — network-first so
