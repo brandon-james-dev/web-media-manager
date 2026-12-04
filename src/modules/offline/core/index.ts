@@ -25,3 +25,4 @@ export { removeSongOffline } from "./removeSongOffline";
 export { resolveSongBytesWithCache } from "./resolveSongBytesWithCache";
 export type { SongBytesResolver } from "./resolveSongBytesWithCache";
 export { resolveThroughSource } from "./resolveThroughSource";
+export { resolveCachedSongBytes } from "./resolveCachedSongBytes";

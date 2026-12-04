@@ -34,11 +34,15 @@ vi.mock("@/lib/persistence/initMetadataStore", () => ({
 
 // A Subsonic song resolves through its own source strategy, so the source port
 // has to be registered for the run to read any audio at all.
-vi.mock("@/core/ports", () => ({
-  getSourcesStore: () => ({
-    getSources: async () => [{ id: "subsonic-1", kind: "subsonic" }],
-  }),
-}));
+vi.mock("@/core/ports", async () => {
+  const { resolveCachedSongBytes } = await import("@/modules/offline/core");
+  return {
+    getSourcesStore: () => ({
+      getSources: async () => [{ id: "subsonic-1", kind: "subsonic" }],
+    }),
+    getSongBytesResolver: () => resolveCachedSongBytes,
+  };
+});
 
 vi.mock("@/lib/sources", () => ({
   allMusicSourceStrategies: [

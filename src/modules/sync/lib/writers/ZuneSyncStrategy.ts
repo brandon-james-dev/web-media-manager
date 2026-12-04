@@ -9,7 +9,10 @@ import { createDbSession } from "./ISyncStrategy";
 import { Zune, type ZuneTrackUpload } from "zunesync-ts";
 import { findUsbDevice, WebUsbMtpTransport } from "../zune";
 import { trackIdentity } from "../helpers";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/modules/offline";
+// Resolved through a port rather than the offline module: that module's barrel
+// re-exports React components and hooks, and this strategy is loaded in the
+// worker, where pulling React in kills the worker at boot.
+import { getSongBytesResolver } from "@/core/ports";
 import { getArtworkForSong } from "@/lib/metadata/artwork/getArtworkForSong";
 
 /** Reads a song's audio, whatever source it comes from. */
@@ -107,7 +110,7 @@ async function resolveAlbumArt(
  * readable if its folder is gone.
  */
 const resolveCachedFirst: ZuneSongBytesResolver = async (song) =>
-  await resolveSongBytesWithCache(song, resolveThroughSource);
+  await getSongBytesResolver()(song);
 
 /**
  * Write songs to a Zune over MTPZ.

@@ -55,6 +55,19 @@ const { fakeItdb, fakeStore, fakeFs } = vi.hoisted(() => {
     // The device's cover-art formats. Empty means it cannot store artwork, so
     // the strategy must not pass any.
     artworkFormats: [] as { formatId: number }[],
+    // Images already in the device's ArtworkDB, keyed by `mhiiLink`. A track
+    // whose linked image lacks a device format renders blank, so the strategy
+    // must re-set its art.
+    artworkImages: [] as {
+      imageId: number;
+      thumbnails: { formatId: number }[];
+    }[],
+    artwork: {
+      getImages: () => fakeItdb.artworkImages,
+    },
+    // The library listing the strategy reads to repair art on device tracks
+    // that are not in the sync queue.
+    library: [] as { id: string; title: string; album: string; artist: string }[],
     // Mirrors the real addTrack: the track joins the database and gets a path
     // on the device, which is what the post-write verification looks for. The
     // location is colon-separated and rooted, exactly as itunesdb-ts stores it
@@ -84,6 +97,9 @@ const { fakeItdb, fakeStore, fakeFs } = vi.hoisted(() => {
           ? null
           : { getFile: async () => new File([], "a.mp3") },
     }),
+    // The library listing, used to repair art on tracks that are already on
+    // the device and therefore never queued again.
+    getAll: async () => fakeItdb.library,
   };
 
   // `exists` backs the post-write verification: the strategy re-checks that
@@ -106,11 +122,15 @@ vi.mock("@/lib/persistence/initMetadataStore", () => ({
 
 // The strategy resolves a song's audio through its source's strategy, so the
 // source port has to be registered for a sync to read anything at all.
-vi.mock("@/core/ports", () => ({
-  getSourcesStore: () => ({
-    getSources: async () => [{ id: "local", kind: "local" }],
-  }),
-}));
+vi.mock("@/core/ports", async () => {
+  const { resolveCachedSongBytes } = await import("@/modules/offline/core");
+  return {
+    getSourcesStore: () => ({
+      getSources: async () => [{ id: "local", kind: "local" }],
+    }),
+    getSongBytesResolver: () => resolveCachedSongBytes,
+  };
+});
 
 vi.mock("@/lib/sources", () => ({
   allMusicSourceStrategies: [
@@ -393,6 +413,7 @@ describe("IpodSyncStrategy cover art backfill", () => {
       },
     ];
     fakeItdb.artworkFormats = [{ formatId: 1 }];
+    fakeItdb.artworkImages = [{ imageId: 3, thumbnails: [{ formatId: 1 }] }];
     fakeItdb.setArtwork.mockClear();
 
     await new IpodSyncStrategy(undefined, async () => new Uint8Array([9])).sync(
@@ -403,6 +424,74 @@ describe("IpodSyncStrategy cover art backfill", () => {
 
     expect(fakeItdb.setArtwork).not.toHaveBeenCalled();
     fakeItdb.artworkFormats = [];
+    fakeItdb.artworkImages = [];
+  });
+
+  it("replaces art whose image lacks the device's formats", async () => {
+    // A run that misresolved the model wrote VIDEO formats (1028/1029) onto a
+    // classic, which displays 1061/1055/1068/1060. The link is set, so the old
+    // `mhiiLink > 0` check skipped it and the art stayed blank forever.
+    fakeItdb.tracks = [
+      {
+        trackId: 7,
+        title: "One",
+        album: "Album",
+        artist: "Artist",
+        mhiiLink: 3,
+      },
+    ];
+    fakeItdb.artworkFormats = [{ formatId: 1061 }];
+    fakeItdb.artworkImages = [
+      { imageId: 3, thumbnails: [{ formatId: 1028 }, { formatId: 1029 }] },
+    ];
+    fakeItdb.setArtwork.mockClear();
+    const art = new Uint8Array([9]);
+
+    await new IpodSyncStrategy(undefined, async () => art).sync(
+      device,
+      [song("a", "One")],
+      []
+    );
+
+    expect(fakeItdb.setArtwork).toHaveBeenCalledWith(7, art);
+    fakeItdb.artworkFormats = [];
+    fakeItdb.artworkImages = [];
+  });
+
+  it("repairs art on a device track that is not in the queue", async () => {
+    // The reported case: eight tracks synced before the model fix carry VIDEO
+    // formats. They are already on the device, so they are never queued again
+    // and the per-song loop never visits them.
+    fakeItdb.tracks = [
+      {
+        trackId: 85,
+        title: "Boot Scootin' Boogie",
+        album: "Album",
+        artist: "Artist",
+        mhiiLink: 100,
+      },
+    ];
+    fakeItdb.artworkFormats = [{ formatId: 1061 }];
+    fakeItdb.artworkImages = [
+      { imageId: 100, thumbnails: [{ formatId: 1028 }, { formatId: 1029 }] },
+    ];
+    fakeItdb.library = [
+      {
+        id: "lib-1",
+        title: "Boot Scootin' Boogie",
+        album: "Album",
+        artist: "Artist",
+      },
+    ];
+    fakeItdb.setArtwork.mockClear();
+    const art = new Uint8Array([9]);
+
+    await new IpodSyncStrategy(undefined, async () => art).sync(device, [], []);
+
+    expect(fakeItdb.setArtwork).toHaveBeenCalledWith(85, art);
+    fakeItdb.artworkFormats = [];
+    fakeItdb.artworkImages = [];
+    fakeItdb.library = [];
   });
 });
 
@@ -506,6 +595,32 @@ describe("IpodSyncStrategy database writes", () => {
     fakeItdb.save.mockClear();
 
     await new IpodSyncStrategy().sync(device, [song("a", "One")], []);
+
+    expect(fakeItdb.save).not.toHaveBeenCalled();
+  });
+});
+
+describe("IpodSyncStrategy removal", () => {
+  it("saves the database after removing a track", async () => {
+    fakeItdb.tracks = [
+      { trackId: 7, title: "One", album: "Album", artist: "Artist" },
+    ];
+    fakeItdb.save.mockClear();
+
+    await new IpodSyncStrategy().removeTracks(device, [7]);
+
+    // `commit()` does nothing unless the session is dirty, so a removal that
+    // never marks dirty is dropped on the floor: the track came back on the
+    // next open and the removal appeared to do nothing.
+    expect(fakeItdb.save).toHaveBeenCalledTimes(1);
+    expect(fakeItdb.tracks).toHaveLength(0);
+  });
+
+  it("does not save when every id was already gone", async () => {
+    fakeItdb.tracks = [];
+    fakeItdb.save.mockClear();
+
+    await new IpodSyncStrategy().removeTracks(device, [99]);
 
     expect(fakeItdb.save).not.toHaveBeenCalled();
   });

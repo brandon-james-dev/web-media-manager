@@ -17,7 +17,10 @@ import {
   type TrackMeta,
 } from "itunesdb-ts";
 import { trackIdentity } from "../helpers";
-import { resolveSongBytesWithCache, resolveThroughSource } from "@/modules/offline";
+// Resolved through a port rather than the offline module: that module's barrel
+// re-exports React components and hooks, and this strategy is loaded in the
+// worker, where pulling React in kills the worker at boot.
+import { getSongBytesResolver } from "@/core/ports";
 
 /**
  * Convert an iPod track location to a path the filesystem port understands.
@@ -45,7 +48,7 @@ export type SongArtworkResolver = (song: Song) => Promise<Uint8Array | null>;
  * source, which also keeps a local song readable if its folder is gone.
  */
 const resolveCachedFirst: SongBytesResolver = async (song) =>
-  await resolveSongBytesWithCache(song, resolveThroughSource);
+  await getSongBytesResolver()(song);
 
 /**
  * Read a song's front cover from the artwork store.
@@ -116,20 +119,53 @@ export class IpodSyncStrategy implements ISyncStrategy {
       }
 
       const canStoreArtwork = (itdb.artworkFormats?.length ?? 0) > 0;
+      const deviceFormatIds = new Set(
+        (itdb.artworkFormats ?? []).map((format) => format.formatId)
+      );
+      const artworkImages = new Map(
+        (itdb.artwork?.getImages() ?? []).map((image) => [image.imageId, image])
+      );
+
+      // A track counts as having usable art only when its linked image carries
+      // a thumbnail for every format this device displays. An image written for
+      // another generation (a run that misresolved the model wrote VIDEO
+      // formats 1028/1029 onto a classic) links fine but renders blank, so
+      // checking `mhiiLink > 0` alone left that art broken forever.
+      const hasDeviceArtwork = (mhiiLink: number): boolean => {
+        if (!(mhiiLink > 0)) return false;
+        const image = artworkImages.get(mhiiLink);
+        if (!image) return false;
+        const formats = new Set(image.thumbnails.map((thumb) => thumb.formatId));
+        return [...deviceFormatIds].every((id) => formats.has(id));
+      };
+
       let written = 0;
 
       for (const song of songs) {
         const key = trackIdentity(song.title, song.album, song.artist);
         const present = existing.get(key);
 
+        console.log("[sync-trace] IpodSyncStrategy: song", {
+          songId: song.id,
+          title: song.title,
+          present: !!present,
+        });
+
         if (present) {
           // Already on the device: it still counts as done for the run. A
-          // track written before cover art was carried, or by another tool,
-          // has no image yet; give it the stored cover now.
-          if (canStoreArtwork && !(present.mhiiLink > 0)) {
+          // track written before cover art was carried, by another tool, or
+          // with art for a different generation has no usable image yet; give
+          // it the stored cover now.
+          if (canStoreArtwork && !hasDeviceArtwork(present.mhiiLink)) {
             this.lastSteps = `setArtwork("${song.title ?? song.filename}")`;
             try {
               const art = await this.resolveArtwork(song);
+              console.log("[sync-trace] IpodSyncStrategy: art repair", {
+                songId: song.id,
+                trackId: present.trackId,
+                mhiiLink: present.mhiiLink,
+                resolvedBytes: art?.byteLength ?? null,
+              });
               if (art) {
                 await itdb.setArtwork(present.trackId, art);
                 session.markDirty();
@@ -153,6 +189,11 @@ export class IpodSyncStrategy implements ISyncStrategy {
         this.lastSteps = `addTrack("${song.title ?? song.filename}")`;
 
         const bytes = await this.resolveBytes(song);
+
+        console.log("[sync-trace] IpodSyncStrategy: bytes resolved", {
+          songId: song.id,
+          bytes: bytes?.byteLength ?? null,
+        });
 
         if (!bytes) {
           // The audio could not be read (file moved, server unreachable).
@@ -197,6 +238,12 @@ export class IpodSyncStrategy implements ISyncStrategy {
         session.markDirty();
         await session.commit();
 
+        console.log("[sync-trace] IpodSyncStrategy: committed", {
+          songId: song.id,
+          trackId: track.trackId,
+          path: track.path,
+        });
+
         // Take this track back if a later song fails, so a failed run leaves
         // the device as it found it. `removeTrack` also deletes the audio file
         // on save, so the copy is undone too.
@@ -235,6 +282,54 @@ export class IpodSyncStrategy implements ISyncStrategy {
           songId: song.id,
           status: verified ? "verified" : "unverified",
         });
+      }
+
+      // -- Artwork repair for tracks outside this run's queue ---------------
+      // The loop above only visits queued songs, so a track already on the
+      // device keeps whatever art it was written with — including art for a
+      // different generation (VIDEO formats 1028/1029 on a classic), which
+      // links fine but renders blank. Those tracks are never queued again, so
+      // without this pass they stay broken forever.
+      if (canStoreArtwork) {
+        const broken = itdb.tracks.filter(
+          (track) => !hasDeviceArtwork(track.mhiiLink)
+        );
+
+        if (broken.length > 0) {
+          const metadataStore = getMetadataStore() as CombinedMetadataStore;
+          const library = await metadataStore.getAll();
+          const songByIdentity = new Map(
+            library.map((entry) => [
+              trackIdentity(entry.title, entry.album, entry.artist),
+              entry,
+            ])
+          );
+
+          for (const track of broken) {
+            const song = songByIdentity.get(
+              trackIdentity(track.title, track.album, track.artist)
+            );
+            if (!song) continue;
+
+            this.lastSteps = `setArtwork("${track.title}")`;
+            try {
+              const art = await this.resolveArtwork(song);
+              console.log("[sync-trace] IpodSyncStrategy: art repair", {
+                trackId: track.trackId,
+                mhiiLink: track.mhiiLink,
+                resolvedBytes: art?.byteLength ?? null,
+              });
+              if (!art) continue;
+              await itdb.setArtwork(track.trackId, art);
+              session.markDirty();
+            } catch (err) {
+              console.warn(
+                `[IpodSyncStrategy] could not repair cover art for "${track.title}"`,
+                err
+              );
+            }
+          }
+        }
       }
 
       // -- Playlists -------------------------------------------------------
@@ -330,7 +425,7 @@ export class IpodSyncStrategy implements ISyncStrategy {
   ): Promise<void> {
     if (trackIds.length === 0) return;
 
-    await this.withDatabase(device, (itdb) => {
+    await this.withDatabase(device, (itdb, _fs, session) => {
       const knownTrackIds = new Set(itdb.tracks.map((track) => track.trackId));
 
       let removed = 0;
@@ -349,6 +444,10 @@ export class IpodSyncStrategy implements ISyncStrategy {
         this.lastSteps = `removeTrack(${trackId})`;
 
         itdb.removeTrack(trackId);
+        // `commit()` is a no-op unless the session is dirty, so without this
+        // the removals stayed in memory and the next open read every track
+        // back — the removal appeared to do nothing.
+        session.markDirty();
         removed++;
 
         onProgress?.(index + 1, trackIds.length);
@@ -376,6 +475,13 @@ export class IpodSyncStrategy implements ISyncStrategy {
     const root = device.rootHandle;
     if (!root) throw new Error("Device root missing.");
 
+    console.log("[sync-trace] IpodSyncStrategy.withDatabase: opening", {
+      deviceId: device.id,
+      productId: device.productId,
+      firewireGuid: device.firewireGuid,
+      serialNumber: device.usb?.serialNumber,
+    });
+
     this.lastSteps = "open";
 
     const fs = createBrowserFs(root);
@@ -396,6 +502,13 @@ export class IpodSyncStrategy implements ISyncStrategy {
       : undefined;
 
     const itdb = await Itdb.open(fs, { device: iPod });
+
+    console.log("[sync-trace] IpodSyncStrategy.withDatabase: opened", {
+      tracks: itdb.tracks.length,
+      playlists: itdb.playlists.length,
+      artworkFormats: itdb.artworkFormats?.length ?? 0,
+      resolvedGeneration: itdb.resolvedDevice?.generation,
+    });
 
     const session = createDbSession(async () => {
       this.lastSteps = "save()";
@@ -424,17 +537,24 @@ export class IpodSyncStrategy implements ISyncStrategy {
         );
       }
 
-      // Rethrow the original error rather than a copy: a cancelled run is
-      // detected by `instanceof` in the worker, and wrapping it in a plain
-      // Error turned a cancel into a reported failure.
+      // Rethrow the ORIGINAL error object: a cancelled run is detected by
+      // `instanceof` in the worker, so wrapping it in a new Error turned a
+      // cancel into a reported failure.
+      //
+      // The step is appended to the message only when the message is writable.
+      // A `DOMException` (what the File System Access API throws) exposes
+      // `message` as a getter with no setter, so assigning it threw
+      // "Cannot set property message of which has only a getter" and replaced
+      // the real failure with that TypeError.
       if (err instanceof Error) {
-        err.message = `[IpodSyncStrategy] ${err.name}: ${err.message} (step: ${this.lastSteps})`;
-        throw err;
+        try {
+          err.message = `[IpodSyncStrategy] ${err.name}: ${err.message} (step: ${this.lastSteps})`;
+        } catch {
+          // Read-only message: the original error still carries its own text.
+        }
       }
 
-      throw new Error(
-        `[IpodSyncStrategy] ${String(err)} (step: ${this.lastSteps})`
-      );
+      throw err;
     } finally {
       itdb[Symbol.dispose]();
     }

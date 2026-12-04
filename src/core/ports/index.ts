@@ -52,3 +52,8 @@ export {
   setSyncServiceFactory,
   type ISyncService,
 } from "./syncService";
+export {
+  getSongBytesResolver,
+  setSongBytesResolverProvider,
+  type SongBytesResolver,
+} from "./songBytes";

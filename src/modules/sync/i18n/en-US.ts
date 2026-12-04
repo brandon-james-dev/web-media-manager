@@ -55,6 +55,9 @@ export const sync = {
     "sync.noSongsToSync": "No songs to sync",
     "sync.noSongsToSyncDetail":
       "The sync queue was empty when sync started. Please queue at least one song and try again.",
+    "sync.permissionDenied": "Cannot write to the device",
+    "sync.permissionDeniedDetail":
+      "The browser did not grant write access to the device. Re-select the device folder to allow changes, then sync again.",
     "sync.theDevice": "the device",
     "sync.syncCanceled": "Sync canceled",
     "sync.syncCanceledDetail": "The sync to {0} was stopped.",

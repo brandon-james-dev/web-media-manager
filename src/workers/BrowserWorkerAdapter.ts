@@ -16,12 +16,20 @@ export class BrowserWorkerAdapter implements IWorkerAdapter {
   }
 
   runJob(job: WorkerJob, onProgress: (msg: any) => void): Promise<any> {
-    if (this.loadError) return Promise.reject(this.loadError);
+    if (this.loadError) {
+      console.error("[sync-trace] WorkerAdapter: worker failed to load", this.loadError);
+      return Promise.reject(this.loadError);
+    }
 
+    console.log("[sync-trace] WorkerAdapter: postMessage", {
+      jobId: job.id,
+      type: job.type,
+    });
     this.worker.postMessage(job);
 
     return new Promise((resolve, reject) => {
       this.worker.onerror = (event) => {
+        console.error("[sync-trace] WorkerAdapter: worker error event", event);
         this.loadError = new Error(
           event.message || "The background worker failed to start"
         );
@@ -30,6 +38,11 @@ export class BrowserWorkerAdapter implements IWorkerAdapter {
 
       this.worker.onmessage = (event) => {
         const msg = event.data;
+
+        console.log("[sync-trace] WorkerAdapter: message", {
+          jobId: job.id,
+          type: msg?.type,
+        });
 
         // Forward enqueueJob
         if (msg.type === "enqueueJob") {

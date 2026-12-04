@@ -484,6 +484,10 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
             )}
 
             {devices.map((device) => {
+              // A disconnected device has no contents to show and nothing to
+              // sync to, so its card and queue are left out entirely. The
+              // "No device connected" panel above covers that state.
+              if (!device.connected) return null;
               const onDevice =
                 onDeviceIdentities.get(device.id) ?? new Set<string>();
 

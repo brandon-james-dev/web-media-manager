@@ -88,9 +88,9 @@ vi.mock("../helpers", () => ({
     [title ?? "", album ?? "", artist ?? ""].join("\u0000"),
 }));
 
-vi.mock("@/modules/offline", () => ({
-  resolveSongBytesWithCache: async () => null,
-  resolveThroughSource: async () => null,
+vi.mock("@/core/ports", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/ports")>()),
+  getSongBytesResolver: () => async () => null,
 }));
 
 const { ZuneSyncStrategy } = await import("./ZuneSyncStrategy");

@@ -116,6 +116,12 @@ export const syncResources = {
   "sync.noSongsToSyncDetail": text(
     "Toast detail explaining that the sync queue was empty."
   ),
+  "sync.permissionDenied": text(
+    "Toast title when the browser refuses write access to the device."
+  ),
+  "sync.permissionDeniedDetail": text(
+    "Toast detail explaining that the device must be re-selected to grant write access."
+  ),
   "sync.theDevice": text(
     "Stand-in for a device name when the device is unknown."
   ),

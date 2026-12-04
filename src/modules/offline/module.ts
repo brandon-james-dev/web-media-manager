@@ -1,5 +1,7 @@
 import { defineModule } from "@/modules/defineModule";
 import { fromCheckpoint } from "@/core/jobs";
+import { setSongBytesResolverProvider } from "@/core/ports";
+import { resolveCachedSongBytes } from "./core";
 import { listOfflineSongIds, onOfflineAudioChanged } from "./lib/offlineAudioStore";
 import { runOfflineDownload } from "./workers/runOfflineDownload";
 import { setOfflineSongIdSource } from "@/core/offline";
@@ -24,5 +26,8 @@ export const offlineModule = defineModule({
   workers: {
     "Offline Download": { run: runOfflineDownload, resume: fromCheckpoint },
   },
-  register: () => setOfflineSongIdSource(listOfflineSongIds, onOfflineAudioChanged),
+  register: () => {
+    setOfflineSongIdSource(listOfflineSongIds, onOfflineAudioChanged);
+    setSongBytesResolverProvider(() => resolveCachedSongBytes);
+  },
 });

@@ -5,7 +5,12 @@ import type { SyncDevice } from "@/modules/sync/models";
 import type { WorkerProgress } from "@/workers/WorkerJob";
 
 /** Thrown from the progress callback to stop a run that was cancelled. */
-class SyncCanceled extends Error {}
+class SyncCanceled extends Error {
+  constructor() {
+    super("Sync canceled");
+    this.name = "SyncCanceled";
+  }
+}
 
 /** The worker job's result, read by the provider when the job completes. */
 export interface DeviceSyncResult {
@@ -36,6 +41,14 @@ export async function runDeviceSync(
   const { device, songs, playlists } = payload;
   const service = new SyncService();
 
+  console.log("[sync-trace] runDeviceSync: entered", {
+    deviceId: device?.id,
+    deviceType: device?.type,
+    songs: songs?.length,
+    playlists: playlists?.length,
+    hasRootHandle: !!device?.rootHandle,
+  });
+
   // A resumed run writes only the songs the checkpoint has not covered. The
   // summary then describes this run rather than the whole queue, which is what
   // the caller reports for a resumed sync.
@@ -52,6 +65,12 @@ export async function runDeviceSync(
 
         const written = done + completed;
 
+        console.log("[sync-trace] runDeviceSync: progress", {
+          written,
+          total: songs.length,
+          status: outcome?.status,
+        });
+
         reportProgress({
           index: written,
           total: songs.length,
@@ -64,8 +83,16 @@ export async function runDeviceSync(
       }
     );
 
+    console.log("[sync-trace] runDeviceSync: sync returned", {
+      added: summary.added.length,
+      alreadyPresent: summary.alreadyPresent.length,
+      skipped: summary.skipped.length,
+      unverified: summary.unverified.length,
+    });
+
     return { cancelled: false, summary };
   } catch (error) {
+    console.error("[sync-trace] runDeviceSync: threw", error);
     // A cancelled run is a normal stop, not a failure: report it so the
     // caller can leave the queue in place instead of clearing it.
     if (error instanceof SyncCanceled) {

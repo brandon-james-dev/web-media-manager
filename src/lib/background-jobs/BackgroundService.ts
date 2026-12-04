@@ -106,15 +106,31 @@ export class BackgroundService {
     if (!fullJob.parentJobId) persistJob(fullJob);
 
     this.queue.push(fullJob);
+    console.log("[sync-trace] BackgroundService.enqueue: queued", {
+      jobId: fullJob.id,
+      type: fullJob.type,
+      queueLength: this.queue.length,
+      running: this.running,
+    });
     this.runNext();
     return fullJob.id;
   }
 
   private async runNext() {
-    if (this.running) return;
+    if (this.running) {
+      console.log("[sync-trace] BackgroundService.runNext: busy, waiting", {
+        queueLength: this.queue.length,
+      });
+      return;
+    }
 
     const job = this.queue.shift();
     if (!job) return;
+
+    console.log("[sync-trace] BackgroundService.runNext: starting", {
+      jobId: job.id,
+      type: job.type,
+    });
 
     job.state = "running";
     this.running = true;
@@ -235,9 +251,30 @@ export class BackgroundService {
   }
 
   private async execute(job: BackgroundJob) {
-    const result = await this.runner.run(job);
-    if (result.status === "failed") throw result.error;
-    return result.result;
+    console.log("[sync-trace] BackgroundService.execute: dispatching to runner", {
+      jobId: job.id,
+      type: job.type,
+    });
+    try {
+      const result = await this.runner.run(job);
+      console.log("[sync-trace] BackgroundService.execute: runner returned", {
+        jobId: job.id,
+        status: result.status,
+      });
+      if (result.status === "failed") throw result.error;
+      return result.result;
+    } catch (error) {
+      // A queued job cancelled before it ran: `cancelJob` already set the
+      // state and raised the notification, so rethrowing would report the
+      // same cancel a second time as a failure.
+      if ((error as { name?: string })?.name === "JobCanceledError") {
+        console.log("[sync-trace] BackgroundService.execute: canceled while queued", {
+          jobId: job.id,
+        });
+        return undefined;
+      }
+      throw error;
+    }
   }
 
   cancelJob(jobId: string) {

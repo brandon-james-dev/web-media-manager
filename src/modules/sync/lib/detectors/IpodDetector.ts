@@ -97,12 +97,25 @@ export class IpodDetector implements DeviceDetector {
       // "encrypted" models — those whose iTunesDB needs a checksum (hash58 /
       // hash72 / hashAB) — require `FirewireGuid` and `ModelNumStr` written
       // into SysInfo before a checksum-written DB will be accepted. The GUID
-      // is just the USB serial number. Idempotent: only written when the
-      // resolved device has no GUID yet, only on models that need it.
+      // is just the USB serial number. Idempotent: only written when SysInfo
+      // lacks a GUID or names a different model, only on models that need it.
+      //
+      // The generation comes from the USB product ID, never from the resolved
+      // device: `Itdb.open` lets SysInfo's `ModelNumStr` win, so a stale or
+      // wrong model number there resolves to a generation that needs no
+      // checksum. Reading it back would then skip this repair and keep
+      // writing an unsigned database the firmware rejects.
       const needsChecksum =
-        checksumTypeForGeneration(resolved?.generation ?? device.generation) !==
-        "none";
-      if (needsChecksum && usbInfo?.serialNumber && !device.firewireGuid) {
+        checksumTypeForGeneration(device.generation) !== "none";
+      const sysInfoModelMismatch =
+        !!resolved?.modelNumber &&
+        !!device.modelNumber &&
+        resolved.modelNumber.toUpperCase() !== device.modelNumber.toUpperCase();
+      if (
+        needsChecksum &&
+        usbInfo?.serialNumber &&
+        (!resolved?.firewireGuid || sysInfoModelMismatch)
+      ) {
         try {
           await writeSysInfo(
             createBrowserFs(root),
@@ -132,13 +145,26 @@ export class IpodDetector implements DeviceDetector {
         }
       }
       // #region Map to sync models
-      playlists = itdb.playlists.map((playlist) => {
-        return {
+      // The database stores the master playlist twice — once in the special
+      // section (idx3) and once in the standard section (idx2) — under the
+      // same playlist id. Emitting both gave the list two rows sharing one
+      // React key, which React drops or duplicates. Keep one row per id,
+      // preferring the copy that actually carries items.
+      const byPlaylistId = new Map<bigint, SyncPlaylist>();
+      for (const playlist of itdb.playlists) {
+        const mapped: SyncPlaylist = {
           id: playlist.playlistId,
-          name: `${playlist.name}${playlist.isMaster ? " (Master)" : ""}`,
+          // A master playlist can carry no name at all, and the template
+          // literal turned that into the literal text "undefined (Master)".
+          name: `${playlist.name?.trim() || "iPod"}${playlist.isMaster ? " (Master)" : ""}`,
           trackIds: playlist.items.map((t) => t.trackId),
         };
-      });
+        const seen = byPlaylistId.get(mapped.id);
+        if (!seen || mapped.trackIds.length > seen.trackIds.length) {
+          byPlaylistId.set(mapped.id, mapped);
+        }
+      }
+      playlists = [...byPlaylistId.values()];
 
       artworks = (itdb.artwork?.getImages() ?? []).map((image) => {
         return {

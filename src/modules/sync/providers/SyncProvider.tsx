@@ -26,6 +26,7 @@ import { trackIdentity } from "@/modules/sync/lib/helpers/trackIdentity";
 import { markDeviceDisconnected } from "@/modules/sync/lib/helpers/markDeviceDisconnected";
 import { createDeviceListSync } from "@/modules/sync/lib/helpers/deviceListSync";
 import { startDeviceSync } from "@/modules/sync/lib/helpers/startDeviceSync";
+import { ensureWritePermission } from "@/modules/sync/lib/helpers/ensureWritePermission";
 import {
   clearDeviceArtwork,
   setDeviceArtwork,
@@ -335,6 +336,12 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      console.log("[sync-trace] syncQueue: start", {
+        deviceId: syncDevice.id,
+        deviceType: syncDevice.type,
+        songs: songsToSync.length,
+      });
+
       // Raise the flag before the queue read: `getPlaylists()` is async, and
       // setting it afterwards meant a throw there left the UI with no syncing
       // indicator and no error.
@@ -343,7 +350,32 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
       setSyncedSongIds([]);
       setSyncProgress({ completed: 0, total: songsToSync.length });
 
+      console.log("[sync-trace] syncQueue: awaiting getPlaylists()");
       const playlists = await getPlaylists();
+      console.log("[sync-trace] syncQueue: getPlaylists() resolved", {
+        playlists: playlists.length,
+      });
+
+      // A sync writes audio and rewrites iTunesDB, which needs `readwrite`.
+      // Reads succeed with `read` alone, so without this the job starts, opens
+      // the device, and then dies at the first `getDirectoryHandle(create)`
+      // with NotAllowedError. The prompt needs the click's user gesture, so it
+      // has to happen here rather than in the worker.
+      if (syncDevice.rootHandle) {
+        const writable = await ensureWritePermission(syncDevice.rootHandle);
+        console.log("[sync-trace] syncQueue: write permission", { writable });
+        if (!writable) {
+          setIsSyncing(false);
+          notification$.next({
+            id: uuidv7(),
+            kind: "Sync Device Error",
+            state: "error",
+            title: i18n.t("sync.permissionDenied"),
+            detail: i18n.t("sync.permissionDeniedDetail"),
+          });
+          return;
+        }
+      }
 
       // The write runs in the worker pool: the device handle and the queue
       // are structured-cloneable, so the worker opens the device itself and
@@ -352,6 +384,7 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
       activeSyncJobId.current = jobId;
       activeSyncDeviceId.current = syncDevice.id;
 
+      console.log("[sync-trace] syncQueue: enqueueing job", { jobId });
       getJobService().enqueue(
         {
           type: "Device Sync",
@@ -359,6 +392,7 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
         },
         jobId
       );
+      console.log("[sync-trace] syncQueue: enqueue returned", { jobId });
     },
     []
   );
@@ -788,6 +822,7 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
     const unregisterSync = commandDispatcher.register(
       "wmm.sync.sync",
       (payload?: { deviceId: string }) => {
+        console.log("[sync-trace] command wmm.sync.sync received", payload);
         startSync(payload?.deviceId ?? "");
       }
     );

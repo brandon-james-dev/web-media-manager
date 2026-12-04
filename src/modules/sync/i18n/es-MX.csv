@@ -52,6 +52,8 @@ sync.skippedOnDeviceMany,{0} canciones omitidas: ya están en el dispositivo con
 sync.skippedOnDeviceOther,{0} canciones omitidas: ya están en el dispositivo conectado.
 sync.noSongsToSync,No hay canciones para sincronizar
 sync.noSongsToSyncDetail,La cola de sincronización estaba vacía al iniciar. Agrega al menos una canción e inténtalo de nuevo.
+sync.permissionDenied,No se puede escribir en el dispositivo
+sync.permissionDeniedDetail,El navegador no concedió permiso de escritura en el dispositivo. Vuelve a seleccionar la carpeta del dispositivo para permitir cambios e inténtalo de nuevo.
 sync.theDevice,el dispositivo
 sync.syncCanceled,Sincronización cancelada
 sync.syncCanceledDetail,Se detuvo la sincronización con {0}.

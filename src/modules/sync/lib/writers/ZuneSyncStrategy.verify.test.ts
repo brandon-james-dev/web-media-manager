@@ -103,9 +103,9 @@ vi.mock("../helpers", () => ({
     [title ?? "", album ?? "", artist ?? ""].join("\u0000"),
 }));
 
-vi.mock("@/modules/offline", () => ({
-  resolveSongBytesWithCache: async () => new ArrayBuffer(8),
-  resolveThroughSource: async () => null,
+vi.mock("@/core/ports", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/core/ports")>()),
+  getSongBytesResolver: () => async () => new ArrayBuffer(8),
 }));
 
 vi.mock("@/lib/metadata/artwork/getArtworkForSong", () => ({
