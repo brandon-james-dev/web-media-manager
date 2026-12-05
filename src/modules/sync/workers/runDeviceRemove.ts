@@ -33,13 +33,6 @@ export async function runDeviceRemove(
   const { device, trackIds } = payload;
   const service = new SyncService();
 
-  console.log("[sync-trace] runDeviceRemove: entered", {
-    deviceId: device?.id,
-    deviceType: device?.type,
-    trackIds: trackIds?.length,
-    hasRootHandle: !!device?.rootHandle,
-  });
-
   const done = Math.min(payload.resume?.done ?? 0, trackIds.length);
   const remaining = trackIds.slice(done);
 
@@ -64,7 +57,6 @@ export async function runDeviceRemove(
 
     return { cancelled: false, removed };
   } catch (error) {
-    console.error("[sync-trace] runDeviceRemove: threw", error);
     // A cancelled run is a normal stop: report what was already deleted.
     if (error instanceof RemoveCanceled) {
       return { cancelled: true, removed };

@@ -190,21 +190,11 @@ export class SyncService {
     playlists: Playlist[],
     onProgress?: SyncProgressHandler
   ): Promise<SyncSummary> {
-    console.log("[sync-trace] SyncService.sync: resolving strategy", {
-      deviceType: device.type,
-    });
     const strategy = await this.getStrategy(device);
 
     if (!strategy) {
-      console.error("[sync-trace] SyncService.sync: no strategy for device", {
-        deviceType: device.type,
-      });
       throw new Error(`Unable to sync to "${device.type}".`);
     }
-
-    console.log("[sync-trace] SyncService.sync: strategy resolved", {
-      strategy: strategy.constructor?.name,
-    });
 
     return strategy.sync(device, songs, playlists, onProgress);
   }

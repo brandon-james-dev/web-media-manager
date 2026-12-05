@@ -32,13 +32,6 @@ const cancelledJobs = new Set<string>();
 self.onmessage = async (event: MessageEvent<any>) => {
   const msg = event.data;
 
-  console.log("[sync-trace] worker: onmessage", {
-    id: msg?.id,
-    type: msg?.type,
-    jobType: msg?.type,
-    state: msg?.state,
-  });
-
   if (msg as WorkerJob) {
     // job message
     const job: WorkerJob = msg;
@@ -52,12 +45,6 @@ self.onmessage = async (event: MessageEvent<any>) => {
     await moduleStrategiesReady;
 
     const strategy = workerStrategies[job.type];
-
-    console.log("[sync-trace] worker: strategy lookup", {
-      jobType: job.type,
-      found: Object.hasOwn(workerStrategies, job.type),
-      registered: Object.keys(workerStrategies),
-    });
 
     if (Object.hasOwn(workerStrategies, job.type)) {
       // A throwing handler must answer with an `error` message. Without this

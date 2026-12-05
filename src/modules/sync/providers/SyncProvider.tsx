@@ -273,51 +273,72 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
    * re-reading the device — a rescan costs seconds and can block on a
    * permission prompt. The placeholder id is replaced by the real one when the
    * run finishes and the device is rescanned.
+   *
+   * Used space grows by the song's own byte count at the same time, so the
+   * card's storage figure tracks the run instead of sitting at the value the
+   * device reported when it was detected. Only a newly written song adds to
+   * it: a song that was already on the device is part of that figure already.
    */
-  const appendDeviceTrack = useCallback((deviceId: string, song: Song) => {
-    placeholderTrackId.current -= 1;
-    const placeholderId = placeholderTrackId.current;
+  const appendDeviceTrack = useCallback(
+    (
+      deviceId: string,
+      song: Song,
+      status: SyncSongOutcome["status"] = "verified"
+    ) => {
+      placeholderTrackId.current -= 1;
+      const placeholderId = placeholderTrackId.current;
+      const addedBytes = status === "present" ? 0 : (song.filesize ?? 0);
 
-    setDevices((current) =>
-      current.map((device) => {
-        if (device.id !== deviceId || !device.media) return device;
+      setDevices((current) =>
+        current.map((device) => {
+          if (device.id !== deviceId || !device.media) return device;
 
-        const tracks = device.media.tracks;
-        const identity = trackIdentity(song.title, song.album, song.artist);
+          const tracks = device.media.tracks;
+          const identity = trackIdentity(song.title, song.album, song.artist);
 
-        if (
-          tracks.some(
-            (track) =>
-              trackIdentity(track.title, track.album, track.artist) === identity
-          )
-        ) {
-          return device;
-        }
+          if (
+            tracks.some(
+              (track) =>
+                trackIdentity(track.title, track.album, track.artist) ===
+                identity
+            )
+          ) {
+            return device;
+          }
 
-        const track: SyncTrack = {
-          id: placeholderId,
-          title: song.title,
-          artist: song.artist,
-          album: song.album,
-          albumArtist: song.albumArtist,
-          durationMs: song.duration,
-          genre: song.genre,
-          year: song.year,
-          trackNumber: song.track,
-          trackTotal: song.totalTracks,
-          discNumber: song.discNumber,
-          discTotal: song.totalDiscs,
-          bitrate: song.bitrate,
-          fileSize: song.filesize,
-        };
+          const track: SyncTrack = {
+            id: placeholderId,
+            title: song.title,
+            artist: song.artist,
+            album: song.album,
+            albumArtist: song.albumArtist,
+            durationMs: song.duration,
+            genre: song.genre,
+            year: song.year,
+            trackNumber: song.track,
+            trackTotal: song.totalTracks,
+            discNumber: song.discNumber,
+            discTotal: song.totalDiscs,
+            bitrate: song.bitrate,
+            fileSize: song.filesize,
+          };
 
-        return {
-          ...device,
-          media: { ...device.media, tracks: [...tracks, track] },
-        };
-      })
-    );
-  }, []);
+          return {
+            ...device,
+            media: { ...device.media, tracks: [...tracks, track] },
+            storage:
+              addedBytes > 0
+                ? {
+                  ...device.storage,
+                  usedBytes: (device.storage?.usedBytes ?? 0) + addedBytes,
+                }
+                : device.storage,
+          };
+        })
+      );
+    },
+    []
+  );
 
   const syncQueue = useCallback(
     async (syncDevice: SyncDevice) => {
@@ -336,12 +357,6 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      console.log("[sync-trace] syncQueue: start", {
-        deviceId: syncDevice.id,
-        deviceType: syncDevice.type,
-        songs: songsToSync.length,
-      });
-
       // Raise the flag before the queue read: `getPlaylists()` is async, and
       // setting it afterwards meant a throw there left the UI with no syncing
       // indicator and no error.
@@ -350,11 +365,7 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
       setSyncedSongIds([]);
       setSyncProgress({ completed: 0, total: songsToSync.length });
 
-      console.log("[sync-trace] syncQueue: awaiting getPlaylists()");
       const playlists = await getPlaylists();
-      console.log("[sync-trace] syncQueue: getPlaylists() resolved", {
-        playlists: playlists.length,
-      });
 
       // A sync writes audio and rewrites iTunesDB, which needs `readwrite`.
       // Reads succeed with `read` alone, so without this the job starts, opens
@@ -363,7 +374,6 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
       // has to happen here rather than in the worker.
       if (syncDevice.rootHandle) {
         const writable = await ensureWritePermission(syncDevice.rootHandle);
-        console.log("[sync-trace] syncQueue: write permission", { writable });
         if (!writable) {
           setIsSyncing(false);
           notification$.next({
@@ -384,7 +394,6 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
       activeSyncJobId.current = jobId;
       activeSyncDeviceId.current = syncDevice.id;
 
-      console.log("[sync-trace] syncQueue: enqueueing job", { jobId });
       getJobService().enqueue(
         {
           type: "Device Sync",
@@ -392,7 +401,6 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
         },
         jobId
       );
-      console.log("[sync-trace] syncQueue: enqueue returned", { jobId });
     },
     []
   );
@@ -485,8 +493,8 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
             summary.added.length === 0 && summary.alreadyPresent.length === 0
               ? i18n.t("sync.nothingWritten", [name])
               : i18n.t("sync.tracksNotSynced", [
-                  summary.skipped.length,
-                ]),
+                summary.skipped.length,
+              ]),
           detail: i18n.t("sync.tracksSkippedDetail", [
             summary.skipped.length,
           ]),
@@ -559,7 +567,7 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
         const song = queuedSongsRef.current.find(
           (entry) => entry.id === outcome.songId
         );
-        if (deviceId && song) appendDeviceTrack(deviceId, song);
+        if (deviceId && song) appendDeviceTrack(deviceId, song, outcome.status);
       }
     });
 
@@ -614,19 +622,37 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
             if (removedId == null) return;
 
             setDevices((current) =>
-              current.map((device) =>
-                device.id === syncDevice.id && device.media
-                  ? {
-                      ...device,
-                      media: {
-                        ...device.media,
-                        tracks: device.media.tracks.filter(
-                          (track) => track.id !== removedId
+              current.map((device) => {
+                if (device.id !== syncDevice.id || !device.media) return device;
+
+                const removed = device.media.tracks.find(
+                  (track) => track.id === removedId
+                );
+                const freedBytes = removed?.fileSize ?? 0;
+
+                return {
+                  ...device,
+                  media: {
+                    ...device.media,
+                    tracks: device.media.tracks.filter(
+                      (track) => track.id !== removedId
+                    ),
+                  },
+                  // Shrink the storage figure by the same byte count the
+                  // listing just lost, so the card matches the contents
+                  // without waiting for a rescan.
+                  storage:
+                    freedBytes > 0 && device.storage?.usedBytes != null
+                      ? {
+                        ...device.storage,
+                        usedBytes: Math.max(
+                          device.storage.usedBytes - freedBytes,
+                          0
                         ),
-                      },
-                    }
-                  : device
-              )
+                      }
+                      : device.storage,
+                };
+              })
             );
           },
           readResult: (raw) => {
@@ -822,7 +848,6 @@ function SyncStateProvider({ children }: { children: ReactNode }) {
     const unregisterSync = commandDispatcher.register(
       "wmm.sync.sync",
       (payload?: { deviceId: string }) => {
-        console.log("[sync-trace] command wmm.sync.sync received", payload);
         startSync(payload?.deviceId ?? "");
       }
     );

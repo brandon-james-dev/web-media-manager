@@ -20,28 +20,18 @@ export function startDeviceSync(
   deviceId: string,
   deps: StartDeviceSyncDeps
 ): void {
-  console.log("[sync-trace] startDeviceSync: called", { deviceId });
   const device = deps.findDevice(deviceId);
   if (!device) {
-    console.warn("[sync-trace] startDeviceSync: device not found", { deviceId });
     deps.onMissingDevice(deviceId);
     return;
   }
 
-  console.log("[sync-trace] startDeviceSync: device found", {
-    id: device.id,
-    type: device.type,
-    connected: device.connected,
-  });
-
   void deps
     .syncQueue(device)
     .then(() => {
-      console.log("[sync-trace] startDeviceSync: syncQueue resolved");
       deps.onStarted(device);
     })
     .catch((error) => {
-      console.error("[sync-trace] startDeviceSync: syncQueue rejected", error);
       deps.onFailed(deviceId, error);
     });
 }

@@ -145,12 +145,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
         const key = trackIdentity(song.title, song.album, song.artist);
         const present = existing.get(key);
 
-        console.log("[sync-trace] IpodSyncStrategy: song", {
-          songId: song.id,
-          title: song.title,
-          present: !!present,
-        });
-
         if (present) {
           // Already on the device: it still counts as done for the run. A
           // track written before cover art was carried, by another tool, or
@@ -160,12 +154,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
             this.lastSteps = `setArtwork("${song.title ?? song.filename}")`;
             try {
               const art = await this.resolveArtwork(song);
-              console.log("[sync-trace] IpodSyncStrategy: art repair", {
-                songId: song.id,
-                trackId: present.trackId,
-                mhiiLink: present.mhiiLink,
-                resolvedBytes: art?.byteLength ?? null,
-              });
               if (art) {
                 await itdb.setArtwork(present.trackId, art);
                 session.markDirty();
@@ -189,11 +177,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
         this.lastSteps = `addTrack("${song.title ?? song.filename}")`;
 
         const bytes = await this.resolveBytes(song);
-
-        console.log("[sync-trace] IpodSyncStrategy: bytes resolved", {
-          songId: song.id,
-          bytes: bytes?.byteLength ?? null,
-        });
 
         if (!bytes) {
           // The audio could not be read (file moved, server unreachable).
@@ -237,12 +220,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
         // audio on the device with no track pointing at it.
         session.markDirty();
         await session.commit();
-
-        console.log("[sync-trace] IpodSyncStrategy: committed", {
-          songId: song.id,
-          trackId: track.trackId,
-          path: track.path,
-        });
 
         // Take this track back if a later song fails, so a failed run leaves
         // the device as it found it. `removeTrack` also deletes the audio file
@@ -314,11 +291,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
             this.lastSteps = `setArtwork("${track.title}")`;
             try {
               const art = await this.resolveArtwork(song);
-              console.log("[sync-trace] IpodSyncStrategy: art repair", {
-                trackId: track.trackId,
-                mhiiLink: track.mhiiLink,
-                resolvedBytes: art?.byteLength ?? null,
-              });
               if (!art) continue;
               await itdb.setArtwork(track.trackId, art);
               session.markDirty();
@@ -475,13 +447,6 @@ export class IpodSyncStrategy implements ISyncStrategy {
     const root = device.rootHandle;
     if (!root) throw new Error("Device root missing.");
 
-    console.log("[sync-trace] IpodSyncStrategy.withDatabase: opening", {
-      deviceId: device.id,
-      productId: device.productId,
-      firewireGuid: device.firewireGuid,
-      serialNumber: device.usb?.serialNumber,
-    });
-
     this.lastSteps = "open";
 
     const fs = createBrowserFs(root);
@@ -495,24 +460,27 @@ export class IpodSyncStrategy implements ISyncStrategy {
     const guid = device.firewireGuid ?? device.usb?.serialNumber;
     const iPod = detected
       ? {
-          ...detected,
-          firewireGuid: guid ?? detected.firewireGuid,
-          serialNumber: device.serialNumber ?? detected.serialNumber,
-        }
+        ...detected,
+        firewireGuid: guid ?? detected.firewireGuid,
+        serialNumber: device.serialNumber ?? detected.serialNumber,
+      }
       : undefined;
 
     const itdb = await Itdb.open(fs, { device: iPod });
 
-    console.log("[sync-trace] IpodSyncStrategy.withDatabase: opened", {
-      tracks: itdb.tracks.length,
-      playlists: itdb.playlists.length,
-      artworkFormats: itdb.artworkFormats?.length ?? 0,
-      resolvedGeneration: itdb.resolvedDevice?.generation,
-    });
+    // Set once the run reaches its last commit, so that commit performs the
+    // sweep the intermediate ones skipped.
+    let finalCommit = false;
 
     const session = createDbSession(async () => {
       this.lastSteps = "save()";
-      await itdb.save();
+      // Intermediate commits persist the database but skip the
+      // unreferenced-media sweep and the artwork rewrite. The sweep lists
+      // every music folder on the device, and the artwork writer rebuilds
+      // every .ithmb chunk in full (34.9 MB on an MB029 classic) — running
+      // either after each track made a sync slower with every song added.
+      // The final commit below does both once.
+      await itdb.save({ skipCleanup: !finalCommit, skipArtwork: !finalCommit });
     });
 
     try {
@@ -520,6 +488,7 @@ export class IpodSyncStrategy implements ISyncStrategy {
 
       if (changed === false) return;
 
+      finalCommit = true;
       await session.commit();
     } catch (err) {
       console.error(`[IpodSyncStrategy] failed at ${this.lastSteps}`, err);
@@ -527,6 +496,7 @@ export class IpodSyncStrategy implements ISyncStrategy {
       // Undo what this run wrote, then persist the undo. A device left with
       // half a sync is worse than one left untouched.
       try {
+        finalCommit = true;
         await session.rollback();
         session.markDirty();
         await session.commit();
