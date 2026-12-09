@@ -17,10 +17,23 @@ vi.mock("@/core/ports", () => ({
   getStore: () => ({ getAll }),
 }));
 
+let jobCompletedCb: ((job: { type: string }) => void) | undefined;
+const onJobCompleted = vi.fn((cb: (job: { type: string }) => void) => {
+  jobCompletedCb = cb;
+  return () => {
+    jobCompletedCb = undefined;
+  };
+});
+
+vi.mock("@/core/jobs", () => ({
+  getJobService: () => ({ onJobCompleted }),
+}));
+
 const {
   getOfflineSongIdsSnapshot,
   isAlwaysOfflineKind,
   isSongOffline,
+  onOfflineSongIdsChanged,
   reloadOfflineSongIds,
   resetOfflineSongIds,
   setOfflineSongIdSource,
@@ -42,6 +55,8 @@ describe("offline song ids", () => {
     listOfflineSongIds.mockClear();
     getSources.mockClear();
     getAll.mockClear();
+    onJobCompleted.mockClear();
+    jobCompletedCb = undefined;
   });
 
   it("counts a cached song as available", async () => {
@@ -76,5 +91,35 @@ describe("offline song ids", () => {
     expect(isAlwaysOfflineKind("sync")).toBe(true);
     expect(isAlwaysOfflineKind("subsonic")).toBe(false);
     expect(isAlwaysOfflineKind(undefined)).toBe(false);
+  });
+
+  it("rebuilds the snapshot when a bulk import finishes", async () => {
+    // The source-added event fires before the import writes any songs, so the
+    // first rebuild sees an empty library for the new source.
+    getAll.mockResolvedValueOnce([]);
+    const unsubscribe = onOfflineSongIdsChanged(() => undefined);
+
+    await vi.waitFor(() => expect(onJobCompleted).toHaveBeenCalled());
+    expect(isSongOffline("local-song")).toBe(false);
+
+    getAll.mockResolvedValue([{ id: "local-song", sourceId: "local-a" }]);
+    jobCompletedCb?.({ type: "Bulk Import" });
+
+    await vi.waitFor(() => expect(isSongOffline("local-song")).toBe(true));
+    unsubscribe();
+  });
+
+  it("ignores other job types when rebuilding", async () => {
+    getAll.mockResolvedValueOnce([]);
+    const unsubscribe = onOfflineSongIdsChanged(() => undefined);
+
+    await vi.waitFor(() => expect(onJobCompleted).toHaveBeenCalled());
+    getAll.mockClear();
+
+    jobCompletedCb?.({ type: "Offline Download" });
+
+    await Promise.resolve();
+    expect(getAll).not.toHaveBeenCalled();
+    unsubscribe();
   });
 });

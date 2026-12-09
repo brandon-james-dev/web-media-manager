@@ -53,7 +53,7 @@ let subscribeToCacheChanges: ((listener: () => void) => () => void) | null = nul
  */
 export function setOfflineSongIdSource(
   source: () => Promise<readonly string[]>,
-  subscribe?: (listener: () => void) => () => void
+  subscribe?: (listener: () => void) => () => void,
 ): () => void {
   listCachedIds = source;
   subscribeToCacheChanges = subscribe ?? null;
@@ -65,9 +65,7 @@ export function setOfflineSongIdSource(
 
 /** Reload the snapshot from the cache and notify subscribers. */
 export async function reloadOfflineSongIds(): Promise<void> {
-  const ids = new Set<string>(
-    listCachedIds ? await listCachedIds() : []
-  );
+  const ids = new Set<string>(listCachedIds ? await listCachedIds() : []);
 
   // A local folder and a sync device already hold their own audio, so their
   // songs count as available without being cached. Without this a drag from a
@@ -80,7 +78,7 @@ export async function reloadOfflineSongIds(): Promise<void> {
     ]);
 
     const alwaysOffline = new Set(
-      sources.filter((s) => isAlwaysOfflineKind(s.kind)).map((s) => s.id)
+      sources.filter((s) => isAlwaysOfflineKind(s.kind)).map((s) => s.id),
     );
 
     for (const song of songs) {
@@ -104,6 +102,7 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
   }
 
   let unsubscribeCache: (() => void) | undefined;
+  let unsubscribeImport: (() => void) | undefined;
   let cancelled = false;
 
   if (subscribeToCacheChanges) {
@@ -111,6 +110,22 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
       void reloadOfflineSongIds();
     });
   }
+
+  // A Bulk Import writes a new source's songs after the source-added event has
+  // already fired, so the snapshot built at that point holds no songs for it.
+  // Rebuild once the import finishes, or a freshly added local folder reads as
+  // not offline and its tracks cannot be queued for sync.
+  void import("@/core/jobs").then(({ getJobService }) => {
+    if (cancelled) return;
+
+    try {
+      unsubscribeImport = getJobService().onJobCompleted((job) => {
+        if (job.type === "Bulk Import") void reloadOfflineSongIds();
+      });
+    } catch {
+      // No job service yet: the source subscription still covers later adds.
+    }
+  });
 
   // A source added mid-session brings songs that are already on disk, so the
   // snapshot has to be rebuilt or those songs read as unavailable.
@@ -133,6 +148,7 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
     cancelled = true;
     subscribers.delete(listener);
     unsubscribeCache?.();
+    unsubscribeImport?.();
   };
 }
 
