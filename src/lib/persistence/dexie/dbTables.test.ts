@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import {
   getRegisteredDbTables,
   markDbOpened,
@@ -11,9 +11,7 @@ describe("dexie table registration", () => {
 
   it("registers a module table", () => {
     registerDbTables([{ name: "visualizerFrames", schema: "songId, createdAt" }]);
-    expect(getRegisteredDbTables().get("visualizerFrames")).toBe(
-      "songId, createdAt"
-    );
+    expect(getRegisteredDbTables().get("visualizerFrames")).toBe("songId, createdAt");
   });
 
   it("removes a table through its disposer", () => {
@@ -31,7 +29,7 @@ describe("dexie table registration", () => {
   it("refuses to register after the database opened", () => {
     markDbOpened();
     expect(() => registerDbTables([{ name: "late", schema: "id" }])).toThrow(
-      /after the database opened/
+      /after the database opened/,
     );
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach } from "vite-plus/test";
 import { commandDispatcher, connectCommandDispatch } from "./dispatch";
 import { wmmBus } from "./bus";
 
@@ -17,7 +17,7 @@ describe("commandDispatcher", () => {
     sub(
       commandDispatcher.register("wmm.library.song.quickEdit", (p) => {
         calls.push(p);
-      })
+      }),
     );
 
     const ok = commandDispatcher.invoke("wmm.library.song.quickEdit", {
@@ -57,7 +57,7 @@ describe("commandDispatcher", () => {
       commandDispatcher.register("wmm.playback.toggleShuffle", async () => {
         await Promise.resolve();
         done = true;
-      })
+      }),
     );
     const ok = commandDispatcher.invoke("wmm.playback.toggleShuffle");
     expect(ok).toBe(true);
@@ -72,7 +72,7 @@ describe("connectCommandDispatch", () => {
     sub(
       commandDispatcher.register("wmm.playback.playSong", (p) => {
         calls.push(p);
-      })
+      }),
     );
     const off = connectCommandDispatch();
     sub(() => {
@@ -88,7 +88,7 @@ describe("connectCommandDispatch", () => {
     sub(
       commandDispatcher.register("wmm.playback.paused" as never, () => {
         called = true;
-      })
+      }),
     );
     const off = connectCommandDispatch();
     sub(() => off());

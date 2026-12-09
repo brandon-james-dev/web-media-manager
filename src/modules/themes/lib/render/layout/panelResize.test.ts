@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, IRValue } from "@/modules/themes/core/ir";
 import {
   clampPanelWidth,
@@ -61,7 +61,7 @@ describe("clampPanelWidth", () => {
 describe("panelWidthKey", () => {
   it("keys the width by theme, form factor and panel id", () => {
     expect(panelWidthKey("glass-player", "desktop", "library-nav")).toBe(
-      "wmm.theme.panel.glass-player.desktop.library-nav"
+      "wmm.theme.panel.glass-player.desktop.library-nav",
     );
   });
 });

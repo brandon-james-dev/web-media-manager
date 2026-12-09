@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach } from "vite-plus/test";
 
 import { setPlaylistStoreProvider } from "@/core/ports/playlists";
 import { MemoryStore } from "@/lib/persistence/MemoryStore";
@@ -35,18 +35,13 @@ describe("importPlaylists (M3U discovery in the scan)", () => {
       name: "Road Trip.m3u",
       getFile: async () =>
         new File(
-          [
-            "#EXTM3U\n#EXTINF:230,Artist - Title\nrelative/a.mp3\nrelative/b.mp3",
-          ],
+          ["#EXTM3U\n#EXTINF:230,Artist - Title\nrelative/a.mp3\nrelative/b.mp3"],
           "Road Trip.m3u",
-          { type: "audio/x-mpegurl" }
+          { type: "audio/x-mpegurl" },
         ),
     } as unknown as FileSystemFileHandle;
 
-    const songs = [
-      makeSong("song-a", "relative/a.mp3"),
-      makeSong("song-b", "relative/b.mp3"),
-    ];
+    const songs = [makeSong("song-a", "relative/a.mp3"), makeSong("song-b", "relative/b.mp3")];
 
     await importPlaylists([handle], songs);
 
@@ -75,8 +70,7 @@ describe("importPlaylists (M3U discovery in the scan)", () => {
   it("re-importing the same playlist updates the same row (idempotent)", async () => {
     const handle = {
       name: "same.m3u",
-      getFile: async () =>
-        new File(["#EXTM3U\none.mp3"], "same.m3u", { type: "audio/x-mpegurl" }),
+      getFile: async () => new File(["#EXTM3U\none.mp3"], "same.m3u", { type: "audio/x-mpegurl" }),
     } as unknown as FileSystemFileHandle;
 
     const songs = [makeSong("s1", "one.mp3")];

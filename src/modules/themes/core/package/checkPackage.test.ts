@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { checkArchive, checkManifest } from "@/modules/themes/core/package/checkPackage";
 
 const baseManifest = {
@@ -21,7 +21,7 @@ function zip(files: Record<string, string | Uint8Array>): Uint8Array {
 }
 
 function packageFiles(
-  extra: Record<string, string | Uint8Array> = {}
+  extra: Record<string, string | Uint8Array> = {},
 ): Record<string, string | Uint8Array> {
   return {
     "manifest.json": JSON.stringify(baseManifest),
@@ -33,7 +33,7 @@ function packageFiles(
 
 function manifestFiles(
   manifest: Record<string, unknown>,
-  extra: Record<string, string> = {}
+  extra: Record<string, string> = {},
 ): Map<string, Uint8Array> {
   const files = new Map<string, Uint8Array>([
     ["manifest.json", strToU8(JSON.stringify(manifest))],
@@ -49,10 +49,10 @@ function manifestFiles(
 function manifestCodes(
   manifest: Record<string, unknown>,
   extra: Record<string, string> = {},
-  appVersion?: string
+  appVersion?: string,
 ): string[] {
   return checkManifest(manifestFiles(manifest, extra), appVersion).issues.map(
-    (issue) => issue.code
+    (issue) => issue.code,
   );
 }
 
@@ -60,19 +60,12 @@ describe("checkArchive", () => {
   it("stores a minimal package with no issues", () => {
     const { files, issues } = checkArchive(zip(packageFiles()));
     expect(issues).toEqual([]);
-    expect([...files.keys()].sort()).toEqual([
-      "layouts/desktop.xml",
-      "manifest.json",
-      "theme.xml",
-    ]);
+    expect([...files.keys()].sort()).toEqual(["layouts/desktop.xml", "manifest.json", "theme.xml"]);
   });
 
   it("strips a single wrapping folder", () => {
     const wrapped = Object.fromEntries(
-      Object.entries(packageFiles()).map(([path, value]) => [
-        `classic-blue/${path}`,
-        value,
-      ])
+      Object.entries(packageFiles()).map(([path, value]) => [`classic-blue/${path}`, value]),
     );
     const { files, issues } = checkArchive(zip(wrapped));
     expect(issues).toEqual([]);
@@ -86,7 +79,7 @@ describe("checkArchive", () => {
 
   it("drops unknown files with a warning", () => {
     const { files, issues } = checkArchive(
-      zip(packageFiles({ "notes.txt": "hi", "layouts/extra.xml": "<x/>" }))
+      zip(packageFiles({ "notes.txt": "hi", "layouts/extra.xml": "<x/>" })),
     );
     expect(issues.map((issue) => [issue.code, issue.file])).toEqual([
       ["W1003", "layouts/extra.xml"],
@@ -104,8 +97,8 @@ describe("checkArchive", () => {
           "assets/fonts/body.png": "x",
           "assets/readme.txt": "x",
           "previews/thumb.gif": "x",
-        })
-      )
+        }),
+      ),
     );
     expect(issues.map((issue) => [issue.code, issue.file])).toEqual([
       ["E1004", "assets/fonts/body.png"],
@@ -121,16 +114,14 @@ describe("checkArchive", () => {
         packageFiles({
           "assets/images/Logo.png": "a",
           "assets/images/logo.png": "b",
-        })
-      )
+        }),
+      ),
     );
     expect(issues.map((issue) => issue.code)).toEqual(["E1006"]);
   });
 
   it("rejects paths that are too deep", () => {
-    const { issues } = checkArchive(
-      zip(packageFiles({ "assets/images/a/b/c/d/e.png": "x" }))
-    );
+    const { issues } = checkArchive(zip(packageFiles({ "assets/images/a/b/c/d/e.png": "x" })));
     expect(issues.map((issue) => issue.code)).toEqual(["E1007"]);
   });
 
@@ -140,8 +131,8 @@ describe("checkArchive", () => {
         packageFiles({
           "manifest.json": " ".repeat(64 * 1024 + 1),
           "assets/fonts/body.woff2": new Uint8Array(2 * 1024 * 1024 + 1),
-        })
-      )
+        }),
+      ),
     );
     expect(issues.map((issue) => [issue.code, issue.file])).toEqual([
       ["E1002", "assets/fonts/body.woff2"],
@@ -151,9 +142,7 @@ describe("checkArchive", () => {
 
   it("reports missing required files", () => {
     const { issues } = checkArchive(zip({ "manifest.json": "{}" }));
-    expect(issues.map((issue) => [issue.code, issue.file])).toEqual([
-      ["E1008", "theme.xml"],
-    ]);
+    expect(issues.map((issue) => [issue.code, issue.file])).toEqual([["E1008", "theme.xml"]]);
   });
 
   it("stores a palette-only package without layouts", () => {
@@ -161,7 +150,7 @@ describe("checkArchive", () => {
       zip({
         "manifest.json": JSON.stringify({ ...baseManifest, formFactors: [] }),
         "theme.xml": "<Theme />",
-      })
+      }),
     );
     expect(issues).toEqual([]);
     expect([...files.keys()].sort()).toEqual(["manifest.json", "theme.xml"]);
@@ -182,28 +171,19 @@ describe("checkManifest", () => {
 
   it("strips a BOM and rejects invalid JSON", () => {
     const files = manifestFiles(baseManifest);
-    files.set(
-      "manifest.json",
-      strToU8(`\uFEFF${JSON.stringify(baseManifest)}`)
-    );
+    files.set("manifest.json", strToU8(`\uFEFF${JSON.stringify(baseManifest)}`));
     expect(checkManifest(files).issues).toEqual([]);
     files.set("manifest.json", strToU8("{ nope"));
-    expect(checkManifest(files).issues.map((issue) => issue.code)).toEqual([
-      "E2001",
-    ]);
+    expect(checkManifest(files).issues.map((issue) => issue.code)).toEqual(["E2001"]);
     files.set("manifest.json", strToU8("[]"));
-    expect(checkManifest(files).issues.map((issue) => issue.code)).toEqual([
-      "E2001",
-    ]);
+    expect(checkManifest(files).issues.map((issue) => issue.code)).toEqual(["E2001"]);
   });
 
   it("flags reserved and unknown fields", () => {
     const { manifest, issues } = checkManifest(
-      manifestFiles({ ...baseManifest, future: 1, "x-tool": 1 })
+      manifestFiles({ ...baseManifest, future: 1, "x-tool": 1 }),
     );
-    expect(issues.map((issue) => [issue.code, issue.path])).toEqual([
-      ["I2001", "/future"],
-    ]);
+    expect(issues.map((issue) => [issue.code, issue.path])).toEqual([["I2001", "/future"]]);
     expect(manifest).toBeDefined();
     expect(manifestCodes({ ...baseManifest, scripts: [] })).toEqual(["E2002"]);
   });
@@ -215,25 +195,15 @@ describe("checkManifest", () => {
   });
 
   it("checks id format and the reserved prefix", () => {
-    expect(manifestCodes({ ...baseManifest, id: "wmm-default" })).toEqual([
-      "E2003",
-    ]);
-    expect(manifestCodes({ ...baseManifest, id: "Classic_Blue" })).toEqual([
-      "E2005",
-    ]);
+    expect(manifestCodes({ ...baseManifest, id: "wmm-default" })).toEqual(["E2003"]);
+    expect(manifestCodes({ ...baseManifest, id: "Classic_Blue" })).toEqual(["E2005"]);
     expect(manifestCodes({ ...baseManifest, id: "ab" })).toEqual(["E2005"]);
   });
 
   it("requires fields with the right types", () => {
     const { kind: _kind, name: _name, ...rest } = baseManifest;
-    expect(manifestCodes({ ...rest, version: 1 })).toEqual([
-      "E2004",
-      "E2004",
-      "E2004",
-    ]);
-    expect(manifestCodes({ ...baseManifest, kind: "visualizer" })).toEqual([
-      "E2005",
-    ]);
+    expect(manifestCodes({ ...rest, version: 1 })).toEqual(["E2004", "E2004", "E2004"]);
+    expect(manifestCodes({ ...baseManifest, kind: "visualizer" })).toEqual(["E2005"]);
   });
 
   it("validates optional fields", () => {
@@ -248,39 +218,21 @@ describe("checkManifest", () => {
         thumbnail: "thumb.png",
         tags: ["Retro"],
         honorsUserAccent: "yes",
-      })
-    ).toEqual([
-      "E2005",
-      "E2005",
-      "E2005",
-      "E2005",
-      "E2004",
-      "E2005",
-      "E2005",
-      "E2005",
-    ]);
+      }),
+    ).toEqual(["E2005", "E2005", "E2005", "E2005", "E2004", "E2005", "E2005", "E2005"]);
   });
 
   it("matches formFactors to layout files", () => {
-    expect(
-      manifestCodes({ ...baseManifest, formFactors: ["desktop", "tv"] })
-    ).toEqual(["E2006"]);
-    expect(
-      manifestCodes(baseManifest, { "layouts/mobile.xml": "<Layout />" })
-    ).toEqual(["W2006"]);
-    expect(manifestCodes({ ...baseManifest, formFactors: ["mobile"] })).toEqual(
-      ["W2006", "E2006"]
-    );
+    expect(manifestCodes({ ...baseManifest, formFactors: ["desktop", "tv"] })).toEqual(["E2006"]);
+    expect(manifestCodes(baseManifest, { "layouts/mobile.xml": "<Layout />" })).toEqual(["W2006"]);
+    expect(manifestCodes({ ...baseManifest, formFactors: ["mobile"] })).toEqual(["W2006", "E2006"]);
     expect(
       manifestCodes(
         { ...baseManifest, formFactors: ["mobile"] },
-        { "layouts/mobile.xml": "<Layout />" }
-      )
+        { "layouts/mobile.xml": "<Layout />" },
+      ),
     ).toEqual(["W2006"]);
-    expect(manifestCodes({ ...baseManifest, formFactors: ["watch"] })).toEqual([
-      "E2005",
-      "W2006",
-    ]);
+    expect(manifestCodes({ ...baseManifest, formFactors: ["watch"] })).toEqual(["E2005", "W2006"]);
   });
 
   it("accepts an empty formFactors list for a palette-only theme", () => {
@@ -292,22 +244,15 @@ describe("checkManifest", () => {
   });
 
   it("checks colorSchemes", () => {
-    expect(manifestCodes({ ...baseManifest, colorSchemes: [] })).toEqual([
-      "E2005",
-    ]);
-    expect(
-      manifestCodes({ ...baseManifest, colorSchemes: ["dark", "sepia"] })
-    ).toEqual(["E2005"]);
+    expect(manifestCodes({ ...baseManifest, colorSchemes: [] })).toEqual(["E2005"]);
+    expect(manifestCodes({ ...baseManifest, colorSchemes: ["dark", "sepia"] })).toEqual(["E2005"]);
   });
 
   it("warns when the app is older than app.min", () => {
     const manifest = { ...baseManifest, app: { min: "0.9.0" } };
     expect(manifestCodes(manifest, {}, "0.8.5")).toEqual(["W2008"]);
     expect(manifestCodes(manifest, {}, "0.9.0")).toEqual([]);
-    const { manifest: result } = checkManifest(
-      manifestFiles(manifest),
-      "0.8.5"
-    );
+    const { manifest: result } = checkManifest(manifestFiles(manifest), "0.8.5");
     expect(result?.app).toEqual({ min: "0.9.0" });
   });
 });

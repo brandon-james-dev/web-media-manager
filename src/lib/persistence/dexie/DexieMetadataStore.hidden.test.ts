@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { DexieMetadataStore } from "./DexieMetadataStore";
 import type { WmmMusicDb } from "./WmmMusicDb";
 import type { Song } from "@/models";

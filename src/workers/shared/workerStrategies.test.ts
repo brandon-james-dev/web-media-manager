@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { registerWorkerStrategies } from "@/core/jobs";
 import { offlineModule } from "@/modules/offline/module";
 import { syncModule } from "@/modules/sync/module";
@@ -34,10 +34,7 @@ describe("workerStrategies", () => {
 
   it("continues every type from its checkpoint", () => {
     for (const type of ALL_TYPES) {
-      const plan = workerStrategies[type].resume(
-        { checkpoint: { done: 3 } },
-        { keep: true }
-      );
+      const plan = workerStrategies[type].resume({ checkpoint: { done: 3 } }, { keep: true });
 
       expect(plan).toEqual({
         kind: "payload",
@@ -50,12 +47,9 @@ describe("workerStrategies", () => {
   it("asks for a fresh source config only for an import", () => {
     const importPlan = workerStrategies["Bulk Import"].resume(
       { checkpoint: { phase: "songs", index: 3 } },
-      { musicSource: { id: "loc1" } }
+      { musicSource: { id: "loc1" } },
     );
-    const syncPlan = workerStrategies["Device Sync"].resume(
-      { checkpoint: { done: 3 } },
-      {}
-    );
+    const syncPlan = workerStrategies["Device Sync"].resume({ checkpoint: { done: 3 } }, {});
 
     expect(importPlan).toMatchObject({ needsSourceConfig: true });
     expect(syncPlan).not.toHaveProperty("needsSourceConfig");

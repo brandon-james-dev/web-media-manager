@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { InstalledTheme } from "@/modules/themes/core";
 import { ActiveTheme } from "./activeTheme";
 
@@ -31,7 +31,7 @@ describe("ActiveTheme", () => {
       () =>
         new Promise<InstalledTheme | undefined>((resolve) => {
           releaseFirst = resolve;
-        })
+        }),
     );
     await store.load(async () => theme("second"));
 

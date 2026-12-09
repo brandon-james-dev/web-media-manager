@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const listHiddenSongIds = vi.fn(async () => ["hidden-1"]);
 
@@ -14,12 +14,8 @@ vi.mock("@/core/ports", () => ({
   }),
 }));
 
-const {
-  getHiddenSongIdsSnapshot,
-  isSongHidden,
-  reloadHiddenSongIds,
-  resetHiddenSongIds,
-} = await import("./hiddenSongIds");
+const { getHiddenSongIdsSnapshot, isSongHidden, reloadHiddenSongIds, resetHiddenSongIds } =
+  await import("./hiddenSongIds");
 
 /**
  * The snapshot answers "is this song hidden?" for the song menu's label and

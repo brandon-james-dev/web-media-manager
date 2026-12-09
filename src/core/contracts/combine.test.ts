@@ -1,14 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { mergeOrder, enabledSources, combineOrdered } from "./combine";
 import type { MusicSource, RemoteSourceConfig } from "./sources";
 
 function makeSource(
-  overrides: Partial<
-    Pick<MusicSource, "name" | "enabled" | "priority" | "uriDomain">
-  > & {
+  overrides: Partial<Pick<MusicSource, "name" | "enabled" | "priority" | "uriDomain">> & {
     id: string;
     config?: RemoteSourceConfig;
-  }
+  },
 ): MusicSource {
   return {
     id: overrides.id,
@@ -54,10 +52,7 @@ describe("enabledSources", () => {
     const on1 = makeSource({ id: "a", name: "A", priority: 2 });
     const off = makeSource({ id: "b", name: "B", priority: 1, enabled: false });
     const on2 = makeSource({ id: "c", name: "C", priority: 0 });
-    expect(enabledSources([on1, off, on2]).map((s) => s.id)).toEqual([
-      "c",
-      "a",
-    ]);
+    expect(enabledSources([on1, off, on2]).map((s) => s.id)).toEqual(["c", "a"]);
   });
 });
 
@@ -71,7 +66,7 @@ describe("combineOrdered", () => {
         { source: src1, items: [{ id: "x" }, { id: "y" }] },
         { source: src2, items: [{ id: "x" }, { id: "z" }] },
       ],
-      (item) => item.id
+      (item) => item.id,
     );
     expect(out.map((i) => i.id)).toEqual(["x", "z", "y"]);
   });
@@ -84,7 +79,7 @@ describe("combineOrdered", () => {
         { source: src1low, items: [{ id: "same", val: "low" }] },
         { source: src2high, items: [{ id: "same", val: "high" }] },
       ],
-      (i) => i.id
+      (i) => i.id,
     );
     expect(out).toEqual([{ id: "same", val: "high" }]);
   });

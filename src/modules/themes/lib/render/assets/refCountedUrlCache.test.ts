@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { RefCountedUrlCache } from "./refCountedUrlCache";
 
 function createCache(): {
@@ -16,7 +16,7 @@ function createCache(): {
       created.push(url);
       return url;
     },
-    (url) => revoked.push(url)
+    (url) => revoked.push(url),
   );
   return { cache, created, revoked };
 }

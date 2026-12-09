@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { wmmBus } from "@/events";
 import "./playlist-import-events";
@@ -28,8 +28,6 @@ describe("playlist import event bridge", () => {
     });
     off();
 
-    expect(seen).toEqual([
-      { sourceId: "s", playlistIds: ["a"], removedIds: ["b"] },
-    ]);
+    expect(seen).toEqual([{ sourceId: "s", playlistIds: ["a"], removedIds: ["b"] }]);
   });
 });

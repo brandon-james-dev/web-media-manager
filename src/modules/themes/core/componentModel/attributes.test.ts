@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, IRValue } from "@/modules/themes/core/ir";
 import {
   attrBool,
@@ -11,10 +11,7 @@ import {
   readAttr,
 } from "./attributes";
 
-function node(
-  element: string,
-  attributes: Record<string, IRValue> = {}
-): IRNode {
+function node(element: string, attributes: Record<string, IRValue> = {}): IRNode {
   return { element, attributes, children: [] };
 }
 
@@ -37,9 +34,7 @@ describe("readAttr", () => {
 
 describe("attrString", () => {
   it("returns a string value", () => {
-    expect(attrString(node("Page", { role: "library" }), "role")).toBe(
-      "library"
-    );
+    expect(attrString(node("Page", { role: "library" }), "role")).toBe("library");
   });
 
   it("ignores a non-string value", () => {
@@ -81,9 +76,7 @@ describe("attrNumber", () => {
 
 describe("attrBool", () => {
   it("returns a compiled boolean", () => {
-    expect(attrBool(node("Panel", { collapsible: true }), "collapsible")).toBe(
-      true
-    );
+    expect(attrBool(node("Panel", { collapsible: true }), "collapsible")).toBe(true);
   });
 
   it("parses a boolean default", () => {
@@ -107,9 +100,7 @@ describe("attrRef", () => {
   });
 
   it("rejects a literal value", () => {
-    expect(attrRef(node("Panel", { style: "chrome" }), "style", "panel")).toBe(
-      undefined
-    );
+    expect(attrRef(node("Panel", { style: "chrome" }), "style", "panel")).toBe(undefined);
   });
 });
 

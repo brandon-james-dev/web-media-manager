@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { THEME_IR_VERSION } from "@/modules/themes/core/ir";
 import type { ThemeIR } from "@/modules/themes/core/ir";
 import {
@@ -61,10 +61,7 @@ function memoryStorage(initial?: string): MirrorStorage & {
 
 describe("createThemeMirror", () => {
   it("precomputes the tokens of every supported scheme", () => {
-    const mirror = createThemeMirror(
-      themeIr({ colorSchemes: ["light", "dark"] }),
-      "#3b82f6"
-    );
+    const mirror = createThemeMirror(themeIr({ colorSchemes: ["light", "dark"] }), "#3b82f6");
 
     expect(mirror.themeId).toBe("classic-blue");
     expect(mirror.themeVersion).toBe("1.2.0");
@@ -75,9 +72,7 @@ describe("createThemeMirror", () => {
 
   it("records the form factors the theme has a layout for", () => {
     const node = { element: "Shell", attributes: {}, children: [] };
-    const mirror = createThemeMirror(
-      themeIr({ layouts: { desktop: node, mobile: node } })
-    );
+    const mirror = createThemeMirror(themeIr({ layouts: { desktop: node, mobile: node } }));
 
     expect(mirror.layouts?.sort()).toEqual(["desktop", "mobile"]);
   });
@@ -97,10 +92,7 @@ describe("writeThemeMirror and readThemeMirror", () => {
     const storage = memoryStorage();
     writeThemeMirror(storage, createThemeMirror(themeIr()));
     const raw = JSON.parse(storage.getItem(THEME_MIRROR_KEY) ?? "{}");
-    storage.setItem(
-      THEME_MIRROR_KEY,
-      JSON.stringify({ ...raw, irVersion: THEME_IR_VERSION + 1 })
-    );
+    storage.setItem(THEME_MIRROR_KEY, JSON.stringify({ ...raw, irVersion: THEME_IR_VERSION + 1 }));
 
     expect(readThemeMirror(storage)).toBeUndefined();
   });
@@ -132,18 +124,14 @@ describe("writeThemeMirror and readThemeMirror", () => {
       },
     };
 
-    expect(() =>
-      writeThemeMirror(storage, createThemeMirror(themeIr()))
-    ).not.toThrow();
+    expect(() => writeThemeMirror(storage, createThemeMirror(themeIr()))).not.toThrow();
     expect(() => writeThemeMirror(storage, undefined)).not.toThrow();
   });
 });
 
 describe("mirrorTokens", () => {
   it("prefers the requested scheme", () => {
-    const mirror = createThemeMirror(
-      themeIr({ colorSchemes: ["light", "dark"] })
-    );
+    const mirror = createThemeMirror(themeIr({ colorSchemes: ["light", "dark"] }));
 
     expect(mirrorTokens(mirror, "light")?.scheme).toBe("light");
   });

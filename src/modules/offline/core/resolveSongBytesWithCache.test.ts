@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { Song } from "@/models";
 import { resolveSongBytesWithCache } from "./resolveSongBytesWithCache";
 import { sumOfflineSizes } from "../lib/offlineAudioStore";
@@ -21,7 +21,7 @@ describe("resolveSongBytesWithCache", () => {
     const bytes = await resolveSongBytesWithCache(
       song("s1"),
       resolveFromSource,
-      async () => cached
+      async () => cached,
     );
 
     expect(bytes).toBe(cached);
@@ -32,11 +32,7 @@ describe("resolveSongBytesWithCache", () => {
     const streamed = new ArrayBuffer(8);
     const resolveFromSource = vi.fn(async () => streamed);
 
-    const bytes = await resolveSongBytesWithCache(
-      song("s1"),
-      resolveFromSource,
-      async () => null
-    );
+    const bytes = await resolveSongBytesWithCache(song("s1"), resolveFromSource, async () => null);
 
     expect(bytes).toBe(streamed);
     expect(resolveFromSource).toHaveBeenCalledWith(song("s1"));
@@ -46,7 +42,7 @@ describe("resolveSongBytesWithCache", () => {
     const bytes = await resolveSongBytesWithCache(
       song("s1"),
       async () => null,
-      async () => null
+      async () => null,
     );
 
     expect(bytes).toBeNull();

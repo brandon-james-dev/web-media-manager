@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * Reproduction: the worker has no "Device Sync" strategy.
@@ -19,9 +19,7 @@ vi.mock("@/events", () => ({
 }));
 
 const { workerStrategies } = await import("@/workers/shared/workerStrategies");
-const { registerModuleWorkerStrategies } = await import(
-  "@/modules/workerStrategies"
-);
+const { registerModuleWorkerStrategies } = await import("@/modules/workerStrategies");
 
 describe("worker strategy registry", () => {
   it("has no Device Sync strategy before modules are registered", () => {

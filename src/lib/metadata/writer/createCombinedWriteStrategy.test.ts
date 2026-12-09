@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createCombinedWriteStrategy } from "@/lib/metadata/writer/createCombinedWriteStrategy";
 import type { IMetadataWriteStrategy } from "@/core/ports";
@@ -77,10 +77,7 @@ describe("createCombinedWriteStrategy", () => {
       },
     };
 
-    const result = await createCombinedWriteStrategy(failing, s3).write(
-      "s1",
-      {}
-    );
+    const result = await createCombinedWriteStrategy(failing, s3).write("s1", {});
     expect(result).toBeNull();
     expect(later).not.toHaveBeenCalled();
   });
@@ -88,7 +85,7 @@ describe("createCombinedWriteStrategy", () => {
   it("propagates the final strategy's result as the combined output", async () => {
     const result = await createCombinedWriteStrategy(
       strategyThat(makeSong({ title: "a" })),
-      strategyThat(makeSong({ title: "final" }))
+      strategyThat(makeSong({ title: "final" })),
     ).write("s1", {});
 
     expect(result).toMatchObject({ title: "final" });

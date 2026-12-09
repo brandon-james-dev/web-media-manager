@@ -1,12 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { isPlaylistReadOnly } from "@/core/playlists/readOnly";
 
 const writable = { id: "local", capabilities: { playlistWrite: true } };
 const readOnly = { id: "remote", capabilities: { playlistWrite: false } };
-const sources = [writable, readOnly] as Parameters<
-  typeof isPlaylistReadOnly
->[1];
+const sources = [writable, readOnly] as Parameters<typeof isPlaylistReadOnly>[1];
 
 describe("isPlaylistReadOnly", () => {
   it("allows app-created playlists", () => {

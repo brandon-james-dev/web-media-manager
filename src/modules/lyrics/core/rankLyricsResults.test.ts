@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { LyricsResult } from "@/core/contracts";
 import { LyricsProvider } from "@/lib/lyrics-providers/LyricsProvider";
 import { rankLyricsResults } from "./rankLyricsResults";
@@ -27,7 +27,7 @@ describe("rankLyricsResults", () => {
         result({ id: 2, duration: 173 }),
         result({ id: 3, duration: 206 }),
       ],
-      query
+      query,
     );
 
     expect(ranked.map((entry) => entry.id)).toEqual([2, 1, 3]);
@@ -37,7 +37,7 @@ describe("rankLyricsResults", () => {
   it("scores an exact duration and name match as a full match", () => {
     const [best] = rankLyricsResults(
       [result({ id: 1, duration: 173, album: "Strait from the Heart" })],
-      query
+      query,
     );
 
     expect(best.matchScore).toBe(1);
@@ -45,11 +45,8 @@ describe("rankLyricsResults", () => {
 
   it("ranks a distant duration below a close one at equal names", () => {
     const ranked = rankLyricsResults(
-      [
-        result({ id: 1, duration: 400 }),
-        result({ id: 2, duration: 175 }),
-      ],
-      query
+      [result({ id: 1, duration: 400 }), result({ id: 2, duration: 175 })],
+      query,
     );
 
     expect(ranked[0].id).toBe(2);
@@ -58,11 +55,8 @@ describe("rankLyricsResults", () => {
 
   it("still ranks by name when the query has no duration", () => {
     const ranked = rankLyricsResults(
-      [
-        result({ id: 1, title: "Completely Different", artist: "Someone Else" }),
-        result({ id: 2 }),
-      ],
-      { title: "Amarillo by Morning", artist: "George Strait" }
+      [result({ id: 1, title: "Completely Different", artist: "Someone Else" }), result({ id: 2 })],
+      { title: "Amarillo by Morning", artist: "George Strait" },
     );
 
     expect(ranked[0].id).toBe(2);
@@ -74,7 +68,7 @@ describe("rankLyricsResults", () => {
         result({ id: 1, duration: 173 }),
         result({ id: 2, duration: 173, syncedLyrics: "[00:01.00] la" }),
       ],
-      query
+      query,
     );
 
     expect(ranked[0].id).toBe(2);
@@ -86,7 +80,7 @@ describe("rankLyricsResults", () => {
         result({ id: 1, title: "AMARILLO BY MORNING!", artist: "george strait" }),
         result({ id: 2, title: "Unrelated", artist: "Nobody" }),
       ],
-      { title: "Amarillo by Morning", artist: "George Strait" }
+      { title: "Amarillo by Morning", artist: "George Strait" },
     );
 
     expect(ranked[0].id).toBe(1);

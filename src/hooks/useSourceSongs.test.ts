@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { syncTrackToSong } from "./useSourceSongs";
 
 describe("syncTrackToSong", () => {
@@ -51,9 +51,7 @@ describe("syncTrackToSong", () => {
   });
 
   it("namespaces the id by device so it cannot collide with a library song", () => {
-    expect(syncTrackToSong("a", { id: 1 }).id).not.toBe(
-      syncTrackToSong("b", { id: 1 }).id
-    );
+    expect(syncTrackToSong("a", { id: 1 }).id).not.toBe(syncTrackToSong("b", { id: 1 }).id);
   });
 
   it("carries the device file size so the list can total it", () => {

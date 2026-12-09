@@ -1,11 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { readStoredSort, writeStoredSort } from "./storedTrackSort";
 
 const KEY = "wmm.themeTrackList.glass-player.library.sort";
 
-function stubStorage(
-  initial: Record<string, string> = {}
-): Map<string, string> {
+function stubStorage(initial: Record<string, string> = {}): Map<string, string> {
   const store = new Map(Object.entries(initial));
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => store.get(key) ?? null,
@@ -68,9 +66,7 @@ describe("writeStoredSort", () => {
 
     writeStoredSort(KEY, { column: "duration", desc: false });
 
-    expect(store.get(KEY)).toBe(
-      JSON.stringify({ column: "duration", desc: false })
-    );
+    expect(store.get(KEY)).toBe(JSON.stringify({ column: "duration", desc: false }));
   });
 
   it("stores null when the page has no sort", () => {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * `loadPersistedDevices` shows only devices that are physically connected.
@@ -65,9 +65,7 @@ describe("SyncService.loadPersistedDevices", () => {
 
     vi.stubGlobal("navigator", {
       usb: {
-        getDevices: async () => [
-          { serialNumber: "c80291cc-ca81-b58b-82d8-26eeadcc0ce8" },
-        ],
+        getDevices: async () => [{ serialNumber: "c80291cc-ca81-b58b-82d8-26eeadcc0ce8" }],
       },
     });
 

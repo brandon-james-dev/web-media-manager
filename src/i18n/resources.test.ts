@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const RESOURCE_FILES = readdirSync(new URL("./resources", import.meta.url))
   .filter((name) => name.endsWith(".ts") && name !== "index.ts" && name !== "descriptors.ts")
@@ -20,7 +20,7 @@ const MODULE_NAMESPACES = readdirSync(new URL("../modules", import.meta.url))
     try {
       const source = readFileSync(
         new URL(`../modules/${id}/i18n/resources.ts`, import.meta.url),
-        "utf8"
+        "utf8",
       );
       const match = source.match(/export const (\w+)Resources = \{/);
       return match ? [match[1]] : [];
@@ -57,10 +57,7 @@ describe("resource namespaces", () => {
   });
 
   it("pulls every module namespace into the app registry", () => {
-    const registry = readFileSync(
-      new URL("./moduleResources.ts", import.meta.url),
-      "utf8"
-    );
+    const registry = readFileSync(new URL("./moduleResources.ts", import.meta.url), "utf8");
     for (const namespace of MODULE_NAMESPACES) {
       expect(registry, namespace).toContain(`/i18n`);
     }
@@ -113,9 +110,7 @@ describe("resources", () => {
     expect(manifest).toHaveLength(WMM_RESOURCE_KEYS.length);
     expect(JSON.parse(JSON.stringify(manifest))).toEqual(manifest);
 
-    const nowPlaying = manifest.find(
-      (entry) => entry.key === "playback.nowPlayingFormat"
-    );
+    const nowPlaying = manifest.find((entry) => entry.key === "playback.nowPlayingFormat");
     expect(nowPlaying).toMatchObject({
       kind: "template",
       namespace: "playback",

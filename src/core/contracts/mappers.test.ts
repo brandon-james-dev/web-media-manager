@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import type { Song } from "@/models";
 import type { ITagData, IAudioProperties } from "@/kernel/contracts";
 import {
@@ -105,9 +105,7 @@ describe("songToChild", () => {
   });
 
   it("treats missing tags as empty strings/undefined", () => {
-    const child = songToChild(
-      makeSong({ title: undefined, artist: undefined, album: undefined })
-    );
+    const child = songToChild(makeSong({ title: undefined, artist: undefined, album: undefined }));
     expect(child.title).toBe("");
     expect(child.artist).toBe(undefined);
     expect(child.artistId).toBe(undefined);

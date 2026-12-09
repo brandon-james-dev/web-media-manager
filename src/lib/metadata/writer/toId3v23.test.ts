@@ -1,39 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { toId3v23 } from "./toId3v23";
 
 function syncSafe(value: number): number[] {
-  return [
-    (value >>> 21) & 0x7f,
-    (value >>> 14) & 0x7f,
-    (value >>> 7) & 0x7f,
-    value & 0x7f,
-  ];
+  return [(value >>> 21) & 0x7f, (value >>> 14) & 0x7f, (value >>> 7) & 0x7f, value & 0x7f];
 }
 
 function frame24(id: string, body: number[]): number[] {
-  return [
-    ...new TextEncoder().encode(id),
-    ...syncSafe(body.length),
-    0,
-    0,
-    ...body,
-  ];
+  return [...new TextEncoder().encode(id), ...syncSafe(body.length), 0, 0, ...body];
 }
 
 function tag24(frames: number[][], audio: number[] = [0xff, 0xfb, 0x90, 0x00]) {
   const body = frames.flat();
 
-  return new Uint8Array([
-    0x49,
-    0x44,
-    0x33,
-    4,
-    0,
-    0,
-    ...syncSafe(body.length),
-    ...body,
-    ...audio,
-  ]);
+  return new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, ...syncSafe(body.length), ...body, ...audio]);
 }
 
 /** Reads the frames of a 2.3 tag back out. */
@@ -48,20 +27,12 @@ function readFrames(bytes: Uint8Array) {
 
   let at = 10;
   while (at + 10 <= 10 + size) {
-    const id = String.fromCharCode(
-      bytes[at],
-      bytes[at + 1],
-      bytes[at + 2],
-      bytes[at + 3]
-    );
+    const id = String.fromCharCode(bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]);
 
     if (!/^[A-Z0-9]{4}$/.test(id)) break;
 
     const length =
-      (bytes[at + 4] << 24) |
-      (bytes[at + 5] << 16) |
-      (bytes[at + 6] << 8) |
-      bytes[at + 7];
+      (bytes[at + 4] << 24) | (bytes[at + 5] << 16) | (bytes[at + 6] << 8) | bytes[at + 7];
 
     frames.push({
       id,
@@ -113,9 +84,7 @@ describe("toId3v23", () => {
     const apic = readFrames(out).frames.find((f) => f.id === "APIC")!;
 
     expect(apic).toBeDefined();
-    expect(apic.body.subarray(apic.body.length - image.length)).toEqual(
-      new Uint8Array(image)
-    );
+    expect(apic.body.subarray(apic.body.length - image.length)).toEqual(new Uint8Array(image));
   });
 
   it("re-encodes UTF-8 text as UTF-16 for 2.3 readers", () => {
@@ -130,17 +99,13 @@ describe("toId3v23", () => {
   });
 
   it("renames 2.4-only frames to their 2.3 equivalent", () => {
-    const out = toId3v23(
-      tag24([frame24("TDRC", [0, 0x32, 0x30, 0x32, 0x34])])
-    );
+    const out = toId3v23(tag24([frame24("TDRC", [0, 0x32, 0x30, 0x32, 0x34])]));
 
     expect(readFrames(out).frames.map((f) => f.id)).toEqual(["TYER"]);
   });
 
   it("drops frames that have no 2.3 counterpart", () => {
-    const out = toId3v23(
-      tag24([frame24("TMOO", [0, 0x41]), frame24("TIT2", [0, 0x41])])
-    );
+    const out = toId3v23(tag24([frame24("TMOO", [0, 0x41]), frame24("TIT2", [0, 0x41])]));
 
     expect(readFrames(out).frames.map((f) => f.id)).toEqual(["TIT2"]);
   });
@@ -149,9 +114,7 @@ describe("toId3v23", () => {
     const audio = [0xff, 0xfb, 0x90, 0x00, 7, 7, 7];
     const out = toId3v23(tag24([frame24("TIT2", [0, 0x41])], audio));
 
-    expect(out.subarray(out.length - audio.length)).toEqual(
-      new Uint8Array(audio)
-    );
+    expect(out.subarray(out.length - audio.length)).toEqual(new Uint8Array(audio));
   });
 
   it("returns non-ID3 input unchanged", () => {

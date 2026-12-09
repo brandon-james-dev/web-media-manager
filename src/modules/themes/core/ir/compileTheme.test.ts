@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { parseThemeXml } from "@/modules/themes/core/parser";
 import type { ThemeManifest } from "@/modules/themes/core/package";
 import {
@@ -72,11 +72,7 @@ describe("compileTheme", () => {
       minWidth: 44,
       cornerRadius: [22, 22, 22, 22],
     });
-    expect(style?.states.map((state) => state.name)).toEqual([
-      "hover",
-      "pressed",
-      "disabled",
-    ]);
+    expect(style?.states.map((state) => state.name)).toEqual(["hover", "pressed", "disabled"]);
   });
 
   it("compiles brushes, shadows, panel styles and defaults", () => {
@@ -94,9 +90,7 @@ describe("compileTheme", () => {
         inset: true,
       },
     ]);
-    expect(ir?.panelStyles["title-strip"]?.base.padding).toEqual([
-      4, 10, 4, 10,
-    ]);
+    expect(ir?.panelStyles["title-strip"]?.base.padding).toEqual([4, 10, 4, 10]);
     expect(ir?.defaults).toEqual({
       button: "standard",
       panel: "content",
@@ -125,9 +119,6 @@ describe("compileTheme", () => {
 
   it("warns about a palette the manifest does not list", () => {
     const result = compile({ colorSchemes: ["light"] });
-    expect(result.issues.map((issue) => issue.code)).toEqual([
-      "E2007",
-      "W2007",
-    ]);
+    expect(result.issues.map((issue) => issue.code)).toEqual(["E2007", "W2007"]);
   });
 });

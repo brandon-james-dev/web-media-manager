@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { isFiveStarRated, ratingsForFavorite } from "./rating";
 
 describe("ratingsForFavorite", () => {
@@ -9,9 +9,9 @@ describe("ratingsForFavorite", () => {
   });
 
   it("raises existing ratings and keeps their identity", () => {
-    expect(
-      ratingsForFavorite([{ rating: 0.4, email: "a@b", counter: 3 }], true)
-    ).toEqual([{ rating: 1, email: "a@b", counter: 3 }]);
+    expect(ratingsForFavorite([{ rating: 0.4, email: "a@b", counter: 3 }], true)).toEqual([
+      { rating: 1, email: "a@b", counter: 3 },
+    ]);
   });
 
   it("clears five star ratings when un-favoriting", () => {
@@ -21,8 +21,6 @@ describe("ratingsForFavorite", () => {
   });
 
   it("keeps lower ratings when un-favoriting", () => {
-    expect(ratingsForFavorite([{ rating: 0.6 }], false)).toEqual([
-      { rating: 0.6 },
-    ]);
+    expect(ratingsForFavorite([{ rating: 0.6 }], false)).toEqual([{ rating: 0.6 }]);
   });
 });

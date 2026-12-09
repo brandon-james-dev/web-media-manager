@@ -1,11 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { UseTranslationResult } from "@/i18n";
 import type { Song } from "@/models";
-import {
-  buildLibraryTree,
-  defaultExpandedIds,
-  flattenVisible,
-} from "./libraryTreeModel";
+import { buildLibraryTree, defaultExpandedIds, flattenVisible } from "./libraryTreeModel";
 
 const t = ((key: string) => key) as unknown as UseTranslationResult["t"];
 
@@ -52,10 +48,7 @@ describe("buildLibraryTree", () => {
       t,
     });
 
-    expect(tree.map((node) => node.id)).toEqual([
-      "group:library",
-      "group:playlists",
-    ]);
+    expect(tree.map((node) => node.id)).toEqual(["group:library", "group:playlists"]);
     expect(tree[0]?.children.map((node) => node.id)).toEqual([
       "view:artists",
       "view:albums",
@@ -69,8 +62,7 @@ describe("buildLibraryTree", () => {
       "navigation.playlists": "A playlists",
       "navigation.library": "Z library",
     };
-    const sorted = ((key: string) =>
-      labels[key] ?? key) as unknown as UseTranslationResult["t"];
+    const sorted = ((key: string) => labels[key] ?? key) as unknown as UseTranslationResult["t"];
 
     const tree = buildLibraryTree({
       views: ["playlists", "songs"],
@@ -79,10 +71,7 @@ describe("buildLibraryTree", () => {
       t: sorted,
     });
 
-    expect(tree.map((node) => node.id)).toEqual([
-      "group:playlists",
-      "group:library",
-    ]);
+    expect(tree.map((node) => node.id)).toEqual(["group:playlists", "group:library"]);
   });
 
   it("omits the playlists node when playlists is not a view", () => {
@@ -94,10 +83,7 @@ describe("buildLibraryTree", () => {
     });
 
     expect(tree.map((node) => node.id)).toEqual(["group:library"]);
-    expect(tree[0]?.children.map((node) => node.id)).toEqual([
-      "view:artists",
-      "view:songs",
-    ]);
+    expect(tree[0]?.children.map((node) => node.id)).toEqual(["view:artists", "view:songs"]);
   });
 
   it("lists each playlist as a leaf that selects it", () => {
@@ -109,11 +95,7 @@ describe("buildLibraryTree", () => {
     });
 
     const children = tree[1]?.children ?? [];
-    expect(children.map((node) => node.label)).toEqual([
-      "playlist.new",
-      "Morning",
-      "Evening",
-    ]);
+    expect(children.map((node) => node.label)).toEqual(["playlist.new", "Morning", "Evening"]);
     expect(children[1]?.selection).toEqual({ kind: "playlist", id: "p1" });
     expect(children[1]?.children).toEqual([]);
   });
@@ -143,10 +125,7 @@ describe("buildLibraryTree", () => {
     });
 
     const artists = tree[0]?.children[0];
-    expect(artists?.children.map((node) => node.label)).toEqual([
-      "Coldplay",
-      "New Order",
-    ]);
+    expect(artists?.children.map((node) => node.label)).toEqual(["Coldplay", "New Order"]);
     expect(artists?.children[0]?.selection).toEqual({
       kind: "artist",
       value: "Coldplay",
@@ -206,10 +185,7 @@ describe("defaultExpandedIds", () => {
       t,
     });
 
-    expect([...defaultExpandedIds(tree)]).toEqual([
-      "group:library",
-      "group:playlists",
-    ]);
+    expect([...defaultExpandedIds(tree)]).toEqual(["group:library", "group:playlists"]);
   });
 
   it("opens only the library group when playlists is not a view", () => {
@@ -233,9 +209,7 @@ describe("flattenVisible", () => {
       t,
     });
 
-    expect(
-      flattenVisible(tree, new Set(["group:library"])).map((node) => node.id)
-    ).toEqual([
+    expect(flattenVisible(tree, new Set(["group:library"])).map((node) => node.id)).toEqual([
       "group:library",
       "view:artists",
       "view:songs",
@@ -252,9 +226,7 @@ describe("flattenVisible", () => {
     });
 
     expect(
-      flattenVisible(tree, new Set(["group:library", "view:artists"])).map(
-        (node) => node.id
-      )
+      flattenVisible(tree, new Set(["group:library", "view:artists"])).map((node) => node.id),
     ).toEqual([
       "group:library",
       "view:artists",

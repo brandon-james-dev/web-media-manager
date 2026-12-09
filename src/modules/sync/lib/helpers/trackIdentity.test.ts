@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { Song } from "@/models";
 import {
   deviceTrackIdentities,
@@ -20,21 +20,13 @@ const song = {
   artist: "Creed",
 } as unknown as Song;
 
-function identitiesFor(
-  tracks: { title: string; album: string; artist: string }[]
-): Set<string> {
-  return new Set(
-    tracks.map((track) =>
-      trackIdentity(track.title, track.album, track.artist)
-    )
-  );
+function identitiesFor(tracks: { title: string; album: string; artist: string }[]): Set<string> {
+  return new Set(tracks.map((track) => trackIdentity(track.title, track.album, track.artist)));
 }
 
 describe("isSongOnEveryDevice", () => {
   it("is false when one connected device lacks the song", () => {
-    const zune8 = identitiesFor([
-      { title: "Higher", album: "Human Clay", artist: "Creed" },
-    ]);
+    const zune8 = identitiesFor([{ title: "Higher", album: "Human Clay", artist: "Creed" }]);
     const zune120 = identitiesFor([]);
 
     expect(isSongOnDevice(song, zune8)).toBe(true);
@@ -42,12 +34,8 @@ describe("isSongOnEveryDevice", () => {
   });
 
   it("is true when every connected device holds the song", () => {
-    const zune8 = identitiesFor([
-      { title: "Higher", album: "Human Clay", artist: "Creed" },
-    ]);
-    const zune120 = identitiesFor([
-      { title: "Higher", album: "Human Clay", artist: "Creed" },
-    ]);
+    const zune8 = identitiesFor([{ title: "Higher", album: "Human Clay", artist: "Creed" }]);
+    const zune120 = identitiesFor([{ title: "Higher", album: "Human Clay", artist: "Creed" }]);
 
     expect(isSongOnEveryDevice(song, [zune8, zune120])).toBe(true);
   });
@@ -63,8 +51,6 @@ describe("isSongOnEveryDevice", () => {
       },
     } as never;
 
-    expect(isSongOnEveryDevice(song, [deviceTrackIdentities(device)])).toBe(
-      true
-    );
+    expect(isSongOnEveryDevice(song, [deviceTrackIdentities(device)])).toBe(true);
   });
 });

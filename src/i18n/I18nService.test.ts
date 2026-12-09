@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { I18nService } from "./I18nService";
 import { enUS } from "./en-US";
 import { LANGUAGE_PACKS } from "./instance";
@@ -61,16 +61,12 @@ function flush(): Promise<void> {
 describe("I18nService initial language", () => {
   it("prefers a stored language over detection", () => {
     const { store } = memoryStore("es-MX");
-    expect(
-      service({ store, detect: () => ["en-US"] }).getCurrentLanguage()
-    ).toBe("es-MX");
+    expect(service({ store, detect: () => ["en-US"] }).getCurrentLanguage()).toBe("es-MX");
   });
 
   it("ignores a stored value that is not an available language", () => {
     const { store } = memoryStore("fr-FR");
-    expect(
-      service({ store, detect: () => ["es-MX"] }).getCurrentLanguage()
-    ).toBe("es-MX");
+    expect(service({ store, detect: () => ["es-MX"] }).getCurrentLanguage()).toBe("es-MX");
   });
 
   it("falls back to auto when the stored language no longer ships", () => {
@@ -82,28 +78,22 @@ describe("I18nService initial language", () => {
   });
 
   it("matches a detected tag exactly, ignoring case", () => {
-    expect(service({ detect: () => ["es-mx"] }).getCurrentLanguage()).toBe(
-      "es-MX"
-    );
+    expect(service({ detect: () => ["es-mx"] }).getCurrentLanguage()).toBe("es-MX");
   });
 
   it("falls back to the base language of a detected tag", () => {
-    expect(service({ detect: () => ["es-AR"] }).getCurrentLanguage()).toBe(
-      "es-MX"
-    );
+    expect(service({ detect: () => ["es-AR"] }).getCurrentLanguage()).toBe("es-MX");
     expect(service({ detect: () => ["es"] }).getCurrentLanguage()).toBe("es-MX");
   });
 
   it("uses the first detected tag it can serve", () => {
-    expect(
-      service({ detect: () => ["fr-FR", "es-MX", "en-US"] }).getCurrentLanguage()
-    ).toBe("es-MX");
+    expect(service({ detect: () => ["fr-FR", "es-MX", "en-US"] }).getCurrentLanguage()).toBe(
+      "es-MX",
+    );
   });
 
   it("falls back to the default language", () => {
-    expect(service({ detect: () => ["fr-FR"] }).getCurrentLanguage()).toBe(
-      "en-US"
-    );
+    expect(service({ detect: () => ["fr-FR"] }).getCurrentLanguage()).toBe("en-US");
   });
 });
 
@@ -146,7 +136,7 @@ describe("I18nService changeLanguage", () => {
   it("throws for a language no pack provides", () => {
     const instance = service({});
     expect(() => instance.changeLanguage("fr-FR" as WmmLanguage)).toThrow(
-      /Unknown language "fr-FR"/
+      /Unknown language "fr-FR"/,
     );
   });
 
@@ -196,12 +186,10 @@ describe("I18nService lookup", () => {
 
   it("formats a template with its argument tuple", () => {
     const instance = service({});
-    expect(
-      instance.format("playback.nowPlayingFormat", ["Artist", "Title"])
-    ).toBe("Artist - Title");
-    expect(instance.t("playback.nowPlayingFormat", ["Artist", "Title"])).toBe(
-      "Artist - Title"
+    expect(instance.format("playback.nowPlayingFormat", ["Artist", "Title"])).toBe(
+      "Artist - Title",
     );
+    expect(instance.t("playback.nowPlayingFormat", ["Artist", "Title"])).toBe("Artist - Title");
   });
 
   it("keeps escaped braces literal in a translation", () => {
@@ -223,9 +211,9 @@ describe("I18nService lookup", () => {
   it("resolves known names and rejects unknown ones", () => {
     const instance = service({});
     expect(instance.resolve("library.artists")).toBe("Artists");
-    expect(
-      instance.resolve("playback.nowPlayingFormat", ["Artist", "Title"])
-    ).toBe("Artist - Title");
+    expect(instance.resolve("playback.nowPlayingFormat", ["Artist", "Title"])).toBe(
+      "Artist - Title",
+    );
     expect(instance.resolve("bogus.key")).toBeUndefined();
     expect(instance.resolve("wmm.playback.next")).toBeUndefined();
   });
@@ -238,13 +226,10 @@ describe("I18nService lookup", () => {
   });
 
   it("ships the default pack and the Spanish CSV pack", () => {
-    expect(LANGUAGE_PACKS.map((pack) => pack.language)).toEqual([
-      "en-US",
-      "es-MX",
-    ]);
-    expect(
-      LANGUAGE_PACKS.find((pack) => pack.language === "es-MX")?.nativeName
-    ).toMatch(/^Español/);
+    expect(LANGUAGE_PACKS.map((pack) => pack.language)).toEqual(["en-US", "es-MX"]);
+    expect(LANGUAGE_PACKS.find((pack) => pack.language === "es-MX")?.nativeName).toMatch(
+      /^Español/,
+    );
   });
 });
 
@@ -321,9 +306,7 @@ describe("I18nService plurals", () => {
 
   it("fills the remaining placeholders after the count", () => {
     const instance = service({});
-    expect(instance.t("sync.trackCount", [3, "1.2 MB"])).toBe(
-      "3 tracks, 1.2 MB"
-    );
+    expect(instance.t("sync.trackCount", [3, "1.2 MB"])).toBe("3 tracks, 1.2 MB");
   });
 
   it("returns the Other form from get", () => {

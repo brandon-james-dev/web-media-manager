@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * The detector maps the device library out of the open `Itdb` handle. That
@@ -28,9 +28,7 @@ const { fakeItdb } = vi.hoisted(() => {
 
   const IMAGE = {
     imageId: 3,
-    thumbnails: [
-      { formatId: 1, imageWidth: 100, imageHeight: 100, filename: "a.ithmb" },
-    ],
+    thumbnails: [{ formatId: 1, imageWidth: 100, imageHeight: 100, filename: "a.ithmb" }],
   };
 
   const db = { tracks: [TRACK], playlists: [PLAYLIST], albums: [] };
@@ -101,7 +99,7 @@ describe("IpodDetector", () => {
 
   it("returns undefined when no storage root was picked", async () => {
     await expect(
-      new IpodDetector().detect(undefined, { productId: 0x1209 } as never)
+      new IpodDetector().detect(undefined, { productId: 0x1209 } as never),
     ).resolves.toBeUndefined();
   });
 

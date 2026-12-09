@@ -1,10 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { serializeCsv } from "./csv";
-import {
-  createCsvLanguageRows,
-  createCsvLanguageSources,
-  loadCsvLanguagePack,
-} from "./csvPack";
+import { createCsvLanguageRows, createCsvLanguageSources, loadCsvLanguagePack } from "./csvPack";
 import { enUS } from "./en-US";
 import { I18nService } from "./I18nService";
 import { getLanguagePackKeys } from "./resources";
@@ -36,19 +32,15 @@ describe("loadCsvLanguagePack", () => {
 
   function englishFor(key: string): string {
     return (
-      english[key] ??
-      english[`${key.replace(/(Zero|One|Two|Few|Many|Other)$/, "")}Other`] ??
-      ""
+      english[key] ?? english[`${key.replace(/(Zero|One|Two|Few|Many|Other)$/, "")}Other`] ?? ""
     );
   }
 
   it("loads every translated row into a full pack", () => {
     const packKeys = getLanguagePackKeys("es-MX");
-    const translations = new Map(
-      packKeys.map((key) => [key, `ES ${englishFor(key)}`] as const)
-    );
+    const translations = new Map(packKeys.map((key) => [key, `ES ${englishFor(key)}`] as const));
     const { pack, issues } = loadCsvLanguagePack(
-      source(serializeCsv(createCsvLanguageRows("es-MX", translations)))
+      source(serializeCsv(createCsvLanguageRows("es-MX", translations))),
     );
 
     expect(issues).toEqual([]);
@@ -64,8 +56,8 @@ describe("loadCsvLanguagePack", () => {
         csv([
           ["playback.next", "Siguiente"],
           ["common.close", ""],
-        ])
-      )
+        ]),
+      ),
     );
 
     expect(pack.resources["playback.next"]).toBe("Siguiente");
@@ -81,9 +73,7 @@ describe("loadCsvLanguagePack", () => {
 
   it("falls back to the English text for an untranslated key", () => {
     const onMissing = vi.fn();
-    const { pack } = loadCsvLanguagePack(
-      source(csv([["common.close", ""]]))
-    );
+    const { pack } = loadCsvLanguagePack(source(csv([["common.close", ""]])));
     const service = new I18nService({
       packs: [enUS, pack],
       defaultLanguage: "en-US",
@@ -98,9 +88,7 @@ describe("loadCsvLanguagePack", () => {
   });
 
   it("drops a row whose key is not registered and reports it", () => {
-    const { pack, issues } = loadCsvLanguagePack(
-      source(csv([["bogus.key", "Falso"]]))
-    );
+    const { pack, issues } = loadCsvLanguagePack(source(csv([["bogus.key", "Falso"]])));
 
     expect(pack.resources).not.toHaveProperty("bogus.key");
     expect(issuesFor(issues, "bogus.key")[0]).toMatchObject({
@@ -115,8 +103,8 @@ describe("loadCsvLanguagePack", () => {
         csv([
           ["playback.next", "Siguiente"],
           ["playback.next", "Siguiente otra vez"],
-        ])
-      )
+        ]),
+      ),
     );
 
     expect(pack.resources["playback.next"]).toBeUndefined();
@@ -128,9 +116,7 @@ describe("loadCsvLanguagePack", () => {
 
   it("drops a row whose placeholder is beyond the template arity", () => {
     const { pack, issues } = loadCsvLanguagePack(
-      source(
-        csv([["playback.nowPlayingFormat", "{0} - {1} - {3}"]])
-      )
+      source(csv([["playback.nowPlayingFormat", "{0} - {1} - {3}"]])),
     );
 
     expect(pack.resources["playback.nowPlayingFormat"]).toBeUndefined();
@@ -142,7 +128,7 @@ describe("loadCsvLanguagePack", () => {
 
   it("returns an empty pack and an invalid-csv error without the language column", () => {
     const { pack, issues } = loadCsvLanguagePack(
-      source(serializeCsv([["key"], ["playback.next"]]))
+      source(serializeCsv([["key"], ["playback.next"]])),
     );
 
     expect(pack.resources).toEqual({});
@@ -157,9 +143,7 @@ describe("loadCsvLanguagePack", () => {
   });
 
   it("returns an empty pack and an invalid-csv error without the key column", () => {
-    const { pack, issues } = loadCsvLanguagePack(
-      source(serializeCsv([["es-MX"], ["Siguiente"]]))
-    );
+    const { pack, issues } = loadCsvLanguagePack(source(serializeCsv([["es-MX"], ["Siguiente"]])));
 
     expect(pack.resources).toEqual({});
     expect(issues[0].code).toBe("invalid-csv");
@@ -193,8 +177,8 @@ describe("loadCsvLanguagePack", () => {
         serializeCsv([
           ["es-MX", "key"],
           ["Siguiente", "playback.next"],
-        ])
-      )
+        ]),
+      ),
     );
 
     expect(pack.resources["playback.next"]).toBe("Siguiente");
@@ -207,8 +191,8 @@ describe("loadCsvLanguagePack", () => {
         csv([
           ["library.songCountOne", "{0} canción"],
           ["library.songCountOther", "{0} canciones"],
-        ])
-      )
+        ]),
+      ),
     );
 
     expect(pack.resources["library.songCountOne"]).toBe("{0} canción");
@@ -225,8 +209,8 @@ describe("loadCsvLanguagePack", () => {
           ["", ""],
           ["playback.next", "Siguiente"],
           ["common.close"],
-        ])
-      )
+        ]),
+      ),
     );
 
     expect(pack.resources["playback.next"]).toBe("Siguiente");
@@ -257,14 +241,9 @@ describe("createCsvLanguageRows", () => {
   });
 
   it("keeps an existing translation and leaves a new key empty", () => {
-    const rows = createCsvLanguageRows(
-      "es-MX",
-      new Map([["playback.next", "Siguiente"]])
-    );
+    const rows = createCsvLanguageRows("es-MX", new Map([["playback.next", "Siguiente"]]));
 
-    expect(rows.find((entry) => entry[0] === "playback.next")?.[1]).toBe(
-      "Siguiente"
-    );
+    expect(rows.find((entry) => entry[0] === "playback.next")?.[1]).toBe("Siguiente");
     expect(rows.find((entry) => entry[0] === "common.close")?.[1]).toBe("");
   });
 });

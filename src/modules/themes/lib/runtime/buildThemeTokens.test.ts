@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { THEME_IR_VERSION, derivePalette } from "@/modules/themes/core/ir";
 import type { ThemeIR } from "@/modules/themes/core/ir";
 import {
@@ -62,9 +62,7 @@ describe("resolveColorScheme", () => {
 
   it("falls back to the first scheme", () => {
     expect(resolveColorScheme(themeIr(), "light")).toBe("dark");
-    expect(
-      resolveColorScheme(themeIr({ colorSchemes: ["light", "dark"] }), "dark")
-    ).toBe("dark");
+    expect(resolveColorScheme(themeIr({ colorSchemes: ["light", "dark"] }), "dark")).toBe("dark");
   });
 });
 
@@ -85,23 +83,15 @@ describe("buildThemeTokens", () => {
     const tokens = buildThemeTokens(themeIr(), { scheme: "dark" });
 
     expect(tokens.variables["--sidebar"]).toBe(tokens.variables["--card"]);
-    expect(tokens.variables["--sidebar-foreground"]).toBe(
-      tokens.variables["--card-foreground"]
-    );
-    expect(tokens.variables["--sidebar-accent"]).toBe(
-      tokens.variables["--secondary"]
-    );
-    expect(tokens.variables["--sidebar-border"]).toBe(
-      tokens.variables["--border"]
-    );
+    expect(tokens.variables["--sidebar-foreground"]).toBe(tokens.variables["--card-foreground"]);
+    expect(tokens.variables["--sidebar-accent"]).toBe(tokens.variables["--secondary"]);
+    expect(tokens.variables["--sidebar-border"]).toBe(tokens.variables["--border"]);
     expect(tokens.variables["--wmm-selection"]).toBeDefined();
     expect(tokens.variables["--wmm-selection-foreground"]).toBeDefined();
     expect(tokens.variables["--wmm-progress-track"]).toBeDefined();
-    expect(tokens.variables["--wmm-progress-fill"]).toBe(
-      tokens.variables["--accent"]
-    );
+    expect(tokens.variables["--wmm-progress-fill"]).toBe(tokens.variables["--accent"]);
     expect(Object.keys(tokens.variables)).toHaveLength(
-      Object.values(PALETTE_VARIABLES).flat().length
+      Object.values(PALETTE_VARIABLES).flat().length,
     );
   });
 
@@ -129,9 +119,7 @@ describe("buildThemeTokens", () => {
 
     expect(tokens.fontFamily).toMatch(/^"wmm-t-[0-9a-f]{8}", sans-serif$/);
     expect(tokens.fontFamily).not.toContain("ui");
-    expect(buildThemeTokens(fontIr, { scheme: "dark" }).fontFamily).toBe(
-      tokens.fontFamily
-    );
+    expect(buildThemeTokens(fontIr, { scheme: "dark" }).fontFamily).toBe(tokens.fontFamily);
   });
 
   it("uses only the generic family when the font has no faces", () => {
@@ -145,23 +133,19 @@ describe("buildThemeTokens", () => {
   });
 
   it("has no font family without a default text style", () => {
-    expect(
-      buildThemeTokens(themeIr(), { scheme: "dark" }).fontFamily
-    ).toBeUndefined();
+    expect(buildThemeTokens(themeIr(), { scheme: "dark" }).fontFamily).toBeUndefined();
   });
 });
 
 describe("themeFontFamilyName", () => {
   it("is stable and depends on both ids", () => {
     expect(themeFontFamilyName("classic-blue", "ui")).toBe(
-      themeFontFamilyName("classic-blue", "ui")
+      themeFontFamilyName("classic-blue", "ui"),
     );
     expect(themeFontFamilyName("classic-blue", "ui")).not.toBe(
-      themeFontFamilyName("classic-blue", "body")
+      themeFontFamilyName("classic-blue", "body"),
     );
-    expect(themeFontFamilyName("classic-blue", "ui")).toMatch(
-      /^wmm-t-[0-9a-f]{8}$/
-    );
+    expect(themeFontFamilyName("classic-blue", "ui")).toMatch(/^wmm-t-[0-9a-f]{8}$/);
   });
 });
 

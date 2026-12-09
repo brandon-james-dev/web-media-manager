@@ -1,11 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { toggleFavorite } from "@/core/playlists/favorites";
 import { deletePlaylist } from "@/core/playlists/writePlaylists";
-import {
-  setPlaylistStoreProvider,
-  type PlaylistStore,
-} from "@/core/ports/playlists";
+import { setPlaylistStoreProvider, type PlaylistStore } from "@/core/ports/playlists";
 import { FAVORITES_PLAYLIST_ID, type Playlist } from "@/models";
 
 function makeStore(): PlaylistStore {
@@ -44,9 +41,7 @@ describe("toggleFavorite", () => {
     setPlaylistStoreProvider(() => store);
 
     expect(await toggleFavorite("a")).toBe(true);
-    expect(
-      (await store.get(FAVORITES_PLAYLIST_ID))?.songs.map((e) => e.songId)
-    ).toEqual(["a"]);
+    expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs.map((e) => e.songId)).toEqual(["a"]);
 
     expect(await toggleFavorite("a")).toBe(false);
     expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs).toEqual([]);
@@ -75,13 +70,9 @@ describe("favorite origin", () => {
     });
 
     expect(await toggleFavorite("s")).toBe(true);
-    expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs[0].origin).toBe(
-      "both"
-    );
+    expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs[0].origin).toBe("both");
 
     expect(await toggleFavorite("s")).toBe(false);
-    expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs[0].origin).toBe(
-      "server"
-    );
+    expect((await store.get(FAVORITES_PLAYLIST_ID))?.songs[0].origin).toBe("server");
   });
 });

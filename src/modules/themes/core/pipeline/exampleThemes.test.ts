@@ -3,7 +3,7 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { IssueSeverity } from "@/modules/themes/core/issues";
 import { validateThemePackage } from "@/modules/themes/core/pipeline/validateThemePackage";
@@ -11,9 +11,7 @@ import { validateThemePackage } from "@/modules/themes/core/pipeline/validateThe
 const EXAMPLE_THEMES = ["classic-blue", "tonal", "sage"] as const;
 
 function packageDirectory(id: string): string {
-  return fileURLToPath(
-    new URL(`../../../../../examples/themes/${id}/`, import.meta.url)
-  );
+  return fileURLToPath(new URL(`../../../../../examples/themes/${id}/`, import.meta.url));
 }
 
 function walk(directory: string, base: string): string[] {
@@ -40,9 +38,7 @@ function readPackage(directory: string): Uint8Array {
 describe.each(EXAMPLE_THEMES)("examples/themes/%s", (id) => {
   it("validates and compiles the shipped example package", () => {
     const result = validateThemePackage(readPackage(packageDirectory(id)));
-    const reported = result.issues.filter(
-      (issue) => issue.severity !== IssueSeverity.Info
-    );
+    const reported = result.issues.filter((issue) => issue.severity !== IssueSeverity.Info);
 
     expect(reported, JSON.stringify(reported)).toEqual([]);
     expect(result.ir).toBeDefined();

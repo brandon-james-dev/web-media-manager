@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const putOfflineAudio = vi.fn(async () => ({ size: 1 }));
 
@@ -30,7 +30,7 @@ describe("runOfflineDownload", () => {
     const result = await runOfflineDownload(
       { items: [item("1"), item("2")], batchId: "album:A" },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     expect(result).toEqual({ cancelled: false, cached: 2, failed: [] });
@@ -41,24 +41,19 @@ describe("runOfflineDownload", () => {
   });
 
   it("counts a write failure but keeps going", async () => {
-    putOfflineAudio
-      .mockRejectedValueOnce(new Error("quota"))
-      .mockResolvedValueOnce({ size: 1 });
+    putOfflineAudio.mockRejectedValueOnce(new Error("quota")).mockResolvedValueOnce({ size: 1 });
 
     const events: any[] = [];
 
     const result = await runOfflineDownload(
       { items: [item("1"), item("2")], batchId: "album:A" },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     expect(result.cached).toBe(1);
     expect(result.failed).toEqual(["Song 1"]);
-    expect(events.map((event) => event.data.status)).toEqual([
-      "failed",
-      "cached",
-    ]);
+    expect(events.map((event) => event.data.status)).toEqual(["failed", "cached"]);
   });
 
   it("stops on cancel and reports what it cached so far", async () => {
@@ -67,7 +62,7 @@ describe("runOfflineDownload", () => {
     const result = await runOfflineDownload(
       { items: [item("1"), item("2"), item("3")], batchId: "album:A" },
       () => calls++ > 0,
-      () => undefined
+      () => undefined,
     );
 
     expect(result.cancelled).toBe(true);
@@ -85,14 +80,12 @@ describe("runOfflineDownload", () => {
         resume: { done: 2 },
       },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     // The first two are already cached, so only the third is written.
     expect(putOfflineAudio).toHaveBeenCalledTimes(1);
-    expect(putOfflineAudio).toHaveBeenCalledWith(
-      expect.objectContaining({ songId: "3" })
-    );
+    expect(putOfflineAudio).toHaveBeenCalledWith(expect.objectContaining({ songId: "3" }));
     expect(result).toEqual({ cancelled: false, cached: 1, failed: [] });
     expect(events.map((event) => event.index)).toEqual([3]);
     expect(events.map((event) => event.checkpoint)).toEqual([{ done: 3 }]);

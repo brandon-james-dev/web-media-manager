@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { createThemeMirror } from "@/modules/themes/lib/runtime/themeMirror";
 import { classicBlueDesktop } from "@/modules/themes/lib/testing/classicBlueDesktop";
 import { classicBlueTheme } from "@/modules/themes/lib/testing/classicBlueTheme";
@@ -15,10 +15,7 @@ const manifest = {
   colorSchemes: ["dark"],
 };
 
-function zip(
-  overrides: Record<string, unknown> = {},
-  theme = classicBlueTheme
-): Uint8Array {
+function zip(overrides: Record<string, unknown> = {}, theme = classicBlueTheme): Uint8Array {
   return zipSync({
     "manifest.json": strToU8(JSON.stringify({ ...manifest, ...overrides })),
     "theme.xml": strToU8(theme),
@@ -33,9 +30,7 @@ function codes(input: Uint8Array): string[] {
 describe("validateThemePackage", () => {
   it("validates and compiles the classic blue package", () => {
     const result = validateThemePackage(zip());
-    expect(result.issues.filter((issue) => issue.severity === "error")).toEqual(
-      []
-    );
+    expect(result.issues.filter((issue) => issue.severity === "error")).toEqual([]);
     expect(result.manifest?.id).toBe("classic-blue");
     expect(result.files?.has("theme.xml")).toBe(true);
     expect(result.ir?.layouts.desktop?.element).toBe("Layout");
@@ -45,15 +40,11 @@ describe("validateThemePackage", () => {
   it("compiles a palette-only package with no layouts", () => {
     const result = validateThemePackage(
       zipSync({
-        "manifest.json": strToU8(
-          JSON.stringify({ ...manifest, formFactors: [] })
-        ),
+        "manifest.json": strToU8(JSON.stringify({ ...manifest, formFactors: [] })),
         "theme.xml": strToU8(classicBlueTheme),
-      })
+      }),
     );
-    expect(result.issues.filter((issue) => issue.severity !== "info")).toEqual(
-      []
-    );
+    expect(result.issues.filter((issue) => issue.severity !== "info")).toEqual([]);
     expect(result.ir?.formFactors).toEqual([]);
     expect(result.ir?.layouts).toEqual({});
     expect(createThemeMirror(result.ir!).layouts).toEqual([]);
@@ -83,9 +74,7 @@ describe("validateThemePackage", () => {
   });
 
   it("reports a manifest scheme with no palette", () => {
-    const result = validateThemePackage(
-      zip({ colorSchemes: ["light", "dark"] })
-    );
+    const result = validateThemePackage(zip({ colorSchemes: ["light", "dark"] }));
     expect(result.ir).toBeUndefined();
     expect(result.issues.map((issue) => issue.code)).toContain("E2007");
   });

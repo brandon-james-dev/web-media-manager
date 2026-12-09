@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { createCodeChallenge, createCodeVerifier } from "./pluginOAuth";
 
 describe("createCodeVerifier", () => {
@@ -19,9 +19,7 @@ describe("createCodeVerifier", () => {
 describe("createCodeChallenge", () => {
   it("matches the RFC 7636 appendix B vector", async () => {
     // The published example: S256(verifier) is a fixed challenge.
-    const challenge = await createCodeChallenge(
-      "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
-    );
+    const challenge = await createCodeChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
 
     expect(challenge).toBe("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   });

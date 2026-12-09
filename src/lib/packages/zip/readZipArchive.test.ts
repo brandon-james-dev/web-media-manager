@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { PackageArchiveError, readZipArchive } from "./readZipArchive";
 
@@ -17,13 +17,10 @@ describe("readZipArchive", () => {
       buildZip({
         "manifest.json": "{}",
         "shaders/fragment.glsl": "void main() {}",
-      })
+      }),
     );
 
-    expect(entries.map((entry) => entry.path)).toEqual([
-      "manifest.json",
-      "shaders/fragment.glsl",
-    ]);
+    expect(entries.map((entry) => entry.path)).toEqual(["manifest.json", "shaders/fragment.glsl"]);
     expect(new TextDecoder().decode(entries[1].bytes)).toBe("void main() {}");
   });
 
@@ -32,13 +29,10 @@ describe("readZipArchive", () => {
       buildZip({
         "alchemy/manifest.json": "{}",
         "alchemy/fragment.glsl": "void main() {}",
-      })
+      }),
     );
 
-    expect(entries.map((entry) => entry.path)).toEqual([
-      "fragment.glsl",
-      "manifest.json",
-    ]);
+    expect(entries.map((entry) => entry.path)).toEqual(["fragment.glsl", "manifest.json"]);
   });
 
   it("keeps the folder when entries are not all under one root", () => {
@@ -46,19 +40,14 @@ describe("readZipArchive", () => {
       buildZip({
         "manifest.json": "{}",
         "shaders/fragment.glsl": "void main() {}",
-      })
+      }),
     );
 
-    expect(entries.map((entry) => entry.path)).toEqual([
-      "manifest.json",
-      "shaders/fragment.glsl",
-    ]);
+    expect(entries.map((entry) => entry.path)).toEqual(["manifest.json", "shaders/fragment.glsl"]);
   });
 
   it("rejects path traversal", () => {
-    expect(() => readZipArchive(buildZip({ "../escape.js": "" }))).toThrow(
-      PackageArchiveError
-    );
+    expect(() => readZipArchive(buildZip({ "../escape.js": "" }))).toThrow(PackageArchiveError);
   });
 
   it("rejects an empty archive", () => {
@@ -66,16 +55,14 @@ describe("readZipArchive", () => {
   });
 
   it("rejects unreadable bytes", () => {
-    expect(() => readZipArchive(strToU8("not a zip"))).toThrow(
-      PackageArchiveError
-    );
+    expect(() => readZipArchive(strToU8("not a zip"))).toThrow(PackageArchiveError);
   });
 
   it("enforces the per-file size limit", () => {
     expect(() =>
       readZipArchive(buildZip({ "big.bin": "0123456789" }), {
         maxEntryBytes: 4,
-      })
+      }),
     ).toThrow(/per-file limit/);
   });
 
@@ -83,7 +70,7 @@ describe("readZipArchive", () => {
     expect(() =>
       readZipArchive(buildZip({ "a.txt": "0123456789" }), {
         maxTotalBytes: 4,
-      })
+      }),
     ).toThrow(/expands to/);
   });
 });

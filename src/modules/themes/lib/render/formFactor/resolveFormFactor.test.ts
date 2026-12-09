@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { resolveFormFactor, type FormFactorInputs } from "./resolveFormFactor";
 
 const base: FormFactorInputs = {
@@ -16,9 +16,7 @@ function resolve(overrides: Partial<FormFactorInputs>): string {
 
 describe("resolveFormFactor", () => {
   it("returns the pin before any other rule", () => {
-    expect(resolve({ pin: "mobile", width: 1920, tvOverride: true })).toBe(
-      "mobile"
-    );
+    expect(resolve({ pin: "mobile", width: 1920, tvOverride: true })).toBe("mobile");
   });
 
   it("returns tv for the manual override", () => {
@@ -31,9 +29,7 @@ describe("resolveFormFactor", () => {
 
   it("returns tv for no pointer at 960 px and wider", () => {
     expect(resolve({ noPointer: true, width: 960, height: 540 })).toBe("tv");
-    expect(resolve({ noPointer: true, width: 959, height: 540 })).toBe(
-      "tablet"
-    );
+    expect(resolve({ noPointer: true, width: 959, height: 540 })).toBe("tablet");
   });
 
   it("returns mobile below 640 px", () => {
@@ -42,12 +38,8 @@ describe("resolveFormFactor", () => {
   });
 
   it("returns mobile for a coarse pointer in short landscape", () => {
-    expect(resolve({ width: 800, height: 500, coarsePointer: true })).toBe(
-      "mobile"
-    );
-    expect(resolve({ width: 800, height: 501, coarsePointer: true })).toBe(
-      "tablet"
-    );
+    expect(resolve({ width: 800, height: 500, coarsePointer: true })).toBe("mobile");
+    expect(resolve({ width: 800, height: 501, coarsePointer: true })).toBe("tablet");
   });
 
   it("returns tablet from 640 to 1023 px", () => {
@@ -56,15 +48,9 @@ describe("resolveFormFactor", () => {
   });
 
   it("returns tablet for a coarse pointer from 1024 to 1366 px", () => {
-    expect(resolve({ width: 1024, height: 900, coarsePointer: true })).toBe(
-      "tablet"
-    );
-    expect(resolve({ width: 1366, height: 900, coarsePointer: true })).toBe(
-      "tablet"
-    );
-    expect(resolve({ width: 1367, height: 900, coarsePointer: true })).toBe(
-      "desktop"
-    );
+    expect(resolve({ width: 1024, height: 900, coarsePointer: true })).toBe("tablet");
+    expect(resolve({ width: 1366, height: 900, coarsePointer: true })).toBe("tablet");
+    expect(resolve({ width: 1367, height: 900, coarsePointer: true })).toBe("desktop");
   });
 
   it("returns desktop for a wide fine-pointer viewport", () => {

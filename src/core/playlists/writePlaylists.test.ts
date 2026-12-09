@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import {
   addSongsToPlaylist,
@@ -7,17 +7,11 @@ import {
   removeSongFromPlaylist,
   savePlaylist,
 } from "@/core/playlists/writePlaylists";
-import {
-  setPlaylistStoreProvider,
-  type PlaylistStore,
-} from "@/core/ports/playlists";
+import { setPlaylistStoreProvider, type PlaylistStore } from "@/core/ports/playlists";
 import { setStoreProvider } from "@/core/ports/store";
 import type { CatalogStore } from "@/core/ports/catalog";
 import type { Playlist } from "@/models";
-import {
-  setPlaylistEventSink,
-  type PlaylistEventSink,
-} from "@/core/ports/playlistEvents";
+import { setPlaylistEventSink, type PlaylistEventSink } from "@/core/ports/playlistEvents";
 
 /** Minimal in-memory playlist store for the write paths under test. */
 function makeStore(seed: Playlist[] = []): PlaylistStore {
@@ -70,7 +64,7 @@ function useEmptyCatalog() {
         onUpdated: () => () => {},
         onDeleted: () => () => {},
         onStoreCleared: () => () => {},
-      }) as unknown as CatalogStore
+      }) as unknown as CatalogStore,
   );
 }
 
@@ -169,11 +163,9 @@ describe("playlist events", () => {
     setPlaylistStoreProvider(() => store);
     useEmptyCatalog();
     const seen: string[] = [];
-    const record =
-      (name: string) =>
-      (): void => {
-        seen.push(name);
-      };
+    const record = (name: string) => (): void => {
+      seen.push(name);
+    };
     const sink: PlaylistEventSink = {
       playlistCreated: record("created"),
       playlistUpdated: record("updated"),

@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { ReferenceKind } from "@/modules/themes/core/componentModel";
 import { THEME_IR_VERSION } from "@/modules/themes/core/ir";
 import type { IRColor, IRNode, IRStyle, ThemeIR } from "@/modules/themes/core/ir";
@@ -31,9 +31,7 @@ function classicBlueIr(): ThemeIR {
     "layouts/desktop.xml": strToU8(classicBlueDesktop),
   });
   const result = validateThemePackage(input);
-  expect(result.issues.filter((issue) => issue.severity === "error")).toEqual(
-    []
-  );
+  expect(result.issues.filter((issue) => issue.severity === "error")).toEqual([]);
   return result.ir as ThemeIR;
 }
 
@@ -158,7 +156,7 @@ describe("buildThemeStylesheet", () => {
     });
     const className = sheet.classes.button.transport;
     expect(sheet.cssText).toContain(
-      `.${className}:where(:focus-visible){outline:2px solid var(--ring);outline-offset:2px;}`
+      `.${className}:where(:focus-visible){outline:2px solid var(--ring);outline-offset:2px;}`,
     );
   });
 
@@ -169,17 +167,13 @@ describe("buildThemeStylesheet", () => {
       images: noImages,
     });
     const className = sheet.classes.button.transport;
-    expect(sheet.cssText).not.toContain(
-      `.${className}:where(:focus-visible){outline`
-    );
+    expect(sheet.cssText).not.toContain(`.${className}:where(:focus-visible){outline`);
   });
 
   it("skips a valued active state whose value is not a keyword", () => {
     const style: IRStyle = {
       base: {},
-      states: [
-        { name: "active", value: "One Two", properties: { opacity: 0.6 } },
-      ],
+      states: [{ name: "active", value: "One Two", properties: { opacity: 0.6 } }],
     };
     const ir = makeIr({ buttonStyles: { transport: style } });
     const sheet = buildThemeStylesheet(ir, {
@@ -216,9 +210,7 @@ describe("buildThemeStylesheet", () => {
       formFactor: "desktop",
       images: () => ({ url: "blob:test/1", width: 56, height: 56 }),
     });
-    expect(sheet.cssText).toContain(
-      'background:url("blob:test/1") center / contain no-repeat;'
-    );
+    expect(sheet.cssText).toContain('background:url("blob:test/1") center / contain no-repeat;');
     expect(sheet.cssText).toContain("inline-size:56px;");
     expect(sheet.cssText).toContain("block-size:56px;");
   });
@@ -299,7 +291,7 @@ describe("buildThemeStylesheet", () => {
     const className = sheet.nodeClasses.get(panel);
     expect(className).toBeDefined();
     expect(sheet.cssText).toContain(
-      `.${className}{border-start-start-radius:4px;border-start-end-radius:4px;border-end-end-radius:4px;border-end-start-radius:4px;padding-block-start:8px;padding-inline-end:8px;padding-block-end:8px;padding-inline-start:8px;}`
+      `.${className}{border-start-start-radius:4px;border-start-end-radius:4px;border-end-end-radius:4px;border-end-start-radius:4px;padding-block-start:8px;padding-inline-end:8px;padding-block-end:8px;padding-inline-start:8px;}`,
     );
   });
 

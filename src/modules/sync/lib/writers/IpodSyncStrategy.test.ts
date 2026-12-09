@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A sync reports progress per song so the button can show how far it has got.
@@ -42,9 +42,7 @@ const { fakeItdb, fakeStore, fakeFs } = vi.hoisted(() => {
       return playlist;
     }),
     removePlaylist: vi.fn((id: bigint) => {
-      fakeItdb.playlists = fakeItdb.playlists.filter(
-        (p) => p.playlistId !== id
-      );
+      fakeItdb.playlists = fakeItdb.playlists.filter((p) => p.playlistId !== id);
     }),
     removeTrackFromPlaylist: vi.fn(),
     // Rollback removes the records a failed run wrote.
@@ -73,19 +71,17 @@ const { fakeItdb, fakeStore, fakeFs } = vi.hoisted(() => {
     // location is colon-separated and rooted, exactly as itunesdb-ts stores it
     // — a slash-separated fake here hid the fact that the strategy was handing
     // that location straight to a `/`-based filesystem port.
-    addTrack: vi.fn(
-      async (meta: { title: string; album?: string; artist?: string }) => {
-        const track = {
-          trackId: fakeItdb.tracks.length + 1,
-          title: meta.title,
-          album: meta.album ?? "",
-          artist: meta.artist ?? "",
-          path: `:iPod_Control:Music:F00:${meta.title}.mp3`,
-        };
-        fakeItdb.tracks.push(track);
-        return track;
-      }
-    ),
+    addTrack: vi.fn(async (meta: { title: string; album?: string; artist?: string }) => {
+      const track = {
+        trackId: fakeItdb.tracks.length + 1,
+        title: meta.title,
+        album: meta.album ?? "",
+        artist: meta.artist ?? "",
+        path: `:iPod_Control:Music:F00:${meta.title}.mp3`,
+      };
+      fakeItdb.tracks.push(track);
+      return track;
+    }),
     save: vi.fn(async () => undefined),
     [Symbol.dispose]: () => undefined,
   };
@@ -93,9 +89,7 @@ const { fakeItdb, fakeStore, fakeFs } = vi.hoisted(() => {
   const fakeStore = {
     getFileSystem: () => ({
       getFileHandle: async (id: string) =>
-        id === "missing"
-          ? null
-          : { getFile: async () => new File([], "a.mp3") },
+        id === "missing" ? null : { getFile: async () => new File([], "a.mp3") },
     }),
     // The library listing, used to repair art on tracks that are already on
     // the device and therefore never queued again.
@@ -173,7 +167,7 @@ describe("IpodSyncStrategy progress", () => {
       device,
       [song("a", "One"), song("b", "Two"), song("c", "Three")],
       [],
-      (completed, total) => seen.push([completed, total])
+      (completed, total) => seen.push([completed, total]),
     );
 
     expect(seen).toEqual([
@@ -184,16 +178,14 @@ describe("IpodSyncStrategy progress", () => {
   });
 
   it("counts a song already on the device as done", async () => {
-    fakeItdb.tracks = [
-      { trackId: 1, title: "One", album: "Album", artist: "Artist" },
-    ];
+    fakeItdb.tracks = [{ trackId: 1, title: "One", album: "Album", artist: "Artist" }];
     const seen: [number, number][] = [];
 
     await new IpodSyncStrategy().sync(
       device,
       [song("a", "One"), song("b", "Two")],
       [],
-      (completed, total) => seen.push([completed, total])
+      (completed, total) => seen.push([completed, total]),
     );
 
     expect(seen).toEqual([
@@ -212,7 +204,7 @@ describe("IpodSyncStrategy progress", () => {
       device,
       [song("missing", "Gone"), song("b", "Two")],
       [],
-      (completed, total) => seen.push([completed, total])
+      (completed, total) => seen.push([completed, total]),
     );
 
     expect(seen).toEqual([
@@ -225,7 +217,7 @@ describe("IpodSyncStrategy progress", () => {
     fakeItdb.tracks = [];
 
     await expect(
-      new IpodSyncStrategy().sync(device, [song("a", "One")], [])
+      new IpodSyncStrategy().sync(device, [song("a", "One")], []),
     ).resolves.toBeDefined();
   });
 });
@@ -237,17 +229,9 @@ describe("IpodSyncStrategy artwork", () => {
     fakeItdb.addTrack.mockClear();
     const art = new Uint8Array([1, 2, 3]);
 
-    await new IpodSyncStrategy(undefined, async () => art).sync(
-      device,
-      [song("a", "One")],
-      []
-    );
+    await new IpodSyncStrategy(undefined, async () => art).sync(device, [song("a", "One")], []);
 
-    expect(fakeItdb.addTrack).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      art
-    );
+    expect(fakeItdb.addTrack).toHaveBeenCalledWith(expect.anything(), expect.anything(), art);
     fakeItdb.artworkFormats = [];
   });
 
@@ -256,17 +240,9 @@ describe("IpodSyncStrategy artwork", () => {
     fakeItdb.artworkFormats = [{ formatId: 1 }];
     fakeItdb.addTrack.mockClear();
 
-    await new IpodSyncStrategy(undefined, async () => null).sync(
-      device,
-      [song("a", "One")],
-      []
-    );
+    await new IpodSyncStrategy(undefined, async () => null).sync(device, [song("a", "One")], []);
 
-    expect(fakeItdb.addTrack).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      undefined
-    );
+    expect(fakeItdb.addTrack).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined);
     fakeItdb.artworkFormats = [];
   });
 
@@ -276,18 +252,10 @@ describe("IpodSyncStrategy artwork", () => {
     fakeItdb.addTrack.mockClear();
     const resolveArtwork = vi.fn(async () => new Uint8Array([1, 2, 3]));
 
-    await new IpodSyncStrategy(undefined, resolveArtwork).sync(
-      device,
-      [song("a", "One")],
-      []
-    );
+    await new IpodSyncStrategy(undefined, resolveArtwork).sync(device, [song("a", "One")], []);
 
     expect(resolveArtwork).not.toHaveBeenCalled();
-    expect(fakeItdb.addTrack).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      undefined
-    );
+    expect(fakeItdb.addTrack).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined);
   });
 
   it("still writes the track when reading the cover fails", async () => {
@@ -300,11 +268,7 @@ describe("IpodSyncStrategy artwork", () => {
     }).sync(device, [song("a", "One")], []);
 
     expect(fakeItdb.addTrack).toHaveBeenCalledTimes(1);
-    expect(fakeItdb.addTrack).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      undefined
-    );
+    expect(fakeItdb.addTrack).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined);
     fakeItdb.artworkFormats = [];
   });
 });
@@ -320,7 +284,7 @@ describe("IpodSyncStrategy verification", () => {
       [],
       (_completed, _total, outcome) => {
         if (outcome) outcomes.push(outcome);
-      }
+      },
     );
 
     expect(outcomes).toEqual([{ songId: "a", status: "verified" }]);
@@ -340,7 +304,7 @@ describe("IpodSyncStrategy verification", () => {
       [],
       (_completed, _total, outcome) => {
         if (outcome) outcomes.push(outcome);
-      }
+      },
     );
 
     expect(outcomes).toEqual([{ songId: "a", status: "unverified" }]);
@@ -357,19 +321,13 @@ describe("IpodSyncStrategy verification", () => {
     // The database stores `:iPod_Control:Music:F00:One.mp3`; the filesystem
     // port takes `iPod_Control/Music/F00/One.mp3`. Passing the location
     // through unchanged made every write look unverified.
-    expect(fakeFs.exists).toHaveBeenCalledWith(
-      "iPod_Control/Music/F00/One.mp3"
-    );
+    expect(fakeFs.exists).toHaveBeenCalledWith("iPod_Control/Music/F00/One.mp3");
   });
 
   it("leaves a song with no audio out of both added and unverified", async () => {
     fakeItdb.tracks = [];
 
-    const summary = await new IpodSyncStrategy().sync(
-      device,
-      [song("missing", "Gone")],
-      []
-    );
+    const summary = await new IpodSyncStrategy().sync(device, [song("missing", "Gone")], []);
 
     expect(summary.skipped).toEqual(["missing"]);
     expect(summary.added).toEqual([]);
@@ -392,11 +350,7 @@ describe("IpodSyncStrategy cover art backfill", () => {
     fakeItdb.setArtwork.mockClear();
     const art = new Uint8Array([9]);
 
-    await new IpodSyncStrategy(undefined, async () => art).sync(
-      device,
-      [song("a", "One")],
-      []
-    );
+    await new IpodSyncStrategy(undefined, async () => art).sync(device, [song("a", "One")], []);
 
     expect(fakeItdb.setArtwork).toHaveBeenCalledWith(7, art);
     fakeItdb.artworkFormats = [];
@@ -419,7 +373,7 @@ describe("IpodSyncStrategy cover art backfill", () => {
     await new IpodSyncStrategy(undefined, async () => new Uint8Array([9])).sync(
       device,
       [song("a", "One")],
-      []
+      [],
     );
 
     expect(fakeItdb.setArtwork).not.toHaveBeenCalled();
@@ -441,17 +395,11 @@ describe("IpodSyncStrategy cover art backfill", () => {
       },
     ];
     fakeItdb.artworkFormats = [{ formatId: 1061 }];
-    fakeItdb.artworkImages = [
-      { imageId: 3, thumbnails: [{ formatId: 1028 }, { formatId: 1029 }] },
-    ];
+    fakeItdb.artworkImages = [{ imageId: 3, thumbnails: [{ formatId: 1028 }, { formatId: 1029 }] }];
     fakeItdb.setArtwork.mockClear();
     const art = new Uint8Array([9]);
 
-    await new IpodSyncStrategy(undefined, async () => art).sync(
-      device,
-      [song("a", "One")],
-      []
-    );
+    await new IpodSyncStrategy(undefined, async () => art).sync(device, [song("a", "One")], []);
 
     expect(fakeItdb.setArtwork).toHaveBeenCalledWith(7, art);
     fakeItdb.artworkFormats = [];
@@ -512,9 +460,7 @@ describe("IpodSyncStrategy playlists", () => {
     await new IpodSyncStrategy().sync(device, [], [playlist("Road Trip")]);
 
     expect(fakeItdb.playlists).toHaveLength(1);
-    expect(fakeItdb.playlists[0].dataObjects).toEqual([
-      { type: 1, stringValue: "Road Trip" },
-    ]);
+    expect(fakeItdb.playlists[0].dataObjects).toEqual([{ type: 1, stringValue: "Road Trip" }]);
   });
 
   it("reuses a named playlist instead of adding another", async () => {
@@ -551,11 +497,7 @@ describe("IpodSyncStrategy playlists", () => {
     fakeItdb.playlists = [];
     fakeItdb.addPlaylist.mockClear();
 
-    await new IpodSyncStrategy().sync(
-      device,
-      [],
-      [playlist(undefined), playlist("  ")]
-    );
+    await new IpodSyncStrategy().sync(device, [], [playlist(undefined), playlist("  ")]);
 
     expect(fakeItdb.addPlaylist).not.toHaveBeenCalled();
   });
@@ -576,7 +518,7 @@ describe("IpodSyncStrategy database writes", () => {
         device,
         [song("a", "One"), song("b", "Two")],
         [],
-        (completed) => order.push(`progress:${completed}`)
+        (completed) => order.push(`progress:${completed}`),
       );
     } finally {
       fakeItdb.save.mockImplementation(async () => undefined);
@@ -589,9 +531,7 @@ describe("IpodSyncStrategy database writes", () => {
   });
 
   it("leaves the databases untouched when nothing changed", async () => {
-    fakeItdb.tracks = [
-      { trackId: 1, title: "One", album: "Album", artist: "Artist" },
-    ];
+    fakeItdb.tracks = [{ trackId: 1, title: "One", album: "Album", artist: "Artist" }];
     fakeItdb.save.mockClear();
 
     await new IpodSyncStrategy().sync(device, [song("a", "One")], []);
@@ -602,9 +542,7 @@ describe("IpodSyncStrategy database writes", () => {
 
 describe("IpodSyncStrategy removal", () => {
   it("saves the database after removing a track", async () => {
-    fakeItdb.tracks = [
-      { trackId: 7, title: "One", album: "Album", artist: "Artist" },
-    ];
+    fakeItdb.tracks = [{ trackId: 7, title: "One", album: "Album", artist: "Artist" }];
     fakeItdb.save.mockClear();
 
     await new IpodSyncStrategy().removeTracks(device, [7]);
@@ -634,14 +572,9 @@ describe("IpodSyncStrategy cancellation", () => {
     class Canceled extends Error {}
 
     await expect(
-      new IpodSyncStrategy().sync(
-        device,
-        [song("a", "One"), song("b", "Two")],
-        [],
-        (completed) => {
-          if (completed === 1) throw new Canceled();
-        }
-      )
+      new IpodSyncStrategy().sync(device, [song("a", "One"), song("b", "Two")], [], (completed) => {
+        if (completed === 1) throw new Canceled();
+      }),
     ).rejects.toThrow(Canceled);
 
     // The first song was committed before its progress fired, then taken back

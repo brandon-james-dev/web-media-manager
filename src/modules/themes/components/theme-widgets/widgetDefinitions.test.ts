@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import registrySource from "./index.ts?raw";
 
 const WIDGET_KIT_SOURCES = [
@@ -38,9 +38,7 @@ const SPECIFIER = /(?:from|import)\s+"([^"]+)"/g;
 const BLOCK_COMMENT = /\/\*[\s\S]*?\*\//g;
 
 function specifiersOf(source: string): string[] {
-  return [...source.replace(BLOCK_COMMENT, "").matchAll(SPECIFIER)].map(
-    (match) => match[1]
-  );
+  return [...source.replace(BLOCK_COMMENT, "").matchAll(SPECIFIER)].map((match) => match[1]);
 }
 
 /** The element name each definition module declares, read from its export. */
@@ -52,7 +50,7 @@ function declaredNames(): string[] {
         typeof value === "object" &&
         value !== null &&
         typeof (value as { name?: unknown }).name === "string" &&
-        "category" in value
+        "category" in value,
     ) as { name: string } | undefined;
     expect(def, path).toBeDefined();
     names.push(def!.name);
@@ -67,9 +65,7 @@ function registeredElementNames(): string[] {
   const block = registrySource.slice(start);
   const end = block.indexOf("\n};");
   expect(end).toBeGreaterThan(-1);
-  return [...block.slice(0, end).matchAll(/^\s{2}(\w+):/gm)]
-    .map((match) => match[1])
-    .sort();
+  return [...block.slice(0, end).matchAll(/^\s{2}(\w+):/gm)].map((match) => match[1]).sort();
 }
 
 describe("theme widget definitions", () => {
@@ -102,7 +98,7 @@ describe("theme widget definitions", () => {
 
   it("keeps components off the lower-level theme modules", () => {
     const paths = Object.keys(COMPONENT_SOURCES).filter(
-      (path) => !path.endsWith(".test.ts") && !path.endsWith(".test.tsx")
+      (path) => !path.endsWith(".test.ts") && !path.endsWith(".test.tsx"),
     );
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) {

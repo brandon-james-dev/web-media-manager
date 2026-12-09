@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { enUS } from "./en-US";
 import { LANGUAGE_PACKS } from "./instance";
 import type { LanguageResources } from "./resources";
@@ -29,10 +29,7 @@ function withText(key: string, value: string): LanguageResources {
   } as unknown as LanguageResources;
 }
 
-function pack(
-  language: WmmLanguage,
-  resources: LanguageResources
-): LanguagePack {
+function pack(language: WmmLanguage, resources: LanguageResources): LanguagePack {
   return { language, nativeName: language, resources };
 }
 
@@ -46,17 +43,9 @@ describe("validateResourceRegistry", () => {
   });
 
   it("rejects keys that break the namespace and casing rules", () => {
-    const issues = validateResourceRegistry([
-      "Playback.Next",
-      "foo.bar",
-      "playback",
-    ]);
+    const issues = validateResourceRegistry(["Playback.Next", "foo.bar", "playback"]);
 
-    expect(codes(issues)).toEqual([
-      "invalid-key",
-      "invalid-key",
-      "invalid-key",
-    ]);
+    expect(codes(issues)).toEqual(["invalid-key", "invalid-key", "invalid-key"]);
     expect(issues[0].message).toContain("playback");
     expect(issues[0].message).toContain("lowerCamelCase");
   });
@@ -72,10 +61,7 @@ describe("validateResourceRegistry", () => {
   });
 
   it("reports a key that is a dot-prefix of another", () => {
-    const issues = validateResourceRegistry([
-      "playback.next",
-      "playback.next.track",
-    ]);
+    const issues = validateResourceRegistry(["playback.next", "playback.next.track"]);
     expect(codes(issues)).toContain("key-collision");
   });
 
@@ -100,10 +86,7 @@ describe("validateLanguagePack", () => {
   });
 
   it("reports a registered key with no entry", () => {
-    const issues = validateLanguagePack(
-      "en-US",
-      Object.entries(without("playback.next"))
-    );
+    const issues = validateLanguagePack("en-US", Object.entries(without("playback.next")));
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
       code: "missing-key",
@@ -115,10 +98,7 @@ describe("validateLanguagePack", () => {
   });
 
   it("reports an empty translation", () => {
-    const issues = validateLanguagePack(
-      "en-US",
-      Object.entries(withText("playback.next", "   "))
-    );
+    const issues = validateLanguagePack("en-US", Object.entries(withText("playback.next", "   ")));
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
       code: "missing-translation",
@@ -135,7 +115,7 @@ describe("validateLanguagePack", () => {
   it("reports a placeholder beyond the declared arity", () => {
     const issues = validateLanguagePack(
       "en-US",
-      Object.entries(withText("playback.nowPlayingFormat", "{0} {1} {2}"))
+      Object.entries(withText("playback.nowPlayingFormat", "{0} {1} {2}")),
     );
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
@@ -148,7 +128,7 @@ describe("validateLanguagePack", () => {
   it("reports a placeholder in a text resource", () => {
     const issues = validateLanguagePack(
       "en-US",
-      Object.entries(withText("playback.next", "Next {0}"))
+      Object.entries(withText("playback.next", "Next {0}")),
     );
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
@@ -160,7 +140,7 @@ describe("validateLanguagePack", () => {
   it("warns about a template param the translation never uses", () => {
     const issues = validateLanguagePack(
       "en-US",
-      Object.entries(withText("playback.nowPlayingFormat", "{0}"))
+      Object.entries(withText("playback.nowPlayingFormat", "{0}")),
     );
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
@@ -171,10 +151,7 @@ describe("validateLanguagePack", () => {
   });
 
   it("reports a plural form with no text", () => {
-    const issues = validateLanguagePack(
-      "en-US",
-      Object.entries(without("library.songCountOther"))
-    );
+    const issues = validateLanguagePack("en-US", Object.entries(without("library.songCountOther")));
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
       code: "missing-key",
@@ -202,7 +179,7 @@ describe("validateLanguagePack", () => {
   it("reports a placeholder beyond the plural arity in a form", () => {
     const issues = validateLanguagePack(
       "en-US",
-      Object.entries(withText("library.songCountOther", "{0} songs {1}"))
+      Object.entries(withText("library.songCountOther", "{0} songs {1}")),
     );
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
@@ -232,9 +209,7 @@ describe("validateLanguagePacks", () => {
 
 describe("formatResourceIssues", () => {
   it("groups lines by language and names the code and key", () => {
-    const issues = validateLanguagePacks([
-      pack("en-US", without("playback.next")),
-    ]);
+    const issues = validateLanguagePacks([pack("en-US", without("playback.next"))]);
     const report = formatResourceIssues(issues);
 
     expect(report).toContain('[i18n] en-US missing-key "playback.next":');
@@ -287,7 +262,7 @@ describe("reportResourceIssues", () => {
       {
         error: (message) => errors.push(String(message)),
         warn: (message) => warnings.push(String(message)),
-      }
+      },
     );
 
     expect(errors).toEqual([]);
@@ -302,8 +277,8 @@ describe("assertValidResources", () => {
   });
 
   it("throws a readable report for a broken pack", () => {
-    expect(() =>
-      assertValidResources([pack("es-MX", without("playback.next"))])
-    ).toThrow(/missing-key "playback\.next"/);
+    expect(() => assertValidResources([pack("es-MX", without("playback.next"))])).toThrow(
+      /missing-key "playback\.next"/,
+    );
   });
 });

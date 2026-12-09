@@ -1,20 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { readMetadata } from "taglib-wasm/simple";
 import { TagLibMetadataWriter } from "./TagLibMetadataWriter";
 
 import { SILENCE_M4A_BASE64 } from "./fixtures/silenceM4a";
 
 function fixture() {
-  const bytes = Uint8Array.from(atob(SILENCE_M4A_BASE64), (c) =>
-    c.charCodeAt(0)
-  );
+  const bytes = Uint8Array.from(atob(SILENCE_M4A_BASE64), (c) => c.charCodeAt(0));
   return new File([bytes], "silence.m4a");
 }
 
 async function ratingAfter(rating: number) {
-  const bytes = await new TagLibMetadataWriter().writeRatings(fixture(), [
-    { rating },
-  ]);
+  const bytes = await new TagLibMetadataWriter().writeRatings(fixture(), [{ rating }]);
   const { tags } = await readMetadata(new File([bytes.slice()], "out.m4a"));
   return tags.ratings?.[0]?.rating;
 }
@@ -53,7 +49,7 @@ describe("TagLibMetadataWriter.writeTags", () => {
 
     const cleared = await new TagLibMetadataWriter().writeTags(
       new File([withLyrics.slice()], "out.m4a"),
-      { lyrics: "" }
+      { lyrics: "" },
     );
 
     const { tags } = await readMetadata(new File([cleared.slice()], "out.m4a"));

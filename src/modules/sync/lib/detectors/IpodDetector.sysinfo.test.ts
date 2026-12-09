@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A stale `ModelNumStr` in SysInfo used to disable the checksum repair.
@@ -68,10 +68,6 @@ describe("IpodDetector SysInfo repair", () => {
       serialNumber: "000A27001621FEB5",
     } as never);
 
-    expect(writeSysInfo).toHaveBeenCalledWith(
-      expect.anything(),
-      "000A27001621FEB5",
-      "MB029"
-    );
+    expect(writeSysInfo).toHaveBeenCalledWith(expect.anything(), "000A27001621FEB5", "MB029");
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { derivePalette } from "@/modules/themes/core/ir/derivePalette";
 import { normalizeHexColor } from "@/modules/themes/core/ir/themeIr";
 
@@ -48,10 +48,7 @@ describe("derivePalette", () => {
   });
 
   it("re-derives accent slots from the user accent but keeps explicit ones", () => {
-    const slots = derivePalette(
-      { ...required, progressFill: "#9ec3ffff" },
-      "#dc2626ff"
-    );
+    const slots = derivePalette({ ...required, progressFill: "#9ec3ffff" }, "#dc2626ff");
     expect(slots.accent).toBe("#dc2626ff");
     expect(slots.primary).toBe("#dc2626ff");
     expect(slots.ring).toBe("#dc2626ff");

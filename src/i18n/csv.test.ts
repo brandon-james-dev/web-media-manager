@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { parseCsv, serializeCsv } from "./csv";
 
 describe("parseCsv", () => {
@@ -62,12 +62,17 @@ describe("parseCsv", () => {
 
 describe("serializeCsv", () => {
   it("writes LF line endings and a trailing newline", () => {
-    expect(serializeCsv([["a", "b"], ["c", "d"]])).toBe("a,b\nc,d\n");
+    expect(
+      serializeCsv([
+        ["a", "b"],
+        ["c", "d"],
+      ]),
+    ).toBe("a,b\nc,d\n");
   });
 
   it("quotes only the fields that need it", () => {
     expect(serializeCsv([["plain", "a,b", 'say "hi"', "two\nlines"]])).toBe(
-      'plain,"a,b","say ""hi""","two\nlines"\n'
+      'plain,"a,b","say ""hi""","two\nlines"\n',
     );
   });
 

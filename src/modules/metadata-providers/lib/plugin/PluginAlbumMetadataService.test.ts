@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { PluginMetadataProviderDescriptor } from "@/core/plugins";
 import { PluginAlbumMetadataService } from "./PluginAlbumMetadataService";
 
@@ -58,7 +58,8 @@ const albumRecord = {
 };
 
 describe("PluginAlbumMetadataService", () => {
-  it("maps an album search response through the field map", async () => {    const fetchMock = stubFetch({
+  it("maps an album search response through the field map", async () => {
+    const fetchMock = stubFetch({
       albums: {
         items: [
           {
@@ -74,9 +75,7 @@ describe("PluginAlbumMetadataService", () => {
     });
 
     const service = new PluginAlbumMetadataService(descriptor);
-    const albums = await service.searchAlbums(
-      "|Panic! at the Disco|A Fever You Can't Sweat Out"
-    );
+    const albums = await service.searchAlbums("|Panic! at the Disco|A Fever You Can't Sweat Out");
 
     const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
     expect(url.searchParams.get("q")).toBe("A Fever You Can't Sweat Out");
@@ -146,9 +145,7 @@ describe("PluginAlbumMetadataService", () => {
     await service.searchAlbums("Are You Gonna Kiss Me or Not|Thompson Square|");
 
     const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
-    expect(url.searchParams.get("q")).toBe(
-      "Are You Gonna Kiss Me or Not Thompson Square"
-    );
+    expect(url.searchParams.get("q")).toBe("Are You Gonna Kiss Me or Not Thompson Square");
   });
 
   it("fills omitted fields from the detail request", async () => {
@@ -176,7 +173,7 @@ describe("PluginAlbumMetadataService", () => {
     const albums = await service.searchAlbums("|Thompson Square|Thompson Square");
 
     expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
-      "https://metadata.example.test/api/artists/artist-1"
+      "https://metadata.example.test/api/artists/artist-1",
     );
     expect(albums?.[0]?.genre).toBe("texas country");
     expect(albums?.[0]?.year).toBe(2011);

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { SubsonicMusicSource } from "@/models";
 import { collectSubsonicSongs } from "./subsonicImport";
@@ -57,7 +57,7 @@ function fakeServer(lyricsList?: object) {
       return respond({
         album: { name: "Album", song: [{ id: "s1", title: "Song" }] },
       });
-    })
+    }),
   );
 }
 
@@ -83,16 +83,12 @@ describe("collectSubsonicSongs lyrics", () => {
     expect(songs).toHaveLength(1);
     expect(songs[0].lyrics).toBe("First line\nSecond line");
     // offset is added to every timestamp
-    expect(songs[0].syncedLyrics).toBe(
-      "[00:00.10] First line\n[00:02.10] Second line"
-    );
+    expect(songs[0].syncedLyrics).toBe("[00:00.10] First line\n[00:02.10] Second line");
   });
 
   it("stores plain lyrics when the record is not synced", async () => {
     fakeServer({
-      structuredLyrics: [
-        { synced: false, line: [{ value: "Only line" }] },
-      ],
+      structuredLyrics: [{ synced: false, line: [{ value: "Only line" }] }],
     });
 
     const songs = await collectSubsonicSongs(source);
@@ -140,7 +136,7 @@ describe("collectSubsonicSongs lyrics", () => {
         return respond({
           album: { name: "Album", song: [{ id: "s1", title: "Song" }] },
         });
-      })
+      }),
     );
 
     const plainSource = {

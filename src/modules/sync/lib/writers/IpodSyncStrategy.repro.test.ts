@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * Reproduction: a worker sync that "completes" without writing anything.
@@ -75,7 +75,7 @@ describe("worker sync of a non-local song", () => {
         playlists: [],
       },
       () => false,
-      () => undefined
+      () => undefined,
     );
 
     console.log("result:", JSON.stringify(result));

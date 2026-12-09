@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A device that does not support `OriginalDate` must be asked once, not once
@@ -161,8 +161,6 @@ describe("ZuneDetector OriginalDate probing", () => {
     expect(elapsed).toBeLessThan(5000);
     // The year is simply unknown on this device; the tracks still come through.
     expect(device?.media?.tracks).toHaveLength(4);
-    expect(device?.media?.tracks.every((track) => track.year === undefined)).toBe(
-      true
-    );
+    expect(device?.media?.tracks.every((track) => track.year === undefined)).toBe(true);
   }, 20000);
 });

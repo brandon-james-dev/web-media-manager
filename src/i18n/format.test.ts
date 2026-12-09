@@ -1,11 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { extractPlaceholders, formatTemplate } from "./format";
 
 describe("formatTemplate", () => {
   it("fills placeholders positionally", () => {
-    expect(formatTemplate("{0} - {1}", ["Artist", "Title"])).toBe(
-      "Artist - Title"
-    );
+    expect(formatTemplate("{0} - {1}", ["Artist", "Title"])).toBe("Artist - Title");
     expect(formatTemplate("{1}/{0}", [1, 2])).toBe("2/1");
   });
 
@@ -21,9 +19,7 @@ describe("formatTemplate", () => {
   });
 
   it("keeps text without placeholders unchanged", () => {
-    expect(formatTemplate("Nothing is playing", [])).toBe(
-      "Nothing is playing"
-    );
+    expect(formatTemplate("Nothing is playing", [])).toBe("Nothing is playing");
     expect(formatTemplate("", [])).toBe("");
   });
 });

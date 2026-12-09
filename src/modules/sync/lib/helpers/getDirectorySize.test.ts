@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { getDirectorySize } from "./getDirectorySize";
 
 /**
@@ -26,21 +26,14 @@ function locked(): unknown {
   return {
     kind: "file",
     getFile: async () => {
-      throw new DOMException(
-        "locked",
-        "NoModificationAllowedError"
-      );
+      throw new DOMException("locked", "NoModificationAllowedError");
     },
   };
 }
 
 describe("getDirectorySize", () => {
   it("keeps measuring past an entry it cannot stat", async () => {
-    const root = dir([
-      file(100),
-      locked(),
-      dir([file(50)]),
-    ]);
+    const root = dir([file(100), locked(), dir([file(50)])]);
 
     await expect(getDirectorySize(root)).resolves.toBe(150);
   });

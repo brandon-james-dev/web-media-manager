@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { SubsonicMusicSource } from "@/models";
 import { setPlaylistStoreProvider } from "@/core/ports/playlists";
@@ -49,7 +49,7 @@ describe("subsonicPlaylistToPlaylist", () => {
         created: "2024-01-01T00:00:00Z",
         changed: "2024-02-01T00:00:00Z",
       },
-      [{ id: "b" }, { title: "no id" }, { id: "a" }]
+      [{ id: "b" }, { title: "no id" }, { id: "a" }],
     );
 
     expect(playlist.id).toBe(subsonicPlaylistId(source, "7"));
@@ -84,7 +84,7 @@ describe("collectSubsonicPlaylists", () => {
           });
         }
         throw new Error(`unexpected ${u.pathname}`);
-      })
+      }),
     );
   }
 
@@ -99,7 +99,7 @@ describe("collectSubsonicPlaylists", () => {
     const playlists = await collectSubsonicPlaylists(
       source,
       { username: "u", password: "pw" },
-      (resolved) => progress.push(resolved)
+      (resolved) => progress.push(resolved),
     );
 
     expect(playlists?.map((p) => p.name)).toEqual(["One", "Two"]);

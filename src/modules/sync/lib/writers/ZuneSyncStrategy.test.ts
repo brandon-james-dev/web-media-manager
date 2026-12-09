@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A Zune has no filesystem: tracks are uploaded as MTP objects and the device
@@ -183,28 +183,19 @@ describe("ZuneSyncStrategy", () => {
       device,
       [song("s1", "One"), song("s2", "Two")],
       [],
-      (completed) => h.state.order.push(`progress:${completed}`)
+      (completed) => h.state.order.push(`progress:${completed}`),
     );
 
     // Each track is committed before its progress is reported, so a run that
     // stops early leaves objects the device database lists.
-    expect(h.state.order.slice(0, 4)).toEqual([
-      "commit",
-      "progress:1",
-      "commit",
-      "progress:2",
-    ]);
+    expect(h.state.order.slice(0, 4)).toEqual(["commit", "progress:1", "commit", "progress:2"]);
     expect(h.state.commits).toBe(2);
   });
 
   it("uploads a missing song and verifies it on the re-read", async () => {
     h.state.reads = [emptyLibrary(), libraryWith("New")];
 
-    const summary = await new ZuneSyncStrategy(bytes).sync(
-      device,
-      [song("s1", "New")],
-      []
-    );
+    const summary = await new ZuneSyncStrategy(bytes).sync(device, [song("s1", "New")], []);
 
     expect(h.state.uploads).toHaveLength(1);
     expect(h.state.committed).toBe(true);
@@ -215,11 +206,7 @@ describe("ZuneSyncStrategy", () => {
   it("does not upload a song already on the device", async () => {
     h.state.reads = [libraryWith("Old")];
 
-    const summary = await new ZuneSyncStrategy(bytes).sync(
-      device,
-      [song("s1", "Old")],
-      []
-    );
+    const summary = await new ZuneSyncStrategy(bytes).sync(device, [song("s1", "Old")], []);
 
     expect(h.state.uploads).toHaveLength(0);
     expect(summary.alreadyPresent).toEqual(["s1"]);
@@ -228,11 +215,7 @@ describe("ZuneSyncStrategy", () => {
   it("skips a song whose audio is unavailable", async () => {
     h.state.reads = [emptyLibrary()];
 
-    const summary = await new ZuneSyncStrategy().sync(
-      device,
-      [song("s1", "Gone")],
-      []
-    );
+    const summary = await new ZuneSyncStrategy().sync(device, [song("s1", "Gone")], []);
 
     expect(h.state.uploads).toHaveLength(0);
     expect(summary.skipped).toEqual(["s1"]);
@@ -243,11 +226,7 @@ describe("ZuneSyncStrategy", () => {
 
     // A short budget: this device never records the write, so the default
     // 20 s wait would only slow the suite down.
-    const summary = await new ZuneSyncStrategy(bytes, 50).sync(
-      device,
-      [song("s1", "Lost")],
-      []
-    );
+    const summary = await new ZuneSyncStrategy(bytes, 50).sync(device, [song("s1", "Lost")], []);
 
     expect(summary.added).toEqual([]);
     expect(summary.unverified).toEqual(["s1"]);

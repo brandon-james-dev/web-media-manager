@@ -1,11 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import type { Song } from "@/models";
-import {
-  compareDiscThenTrack,
-  selectors,
-  sortTieBreaker,
-} from "./songSelectors";
+import { compareDiscThenTrack, selectors, sortTieBreaker } from "./songSelectors";
 
 function makeSong(overrides: Partial<Song> = {}): Song {
   return {
@@ -34,11 +30,7 @@ describe("compareDiscThenTrack", () => {
       makeSong({ id: "b", track: 2 }),
     ];
 
-    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual([
-      "a",
-      "b",
-      "c",
-    ]);
+    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual(["a", "b", "c"]);
   });
 
   it("orders by disc before track", () => {
@@ -48,11 +40,7 @@ describe("compareDiscThenTrack", () => {
       makeSong({ id: "d1t1", discNumber: 1, track: 1 }),
     ];
 
-    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual([
-      "d1t1",
-      "d1t2",
-      "d2t1",
-    ]);
+    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual(["d1t1", "d1t2", "d2t1"]);
   });
 
   it("puts a missing disc or track last", () => {
@@ -62,23 +50,13 @@ describe("compareDiscThenTrack", () => {
       makeSong({ id: "disc", discNumber: 1, track: 1 }),
     ];
 
-    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual([
-      "disc",
-      "track",
-      "none",
-    ]);
+    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual(["disc", "track", "none"]);
   });
 
   it("compares track numbers numerically, not as text", () => {
-    const songs = [
-      makeSong({ id: "ten", track: 10 }),
-      makeSong({ id: "two", track: 2 }),
-    ];
+    const songs = [makeSong({ id: "ten", track: 10 }), makeSong({ id: "two", track: 2 })];
 
-    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual([
-      "two",
-      "ten",
-    ]);
+    expect(songs.sort(compareDiscThenTrack).map((s) => s.id)).toEqual(["two", "ten"]);
   });
 });
 

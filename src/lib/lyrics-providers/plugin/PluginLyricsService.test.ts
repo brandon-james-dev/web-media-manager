@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { PluginLyricsProviderDescriptor } from "@/core/plugins";
 import { PluginLyricsService } from "./PluginLyricsService";
 
@@ -71,7 +71,7 @@ describe("PluginLyricsService", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(
-      "https://lyrics.example.test/api/search?track_name=Amarillo+by+Morning&artist_name=George+Strait&duration=173"
+      "https://lyrics.example.test/api/search?track_name=Amarillo+by+Morning&artist_name=George+Strait&duration=173",
     );
     expect(init.headers).toEqual({ "X-Client": "web-media-manager" });
     expect(results).toEqual([
@@ -99,7 +99,7 @@ describe("PluginLyricsService", () => {
 
     const [url] = fetchMock.mock.calls[0] as [string];
     expect(url).toBe(
-      "https://lyrics.example.test/api/search?track_name=Amarillo+by+Morning&artist_name=George+Strait"
+      "https://lyrics.example.test/api/search?track_name=Amarillo+by+Morning&artist_name=George+Strait",
     );
   });
 
@@ -107,7 +107,7 @@ describe("PluginLyricsService", () => {
     stubFetch({ status: 404, ok: false });
 
     await expect(
-      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" })
+      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" }),
     ).resolves.toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe("PluginLyricsService", () => {
     stubFetch({ status: 503, ok: false });
 
     await expect(
-      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" })
+      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" }),
     ).rejects.toThrow("Example Lyrics search failed (503)");
   });
 
@@ -143,7 +143,7 @@ describe("PluginLyricsService", () => {
     stubFetch({ body: { data: { results: null } } });
 
     await expect(
-      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" })
+      new PluginLyricsService(descriptor).search({ title: "x", artist: "y" }),
     ).resolves.toBeNull();
   });
 
@@ -153,8 +153,8 @@ describe("PluginLyricsService", () => {
     await expect(
       new PluginLyricsService(descriptor).search(
         { title: "x", artist: "y" },
-        { isCancelled: () => true }
-      )
+        { isCancelled: () => true },
+      ),
     ).resolves.toBeNull();
   });
 });

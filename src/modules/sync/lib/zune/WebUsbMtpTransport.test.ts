@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { WebUsbMtpTransport } from "./WebUsbMtpTransport";
 
 /**
@@ -42,7 +42,7 @@ function makeUsbDevice(shared: Shared, serialNumber = "SN-ZUNE-120") {
       if (shared.busy) {
         throw new DOMException(
           "An operation that changes the device state is in progress.",
-          "InvalidStateError"
+          "InvalidStateError",
         );
       }
       shared.busy = true;
@@ -63,11 +63,7 @@ function makeUsbDevice(shared: Shared, serialNumber = "SN-ZUNE-120") {
  * A device whose interface claim can be made to fail, to exercise the
  * failed-open cleanup path.
  */
-function makeReopenableDevice(state: {
-  opened: boolean;
-  claimed: boolean;
-  failClaim: boolean;
-}) {
+function makeReopenableDevice(state: { opened: boolean; claimed: boolean; failClaim: boolean }) {
   const iface = {
     interfaceNumber: 0,
     get claimed() {
@@ -99,10 +95,7 @@ function makeReopenableDevice(state: {
     },
     async selectConfiguration(value: number) {
       if (!state.opened) {
-        throw new DOMException(
-          "Unable to set device configuration.",
-          "NetworkError"
-        );
+        throw new DOMException("Unable to set device configuration.", "NetworkError");
       }
       this.configuration = { configurationValue: value, interfaces: [iface] };
     },
@@ -124,15 +117,12 @@ function makeReopenableDevice(state: {
   };
 }
 
-describe("WebUsbMtpTransport device lease", () => {  it("serialises two transports for the same physical device", async () => {
+describe("WebUsbMtpTransport device lease", () => {
+  it("serialises two transports for the same physical device", async () => {
     const shared: Shared = { busy: false };
     // Two distinct instances, as the picker and getDevices() hand back.
-    const first = new WebUsbMtpTransport(
-      makeUsbDevice(shared) as unknown as USBDevice
-    );
-    const second = new WebUsbMtpTransport(
-      makeUsbDevice(shared) as unknown as USBDevice
-    );
+    const first = new WebUsbMtpTransport(makeUsbDevice(shared) as unknown as USBDevice);
+    const second = new WebUsbMtpTransport(makeUsbDevice(shared) as unknown as USBDevice);
 
     await first.open();
     const opening = second.open();
@@ -145,16 +135,14 @@ describe("WebUsbMtpTransport device lease", () => {  it("serialises two transpor
   it("does not serialise two different devices", async () => {
     // Separate hardware, so separate busy flags.
     const first = new WebUsbMtpTransport(
-      makeUsbDevice({ busy: false }, "SN-A") as unknown as USBDevice
+      makeUsbDevice({ busy: false }, "SN-A") as unknown as USBDevice,
     );
     const second = new WebUsbMtpTransport(
-      makeUsbDevice({ busy: false }, "SN-B") as unknown as USBDevice
+      makeUsbDevice({ busy: false }, "SN-B") as unknown as USBDevice,
     );
 
     // Different serials are different players, so neither waits for the other.
-    await expect(
-      Promise.all([first.open(), second.open()])
-    ).resolves.toHaveLength(2);
+    await expect(Promise.all([first.open(), second.open()])).resolves.toHaveLength(2);
 
     await first.close();
     await second.close();
@@ -225,7 +213,7 @@ describe("WebUsbMtpTransport release after a stalled transfer", () => {
         if (state.releases <= state.releaseAttempts) {
           throw new DOMException(
             "An operation that changes the device state is in progress.",
-            "InvalidStateError"
+            "InvalidStateError",
           );
         }
       },
@@ -234,7 +222,7 @@ describe("WebUsbMtpTransport release after a stalled transfer", () => {
         if (state.closeFails) {
           throw new DOMException(
             "An operation that changes the device state is in progress.",
-            "InvalidStateError"
+            "InvalidStateError",
           );
         }
         this.opened = false;

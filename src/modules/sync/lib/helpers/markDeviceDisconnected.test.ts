@@ -1,9 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { SyncDevice } from "@/modules/sync/models";
-import {
-  hasConnectedDevice,
-  markDeviceDisconnected,
-} from "./markDeviceDisconnected";
+import { hasConnectedDevice, markDeviceDisconnected } from "./markDeviceDisconnected";
 
 function device(id: string, serialNumber: string, connected = true): SyncDevice {
   return {

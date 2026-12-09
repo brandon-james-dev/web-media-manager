@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { PluginMetadataProviderDescriptor } from "@/core/plugins";
 import { PluginMetadataService } from "./PluginMetadataService";
 
@@ -83,7 +83,7 @@ describe("PluginMetadataService", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(
-      "https://metadata.example.test/api/search?track=Amarillo+by+Morning&artist=George+Strait"
+      "https://metadata.example.test/api/search?track=Amarillo+by+Morning&artist=George+Strait",
     );
     expect(init.headers).toEqual({ "X-Client": "web-media-manager" });
 
@@ -125,7 +125,7 @@ describe("PluginMetadataService", () => {
 
     const [url] = fetchMock.mock.calls[0] as [string];
     expect(url).toBe(
-      "https://metadata.example.test/api/search?entity=song&limit=10&track=Kept&artist=Artist"
+      "https://metadata.example.test/api/search?entity=song&limit=10&track=Kept&artist=Artist",
     );
   });
 
@@ -170,9 +170,7 @@ describe("PluginMetadataService", () => {
 
     const service = new PluginMetadataService(descriptor);
 
-    await expect(service.lookup("x|y|")).rejects.toThrow(
-      "Example Metadata search failed (503)"
-    );
+    await expect(service.lookup("x|y|")).rejects.toThrow("Example Metadata search failed (503)");
   });
 
   it("sends literal query parameters the provider requires", async () => {
@@ -244,7 +242,7 @@ describe("PluginMetadataService", () => {
         ok: true,
         status: 200,
         json: async () => ({ nope: true }),
-      }))
+      })),
     );
 
     const service = new PluginMetadataService({
@@ -256,7 +254,7 @@ describe("PluginMetadataService", () => {
     });
 
     await expect(service.lookup("t|a|")).rejects.toThrow(
-      'Example Metadata token response has no "access_token".'
+      'Example Metadata token response has no "access_token".',
     );
   });
 
@@ -297,9 +295,7 @@ describe("PluginMetadataService", () => {
 
     expect(results?.[0]?.genre).toBe("texas country");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[1]?.[0]).toBe(
-      "https://api.example.test/v1/artists/artist-1"
-    );
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://api.example.test/v1/artists/artist-1");
   });
 
   it("keeps the search value when the detail request also maps it", async () => {
@@ -403,7 +399,7 @@ describe("PluginMetadataService", () => {
               },
             ],
           },
-        })
+        }),
       );
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -424,7 +420,7 @@ describe("PluginMetadataService", () => {
     });
 
     const results = await service.lookup(
-      "All My Ex's Live In Texas|George Strait|Ocean Front Property"
+      "All My Ex's Live In Texas|George Strait|Ocean Front Property",
     );
 
     expect(results?.[0]?.albumArtist).toBe("George Strait");
@@ -447,9 +443,9 @@ describe("PluginMetadataService", () => {
                 },
               ],
             },
-          })
+          }),
         );
-      })
+      }),
     );
 
     const service = new PluginMetadataService({

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { SyncDevice } from "@/modules/sync/models";
 import { startDeviceSync } from "./startDeviceSync";
 

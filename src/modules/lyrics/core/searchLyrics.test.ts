@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { LyricsResult } from "@/core/contracts";
 import { setLyricsProviderRegistryProvider } from "@/core/ports";
 import { setLyricsSettingsStoreProvider } from "./ports";
@@ -11,14 +11,12 @@ const result: LyricsResult = {
   artist: "George Strait",
 };
 
-function registerAlpha(
-  search: (query: unknown) => Promise<LyricsResult[] | null>
-): void {
+function registerAlpha(search: (query: unknown) => Promise<LyricsResult[] | null>): void {
   const registry = createLyricsProviderRegistry();
-  registry.registerProvider(
-    { id: "alpha", name: "Alpha", origin: "builtin" },
-    () => ({ provider: "alpha", search: search as never })
-  );
+  registry.registerProvider({ id: "alpha", name: "Alpha", origin: "builtin" }, () => ({
+    provider: "alpha",
+    search: search as never,
+  }));
   setLyricsProviderRegistryProvider(() => registry);
 }
 
@@ -36,7 +34,7 @@ describe("searchLyrics", () => {
     registerAlpha(search);
 
     await expect(
-      searchLyrics("alpha", { title: "Amarillo by Morning", artist: "George Strait" })
+      searchLyrics("alpha", { title: "Amarillo by Morning", artist: "George Strait" }),
     ).resolves.toEqual([result]);
     expect(search).toHaveBeenCalledOnce();
   });
@@ -50,13 +48,10 @@ describe("searchLyrics", () => {
 
     const registry = createLyricsProviderRegistry();
     const seen: Array<string | undefined> = [];
-    registry.registerProvider(
-      { id: "alpha", name: "Alpha", origin: "builtin" },
-      (config) => {
-        seen.push(config.applicationId);
-        return { provider: "alpha", search: async () => null };
-      }
-    );
+    registry.registerProvider({ id: "alpha", name: "Alpha", origin: "builtin" }, (config) => {
+      seen.push(config.applicationId);
+      return { provider: "alpha", search: async () => null };
+    });
     setLyricsProviderRegistryProvider(() => registry);
 
     await searchLyrics("alpha", { title: "x", artist: "y" });
@@ -71,16 +66,14 @@ describe("searchLyrics", () => {
     const search = vi.fn(async () => [result]);
     registerAlpha(search);
 
-    await expect(
-      searchLyrics("alpha", { title: "x", artist: "y" })
-    ).resolves.toEqual([result]);
+    await expect(searchLyrics("alpha", { title: "x", artist: "y" })).resolves.toEqual([result]);
   });
 
   it("throws for a provider that is no longer registered", async () => {
     registerAlpha(async () => null);
 
-    await expect(
-      searchLyrics("missing", { title: "x", artist: "y" })
-    ).rejects.toThrow('Unknown lyrics provider "missing".');
+    await expect(searchLyrics("missing", { title: "x", artist: "y" })).rejects.toThrow(
+      'Unknown lyrics provider "missing".',
+    );
   });
 });

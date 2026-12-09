@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { wmmBus } from "@/events";
 import { notification$ } from "./notification-events";
 import "./job-notifications";

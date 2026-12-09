@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const SRC = new URL(".", import.meta.url).pathname;
 
@@ -52,9 +52,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 function stripComments(source: string): string {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 
 /**
@@ -69,16 +67,11 @@ function stripComments(source: string): string {
  * catching real cycles.
  */
 function stripTypeOnlyImports(source: string): string {
-  return source.replace(
-    /import\s+type\s+[^;]*?from\s+["'][^"']+["'];?/g,
-    ""
-  );
+  return source.replace(/import\s+type\s+[^;]*?from\s+["'][^"']+["'];?/g, "");
 }
 
 function libSpecifiers(source: string): string[] {
-  return [...source.matchAll(/from\s+["'](@\/lib[^"']*)["']/g)].map(
-    (match) => match[1]
-  );
+  return [...source.matchAll(/from\s+["'](@\/lib[^"']*)["']/g)].map((match) => match[1]);
 }
 
 /** The top-level folder a source file belongs to, e.g. `lib/metadata`. */
@@ -110,18 +103,18 @@ describe("architecture", () => {
     }
     expect(
       violations.length,
-      `Lower COMPONENT_LIB_BUDGET when this shrinks.\n${violations.join("\n")}`
+      `Lower COMPONENT_LIB_BUDGET when this shrinks.\n${violations.join("\n")}`,
     ).toBeLessThanOrEqual(COMPONENT_LIB_BUDGET);
   });
 
   it("keeps the app shell free of @/lib imports", () => {
     const app = readFileSync(join(SRC, "App.tsx"), "utf8");
-    const violations = [
-      ...app.matchAll(/from\s+["'](?:@\/lib|\.\/lib)[^"']*["']/g),
-    ].map((match) => match[0]);
+    const violations = [...app.matchAll(/from\s+["'](?:@\/lib|\.\/lib)[^"']*["']/g)].map(
+      (match) => match[0],
+    );
     expect(
       violations,
-      `App.tsx bootstraps through @/core and @/platform.\n${violations.join("\n")}`
+      `App.tsx bootstraps through @/core and @/platform.\n${violations.join("\n")}`,
     ).toEqual([]);
   });
 
@@ -138,7 +131,7 @@ describe("architecture", () => {
       if (path.startsWith(`${modules}/`)) continue;
       const source = readFileSync(path, "utf8");
       for (const match of source.matchAll(
-        /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g
+        /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g,
       )) {
         const names = match[1].split(",").map((part) => part.trim());
         if (!names.some((name) => /^registerBrowser[A-Z]/.test(name))) continue;
@@ -147,7 +140,7 @@ describe("architecture", () => {
     }
     expect(
       violations,
-      `Only the platform binding set names registerBrowser* bindings.\n${violations.join("\n")}`
+      `Only the platform binding set names registerBrowser* bindings.\n${violations.join("\n")}`,
     ).toEqual([]);
   });
 
@@ -161,14 +154,11 @@ describe("architecture", () => {
       const barrel = join(dir, "index.ts");
       if (!existsSync(barrel)) continue;
       const own = readdirSync(dir).filter(
-        (entry) =>
-          entry !== "index.ts" &&
-          /\.tsx?$/.test(entry) &&
-          !/\.test\.tsx?$/.test(entry)
+        (entry) => entry !== "index.ts" && /\.tsx?$/.test(entry) && !/\.test\.tsx?$/.test(entry),
       );
       if (own.length === 0) {
         violations.push(
-          `${relative(SRC, barrel)} exports only from lib (add core/${folder}/<method>.ts files)`
+          `${relative(SRC, barrel)} exports only from lib (add core/${folder}/<method>.ts files)`,
         );
       }
     }
@@ -180,7 +170,7 @@ describe("architecture", () => {
     const violations: string[] = [];
     for (const path of walk(join(SRC, "lib"))) {
       for (const match of readFileSync(path, "utf8").matchAll(
-        /from\s+["'](@\/components[^"']*)["']/g
+        /from\s+["'](@\/components[^"']*)["']/g,
       )) {
         // The shadcn primitives are a shared kit, not an app feature.
         if (match[1].startsWith("@/components/ui/")) continue;
@@ -213,7 +203,8 @@ describe("architecture", () => {
     expect(registry).toContain("themesModule");
   });
 
-  it("keeps the core barrel free of .tsx modules", () => {    const seen = new Set<string>();
+  it("keeps the core barrel free of .tsx modules", () => {
+    const seen = new Set<string>();
     const tsx: string[] = [];
 
     const resolveSpecifier = (specifier: string, from: string): string | null => {
@@ -259,9 +250,7 @@ describe("architecture", () => {
     const edges = new Map<string, Set<string>>();
     for (const path of walk(SRC)) {
       const from = folderOf(path);
-      const source = stripTypeOnlyImports(
-        stripComments(readFileSync(path, "utf8"))
-      );
+      const source = stripTypeOnlyImports(stripComments(readFileSync(path, "utf8")));
       for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
         const to = folderOfSpecifier(match[1], path);
         if (!to || to === from) continue;

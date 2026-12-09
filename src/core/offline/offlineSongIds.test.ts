@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const listOfflineSongIds = vi.fn(async () => ["cached-1"]);
 const getSources = vi.fn(async () => [

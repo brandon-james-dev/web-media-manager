@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { ThemeLayoutStorage } from "./themeLayoutState";
 import { ThemeLayoutState } from "./themeLayoutState";
 
@@ -24,10 +24,7 @@ function fakeStorage(initial: Record<string, string> = {}): {
   };
 }
 
-function createState(
-  storage?: ThemeLayoutStorage,
-  defaultPageId = "library"
-): ThemeLayoutState {
+function createState(storage?: ThemeLayoutStorage, defaultPageId = "library"): ThemeLayoutState {
   return new ThemeLayoutState({
     themeId: "classic-blue",
     formFactor: "desktop",
@@ -90,16 +87,12 @@ describe("ThemeLayoutState", () => {
     const missing = fakeStorage({
       "wmm.theme.page.classic-blue.desktop": "gone",
     });
-    expect(createState(missing.storage).getSnapshot().currentPage).toBe(
-      "library"
-    );
+    expect(createState(missing.storage).getSnapshot().currentPage).toBe("library");
 
     const overlay = fakeStorage({
       "wmm.theme.page.classic-blue.desktop": "now-playing",
     });
-    expect(createState(overlay.storage).getSnapshot().currentPage).toBe(
-      "library"
-    );
+    expect(createState(overlay.storage).getSnapshot().currentPage).toBe("library");
   });
 
   it("toggles a panel open and closed", () => {

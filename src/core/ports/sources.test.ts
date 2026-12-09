@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { MusicSourceRepository } from "@/core/ports/sources";
 import type { MusicSource } from "@/core/contracts";
@@ -128,15 +128,11 @@ describe("MusicSourceRepository (port contract)", () => {
 
   it("supports source instances of different kinds with distinct ids", async () => {
     const repo = new FakeSourceRepository();
-    const local = await repo.addSource(
-      makeSource({ id: "local", kind: "local" })
-    );
+    const local = await repo.addSource(makeSource({ id: "local", kind: "local" }));
     const sub1 = await repo.addSource(
-      makeSource({ id: "sub-1", kind: "subsonic", name: "Navidrome" })
+      makeSource({ id: "sub-1", kind: "subsonic", name: "Navidrome" }),
     );
-    const sub2 = await repo.addSource(
-      makeSource({ id: "sub-2", kind: "subsonic", name: "Gonic" })
-    );
+    const sub2 = await repo.addSource(makeSource({ id: "sub-2", kind: "subsonic", name: "Gonic" }));
 
     expect(await repo.getSources()).toHaveLength(3);
     expect(local.kind).toBe("local");

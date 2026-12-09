@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   adaptRenderScale,
   FRAME_RECOVERY_STABLE,
@@ -8,11 +8,7 @@ import {
   type RenderScaleState,
 } from "./renderScale";
 
-function run(
-  state: RenderScaleState,
-  frameMs: number,
-  samples: number
-): RenderScaleState {
+function run(state: RenderScaleState, frameMs: number, samples: number): RenderScaleState {
   let next = state;
   for (let i = 0; i < samples; i++) {
     next = adaptRenderScale(next, frameMs);

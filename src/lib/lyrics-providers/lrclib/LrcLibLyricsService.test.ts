@@ -1,12 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { LyricsProvider } from "../LyricsProvider";
 import { LrcLibLyricsService } from "./LrcLibLyricsService";
 
-function stubFetch(response: {
-  ok: boolean;
-  status: number;
-  json?: () => Promise<unknown>;
-}) {
+function stubFetch(response: { ok: boolean; status: number; json?: () => Promise<unknown> }) {
   const fetchMock = vi.fn().mockResolvedValue(response);
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -56,13 +52,8 @@ describe("LrcLibLyricsService", () => {
       },
     ]);
 
-    const [url, init] = fetchMock.mock.calls[0] as [
-      string,
-      { headers: Record<string, string> },
-    ];
-    expect(url).toBe(
-      "https://lrclib.net/api/search?track_name=Song&artist_name=Artist"
-    );
+    const [url, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
+    expect(url).toBe("https://lrclib.net/api/search?track_name=Song&artist_name=Artist");
     expect(init.headers["Lrclib-Client"]).toContain("web-media-manager");
     expect(init.headers["Lrclib-App-Id"]).toBeUndefined();
   });
@@ -75,10 +66,7 @@ describe("LrcLibLyricsService", () => {
       artist: "Artist",
     });
 
-    const [, init] = fetchMock.mock.calls[0] as [
-      string,
-      { headers: Record<string, string> },
-    ];
+    const [, init] = fetchMock.mock.calls[0] as [string, { headers: Record<string, string> }];
     expect(init.headers["Lrclib-App-Id"]).toBe("app-123");
   });
 
@@ -109,7 +97,7 @@ describe("LrcLibLyricsService", () => {
     stubFetch({ ok: false, status: 429 });
 
     await expect(
-      new LrcLibLyricsService().search({ title: "Song", artist: "Artist" })
+      new LrcLibLyricsService().search({ title: "Song", artist: "Artist" }),
     ).rejects.toThrow("LRCLIB search failed (429)");
   });
 });

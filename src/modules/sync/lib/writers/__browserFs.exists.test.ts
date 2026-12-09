@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { createBrowserFs, Itdb } from "itunesdb-ts";
 
 /**
@@ -28,9 +28,7 @@ describe("createBrowserFs.exists", () => {
   it("does not report a permission failure as a missing file", async () => {
     const fs = createBrowserFs(deniedRoot());
 
-    await expect(fs.exists("iPod_Control/iTunes/iTunesDB")).rejects.toThrow(
-      /denied/
-    );
+    await expect(fs.exists("iPod_Control/iTunes/iTunesDB")).rejects.toThrow(/denied/);
   });
 
   it("still reports a genuinely missing file as absent", async () => {

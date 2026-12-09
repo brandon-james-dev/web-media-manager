@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { Song } from "@/models";
 import type { SyncDevice } from "@/modules/sync/models";
 
@@ -179,9 +179,7 @@ describe("ZuneSyncStrategy verification", () => {
 
     await new ZuneSyncStrategy().sync(device, [song], []);
 
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("stored 14 bytes but 8 were sent")
-    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("stored 14 bytes but 8 were sent"));
     warn.mockRestore();
   });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { ensureWritePermission } from "./ensureWritePermission";
 
 /**
@@ -24,7 +24,7 @@ function handleWith(permission: PermissionState, requested?: PermissionState) {
         if (opts?.create && permission !== "granted") {
           throw new DOMException(
             "The request is not allowed by the user agent or the platform in the current context.",
-            "NotAllowedError"
+            "NotAllowedError",
           );
         }
         return { kind: "directory", name: _name };
@@ -41,9 +41,9 @@ describe("ensureWritePermission", () => {
     await expect(ensureWritePermission(handle)).resolves.toBe(false);
 
     // And the write it would have attempted does fail this way.
-    await expect(
-      handle.getDirectoryHandle("Music", { create: true })
-    ).rejects.toThrow(/not allowed/);
+    await expect(handle.getDirectoryHandle("Music", { create: true })).rejects.toThrow(
+      /not allowed/,
+    );
   });
 
   it("asks for readwrite, not read", async () => {

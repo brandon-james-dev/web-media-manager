@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * One unreadable source must not abort the boot resync.
@@ -27,7 +27,7 @@ vi.mock("@/lib/sources", () => ({
       sync: async () => {
         throw new DOMException(
           "Failed to execute 'open' on 'USBDevice': The device was disconnected.",
-          "NotFoundError"
+          "NotFoundError",
         );
       },
     },
@@ -52,7 +52,7 @@ describe("resyncAllSources", () => {
     expect(synced).toEqual(["local-1"]);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('Could not resync "Zune 120"'),
-      expect.anything()
+      expect.anything(),
     );
 
     warn.mockRestore();

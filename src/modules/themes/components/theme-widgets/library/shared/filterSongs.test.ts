@@ -1,10 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { Song } from "@/models";
-import {
-  filterLibrarySongs,
-  songsForSelection,
-  summarize,
-} from "./filterSongs";
+import { filterLibrarySongs, songsForSelection, summarize } from "./filterSongs";
 import { EMPTY_LIBRARY_PAGE_STATE } from "./librarySelection";
 import type { LibraryPageState } from "./librarySelection";
 
@@ -67,120 +63,97 @@ function state(patch: Partial<LibraryPageState> = {}): LibraryPageState {
 
 describe("filterLibrarySongs", () => {
   it("keeps every song for the all selection", () => {
-    expect(filterLibrarySongs(songs, state()).map((s) => s.id)).toEqual([
-      "1",
-      "2",
-      "3",
-      "4",
-    ]);
+    expect(filterLibrarySongs(songs, state()).map((s) => s.id)).toEqual(["1", "2", "3", "4"]);
   });
 
   it("matches an artist through albumArtist or artist", () => {
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "artist", value: "New Order" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "artist", value: "New Order" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["3", "4"]);
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "artist", value: "A Guest" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "artist", value: "A Guest" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["4"]);
   });
 
   it("keeps every song for a view selection", () => {
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "view", view: "artists" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "view", view: "artists" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["1", "2", "3", "4"]);
   });
 
   it("matches an album and a genre by value", () => {
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "album", value: "X&Y" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "album", value: "X&Y" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["1", "2"]);
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "genre", value: "Electronic" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "genre", value: "Electronic" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["3", "4"]);
   });
 
   it("matches a year by its string value and skips songs without one", () => {
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "year", value: "2005" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "year", value: "2005" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["1", "2"]);
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "year", value: "1983" } })
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "year", value: "1983" } })).map(
+        (s) => s.id,
+      ),
     ).toEqual(["3"]);
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "year", value: "1999" } })
-      )
+      filterLibrarySongs(songs, state({ selection: { kind: "year", value: "1999" } })),
     ).toEqual([]);
   });
 
   it("keeps a playlist's own order and drops ids it does not hold", () => {
     expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "playlist", id: "p1" } }),
-        ["3", "missing", "1"]
-      ).map((s) => s.id)
+      filterLibrarySongs(songs, state({ selection: { kind: "playlist", id: "p1" } }), [
+        "3",
+        "missing",
+        "1",
+      ]).map((s) => s.id),
     ).toEqual(["3", "1"]);
   });
 
   it("shows nothing for a playlist whose songs are not loaded yet", () => {
-    expect(
-      filterLibrarySongs(
-        songs,
-        state({ selection: { kind: "playlist", id: "p1" } })
-      )
-    ).toEqual([]);
+    expect(filterLibrarySongs(songs, state({ selection: { kind: "playlist", id: "p1" } }))).toEqual(
+      [],
+    );
   });
 
   it("matches the query on title, album, artist and genre, ignoring case", () => {
-    expect(
-      filterLibrarySongs(songs, state({ query: "BLUE" })).map((s) => s.id)
-    ).toEqual(["3"]);
-    expect(
-      filterLibrarySongs(songs, state({ query: "x&y" })).map((s) => s.id)
-    ).toEqual(["1", "2"]);
-    expect(
-      filterLibrarySongs(songs, state({ query: "electronic" })).map((s) => s.id)
-    ).toEqual(["3", "4"]);
+    expect(filterLibrarySongs(songs, state({ query: "BLUE" })).map((s) => s.id)).toEqual(["3"]);
+    expect(filterLibrarySongs(songs, state({ query: "x&y" })).map((s) => s.id)).toEqual(["1", "2"]);
+    expect(filterLibrarySongs(songs, state({ query: "electronic" })).map((s) => s.id)).toEqual([
+      "3",
+      "4",
+    ]);
     expect(filterLibrarySongs(songs, state({ query: "  " })).length).toBe(4);
   });
 
   it("narrows by source before the selection", () => {
-    expect(
-      filterLibrarySongs(songs, state({ sourceIds: ["server"] })).map(
-        (s) => s.id
-      )
-    ).toEqual(["4"]);
+    expect(filterLibrarySongs(songs, state({ sourceIds: ["server"] })).map((s) => s.id)).toEqual([
+      "4",
+    ]);
     expect(
       filterLibrarySongs(
         songs,
         state({
           sourceIds: ["local"],
           selection: { kind: "artist", value: "New Order" },
-        })
-      ).map((s) => s.id)
+        }),
+      ).map((s) => s.id),
     ).toEqual(["3"]);
   });
 });
@@ -188,17 +161,14 @@ describe("filterLibrarySongs", () => {
 describe("songsForSelection", () => {
   it("keeps a group's songs whatever the page's source filter says", () => {
     expect(
-      songsForSelection(songs, { kind: "artist", value: "New Order" }).map(
-        (s) => s.id
-      )
+      songsForSelection(songs, { kind: "artist", value: "New Order" }).map((s) => s.id),
     ).toEqual(["3", "4"]);
+    expect(songsForSelection(songs, { kind: "album", value: "X&Y" }).map((s) => s.id)).toEqual([
+      "1",
+      "2",
+    ]);
     expect(
-      songsForSelection(songs, { kind: "album", value: "X&Y" }).map((s) => s.id)
-    ).toEqual(["1", "2"]);
-    expect(
-      songsForSelection(songs, { kind: "genre", value: "Electronic" }).map(
-        (s) => s.id
-      )
+      songsForSelection(songs, { kind: "genre", value: "Electronic" }).map((s) => s.id),
     ).toEqual(["3", "4"]);
   });
 
@@ -212,9 +182,7 @@ describe("songsForSelection", () => {
   });
 
   it("holds no songs for a playlist whose entries are not passed in", () => {
-    expect(songsForSelection(songs, { kind: "playlist", id: "p1" })).toEqual(
-      []
-    );
+    expect(songsForSelection(songs, { kind: "playlist", id: "p1" })).toEqual([]);
   });
 });
 

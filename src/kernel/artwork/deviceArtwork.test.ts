@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A device's covers live in its own ArtworkDB, not in the app's artwork table,
@@ -9,9 +9,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { getBySongAndType } = vi.hoisted(() => ({
   getBySongAndType: vi.fn(
-    async (): Promise<
-      { artworkType?: string; full?: Blob; thumb512?: Blob } | undefined
-    > => undefined
+    async (): Promise<{ artworkType?: string; full?: Blob; thumb512?: Blob } | undefined> =>
+      undefined,
   ),
 }));
 
@@ -19,16 +18,11 @@ vi.mock("@/lib/persistence/songArtworkStore", () => ({
   getSongArtworkStore: () => ({ getBySongAndType }),
 }));
 
-const {
-  clearDeviceArtwork,
-  deviceArtworkCount,
-  getDeviceArtwork,
-  setDeviceArtwork,
-} = await import("./deviceArtwork");
+const { clearDeviceArtwork, deviceArtworkCount, getDeviceArtwork, setDeviceArtwork } =
+  await import("./deviceArtwork");
 
-const { getPicturesForSongOfType } = await import(
-  "@/lib/metadata/artwork/getPicturesForSongOfType"
-);
+const { getPicturesForSongOfType } =
+  await import("@/lib/metadata/artwork/getPicturesForSongOfType");
 
 const png = () =>
   new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], {

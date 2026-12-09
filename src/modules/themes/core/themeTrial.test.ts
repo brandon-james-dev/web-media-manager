@@ -1,9 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  THEME_TRIAL_SECONDS,
-  ThemeTrial,
-  shouldStartThemeTrial,
-} from "./themeTrial";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { THEME_TRIAL_SECONDS, ThemeTrial, shouldStartThemeTrial } from "./themeTrial";
 
 describe("shouldStartThemeTrial", () => {
   it("skips the trial when the built-in theme is picked and nothing else is installed", () => {
@@ -12,24 +8,16 @@ describe("shouldStartThemeTrial", () => {
 
   it("skips the trial when the previous theme was uninstalled", () => {
     expect(shouldStartThemeTrial("classic-blue", undefined, [])).toBe(false);
-    expect(
-      shouldStartThemeTrial("gone", "classic-blue", ["classic-blue"])
-    ).toBe(false);
+    expect(shouldStartThemeTrial("gone", "classic-blue", ["classic-blue"])).toBe(false);
   });
 
   it("skips the trial when the pick matches the previous theme", () => {
-    expect(
-      shouldStartThemeTrial("classic-blue", "classic-blue", ["classic-blue"])
-    ).toBe(false);
+    expect(shouldStartThemeTrial("classic-blue", "classic-blue", ["classic-blue"])).toBe(false);
   });
 
   it("starts the trial when the previous theme can be restored", () => {
-    expect(
-      shouldStartThemeTrial(undefined, "classic-blue", ["classic-blue"])
-    ).toBe(true);
-    expect(
-      shouldStartThemeTrial("classic-blue", undefined, ["classic-blue"])
-    ).toBe(true);
+    expect(shouldStartThemeTrial(undefined, "classic-blue", ["classic-blue"])).toBe(true);
+    expect(shouldStartThemeTrial("classic-blue", undefined, ["classic-blue"])).toBe(true);
   });
 });
 

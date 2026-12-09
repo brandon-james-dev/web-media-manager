@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { SubsonicClient } from "./SubsonicClient";
 import { probeSubsonicServer } from "./openSubsonicExtensions";
@@ -8,7 +8,7 @@ const creds = { username: "u", password: "pw" };
 function fakeServer(
   ping: Record<string, unknown>,
   extensions?: Record<string, unknown>[] | "error",
-  options: { authFailed?: boolean } = {}
+  options: { authFailed?: boolean } = {},
 ) {
   const calls: string[] = [];
   vi.stubGlobal(
@@ -61,7 +61,7 @@ function fakeServer(
       }
 
       throw new Error(`unexpected endpoint ${endpoint}`);
-    })
+    }),
   );
 
   return calls;
@@ -77,7 +77,7 @@ describe("probeSubsonicServer", () => {
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe).toEqual({ openSubsonic: false, extensions: [] });
@@ -85,17 +85,14 @@ describe("probeSubsonicServer", () => {
   });
 
   it("lists extensions and marks the ones the app can use", async () => {
-    fakeServer(
-      { openSubsonic: true, type: "Navidrome", serverVersion: "0.52.5" },
-      [
-        { name: "songLyrics", versions: [1, 2] },
-        { name: "transcodeOffset", versions: [1] },
-      ]
-    );
+    fakeServer({ openSubsonic: true, type: "Navidrome", serverVersion: "0.52.5" }, [
+      { name: "songLyrics", versions: [1, 2] },
+      { name: "transcodeOffset", versions: [1] },
+    ]);
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe?.openSubsonic).toBe(true);
@@ -120,13 +117,13 @@ describe("probeSubsonicServer", () => {
     const calls = fakeServer(
       { openSubsonic: true, type: "Navidrome", serverVersion: "0.52.5" },
       [{ name: "songLyrics", versions: [1] }],
-      { authFailed: true }
+      { authFailed: true },
     );
 
-    const probe = await probeSubsonicServer(
-      new SubsonicClient({ baseUrl: "https://music.test" }),
-      { username: "", password: "" }
-    );
+    const probe = await probeSubsonicServer(new SubsonicClient({ baseUrl: "https://music.test" }), {
+      username: "",
+      password: "",
+    });
 
     expect(probe?.openSubsonic).toBe(true);
     expect(probe?.serverType).toBe("Navidrome");
@@ -139,10 +136,10 @@ describe("probeSubsonicServer", () => {
   it("detects a plain Subsonic server without credentials", async () => {
     fakeServer({}, undefined, { authFailed: true });
 
-    const probe = await probeSubsonicServer(
-      new SubsonicClient({ baseUrl: "https://music.test" }),
-      { username: "", password: "" }
-    );
+    const probe = await probeSubsonicServer(new SubsonicClient({ baseUrl: "https://music.test" }), {
+      username: "",
+      password: "",
+    });
 
     expect(probe).toEqual({ openSubsonic: false, extensions: [] });
   });
@@ -153,12 +150,12 @@ describe("probeSubsonicServer", () => {
       vi.fn(async () => ({
         ok: true,
         json: async () => ({ hello: "world" }),
-      }))
+      })),
     );
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe).toBeNull();
@@ -169,12 +166,12 @@ describe("probeSubsonicServer", () => {
       "fetch",
       vi.fn(async () => {
         throw new Error("network down");
-      })
+      }),
     );
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe).toBeNull();
@@ -185,7 +182,7 @@ describe("probeSubsonicServer", () => {
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe?.openSubsonic).toBe(true);
@@ -193,14 +190,11 @@ describe("probeSubsonicServer", () => {
   });
 
   it("drops malformed extension entries instead of failing", async () => {
-    fakeServer({ openSubsonic: true }, [
-      { name: "songLyrics", versions: [1] },
-      { versions: [1] },
-    ]);
+    fakeServer({ openSubsonic: true }, [{ name: "songLyrics", versions: [1] }, { versions: [1] }]);
 
     const probe = await probeSubsonicServer(
       new SubsonicClient({ baseUrl: "https://music.test" }),
-      creds
+      creds,
     );
 
     expect(probe?.extensions.map((e) => e.name)).toEqual(["songLyrics"]);

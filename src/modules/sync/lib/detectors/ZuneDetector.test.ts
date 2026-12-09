@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A Zune is an MTP device: it has no mountable filesystem, so detection keys
@@ -163,13 +163,13 @@ describe("ZuneDetector", () => {
 
   it("ignores a device from another vendor", async () => {
     await expect(
-      new ZuneDetector().detect(undefined, { ...zuneUsb, vendorId: 0x05ac })
+      new ZuneDetector().detect(undefined, { ...zuneUsb, vendorId: 0x05ac }),
     ).resolves.toBeUndefined();
   });
 
   it("ignores an unknown product id", async () => {
     await expect(
-      new ZuneDetector().detect(undefined, { ...zuneUsb, productId: 0x9999 })
+      new ZuneDetector().detect(undefined, { ...zuneUsb, productId: 0x9999 }),
     ).resolves.toBeUndefined();
   });
 
@@ -179,12 +179,13 @@ describe("ZuneDetector", () => {
     // Returning `undefined` made the scanner fall through to the next
     // detector and end with `"device" is not a supported device`, which says
     // nothing about the real problem: the device is gone or not permitted.
-    await expect(
-      new ZuneDetector().detect(undefined, zuneUsb)
-    ).rejects.toThrow(/not available over USB/);
+    await expect(new ZuneDetector().detect(undefined, zuneUsb)).rejects.toThrow(
+      /not available over USB/,
+    );
   });
 
-  it("names a Zune 8 by capacity, not by its family product id", async () => {    // 0x0710 is shared by the whole classic family, so the product id alone
+  it("names a Zune 8 by capacity, not by its family product id", async () => {
+    // 0x0710 is shared by the whole classic family, so the product id alone
     // cannot tell a Zune 8 from a Zune 30. The capacity from GetStorageInfo
     // is what distinguishes them.
     h.state.storage = {
@@ -265,9 +266,7 @@ describe("ZuneDetector", () => {
     // Artwork is deferred, so the track carries a loader rather than bytes.
     expect(device?.media.tracks[0].artwork).toBeUndefined();
     expect(typeof device?.media.tracks[0].artworkLoader).toBe("function");
-    expect(device?.media.playlists).toEqual([
-      { id: 3n, name: "Mix", trackIds: [7] },
-    ]);
+    expect(device?.media.playlists).toEqual([{ id: 3n, name: "Mix", trackIds: [7] }]);
     expect(device?.storage).toEqual({
       capacityBytes: 32_000_000_000,
       usedBytes: 24_000_000_000,

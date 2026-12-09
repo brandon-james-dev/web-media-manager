@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { MusicSource, Playlist, Song } from "@/models";
 import { setPlaylistStoreProvider } from "@/core/ports/playlists";
@@ -12,8 +12,7 @@ const fresh = {
 } as unknown as Playlist;
 
 let collectPlaylists: (() => Promise<Playlist[] | null>) | undefined;
-let collectSongChanges:
-  ((o: { since: number }) => Promise<unknown>) | undefined;
+let collectSongChanges: ((o: { since: number }) => Promise<unknown>) | undefined;
 let collectFavorites: (() => Promise<string[] | null>) | undefined;
 let storedSongs: Song[] = [];
 let artworkIds = new Set<string>();
@@ -66,7 +65,7 @@ function memoryPlaylists(seed: Playlist[]) {
               songs: [],
             } as unknown as Playlist);
         },
-      }) as never
+      }) as never,
   );
   return rows;
 }
@@ -99,14 +98,12 @@ describe("runBulkImport playlist phase", () => {
       { musicSource: source },
       () => false,
       (p) => reports.push(p),
-      "job1"
+      "job1",
     );
 
     expect(result).toMatchObject({ ok: true });
     expect([...rows.keys()].sort()).toEqual(["mine", "other", "pl-new"]);
-    const done = reports.find(
-      (r) => r.data?.phase === "playlists" && r.data.done
-    );
+    const done = reports.find((r) => r.data?.phase === "playlists" && r.data.done);
     expect(done?.data?.removedIds).toEqual(["stale"]);
   });
 
@@ -125,7 +122,7 @@ describe("runBulkImport playlist phase", () => {
       { musicSource: source },
       () => false,
       () => {},
-      "job1"
+      "job1",
     );
 
     expect([...rows.keys()]).toEqual(["keep"]);
@@ -140,7 +137,7 @@ describe("runBulkImport playlist phase", () => {
       { musicSource: source },
       () => false,
       (p) => reports.push(p),
-      "job1"
+      "job1",
     );
 
     expect(result).toMatchObject({ ok: true, playlists: [] });
@@ -163,13 +160,11 @@ describe("runBulkImport playlist phase", () => {
       { musicSource: source },
       () => false,
       () => {},
-      "job1"
+      "job1",
     );
     collectFavorites = undefined;
 
-    const songs = (rows.get("favorites") as Playlist).songs.map(
-      (e) => e.songId
-    );
+    const songs = (rows.get("favorites") as Playlist).songs.map((e) => e.songId);
     expect(songs).toEqual(["local-fav", "s1"]);
   });
 });
@@ -189,12 +184,10 @@ describe("runBulkImport changes-only", () => {
       { musicSource: source, since: 123 },
       () => false,
       () => {},
-      "job"
+      "job",
     );
 
-    expect(collectSongChanges).toHaveBeenCalledWith(
-      expect.objectContaining({ since: 123 })
-    );
+    expect(collectSongChanges).toHaveBeenCalledWith(expect.objectContaining({ since: 123 }));
     expect(result).toMatchObject({ ok: true, songs: [] });
     collectSongChanges = undefined;
   });
@@ -206,7 +199,7 @@ describe("runBulkImport changes-only", () => {
       { musicSource: source },
       () => false,
       () => {},
-      "job"
+      "job",
     );
 
     expect(collectSongChanges).not.toHaveBeenCalled();
@@ -262,7 +255,7 @@ describe("runBulkImport artwork recovery", () => {
       { musicSource: source, since: 123 },
       () => false,
       () => {},
-      "job"
+      "job",
     );
 
     expect(collectSongChanges).not.toHaveBeenCalled();
@@ -288,7 +281,7 @@ describe("runBulkImport artwork recovery", () => {
       { musicSource: source, since: 123 },
       () => false,
       () => {},
-      "job"
+      "job",
     );
 
     expect(collectSongChanges).toHaveBeenCalledTimes(1);
@@ -306,7 +299,7 @@ describe("runBulkImport resume", () => {
     artworkIds = new Set();
 
     const five = ["a", "b", "c", "d", "e"].map(
-      (id) => ({ id, title: id, sourceId: "src1" }) as Song
+      (id) => ({ id, title: id, sourceId: "src1" }) as Song,
     );
     collectSongsResult = five;
 
@@ -321,7 +314,7 @@ describe("runBulkImport resume", () => {
       (progress) => {
         if (progress.checkpoint) checkpoints.push(progress.checkpoint);
       },
-      "job"
+      "job",
     );
 
     // Only the songs the checkpoint had not covered are saved; the three
@@ -342,8 +335,7 @@ describe("runBulkImport resume", () => {
     storedSongs = [];
     const posted: Array<{ job: { payload: { song: Song } } }> = [];
     vi.stubGlobal("self", {
-      postMessage: (m: { job: { payload: { song: Song } } }) =>
-        posted.push(m),
+      postMessage: (m: { job: { payload: { song: Song } } }) => posted.push(m),
     });
 
     collectSongsResult = ["a", "b", "c"].map(
@@ -353,7 +345,7 @@ describe("runBulkImport resume", () => {
           title: id,
           sourceId: "src1",
           pictures: [{ data: [1] }],
-        }) as unknown as Song
+        }) as unknown as Song,
     );
     artworkIds = new Set(["a"]);
     const reports: Array<{ index?: number; childrenDone?: number }> = [];
@@ -365,7 +357,7 @@ describe("runBulkImport resume", () => {
       },
       () => false,
       (p) => reports.push(p),
-      "job"
+      "job",
     );
 
     expect(saved).toEqual([]);
@@ -386,15 +378,13 @@ describe("runBulkImport resume", () => {
     storedSongs = [];
     artworkIds = new Set();
 
-    collectSongsResult = ["a", "b"].map(
-      (id) => ({ id, title: id, sourceId: "src1" }) as Song
-    );
+    collectSongsResult = ["a", "b"].map((id) => ({ id, title: id, sourceId: "src1" }) as Song);
 
     await runBulkImport(
       { musicSource: source },
       () => false,
       () => {},
-      "job"
+      "job",
     );
 
     expect(saved).toEqual(["a", "b"]);

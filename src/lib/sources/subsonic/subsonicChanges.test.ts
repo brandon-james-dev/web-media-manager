@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { SubsonicMusicSource } from "@/models";
 import { collectSubsonicSongChanges } from "./subsonicImport";
@@ -46,7 +46,7 @@ function fakeServer(lastModified: number) {
       return respond({
         album: { name: "Album", song: [{ id: "s1", title: "Song" }] },
       });
-    })
+    }),
   );
   return calls;
 }

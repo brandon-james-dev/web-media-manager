@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   activePlacementAt,
   appendStaticLine,
@@ -27,10 +27,7 @@ describe("parseLrc", () => {
   });
 
   it("sorts by time regardless of source order", () => {
-    expect(parseLrc("[00:20.00] B\n[00:10.00] A").map((l) => l.text)).toEqual([
-      "A",
-      "B",
-    ]);
+    expect(parseLrc("[00:20.00] B\n[00:10.00] A").map((l) => l.text)).toEqual(["A", "B"]);
   });
 
   it("expands a repeated timestamp into one placement each", () => {
@@ -41,9 +38,7 @@ describe("parseLrc", () => {
   });
 
   it("ignores lines without a timestamp", () => {
-    expect(parseLrc("plain line\n[00:05.00] timed")).toEqual([
-      { timeMs: 5_000, text: "timed" },
-    ]);
+    expect(parseLrc("plain line\n[00:05.00] timed")).toEqual([{ timeMs: 5_000, text: "timed" }]);
   });
 
   it("treats a one-digit fraction as tenths", () => {
@@ -71,7 +66,7 @@ describe("serializeLrc", () => {
       serializeLrc([
         { timeMs: 5_000, text: "b" },
         { timeMs: 1_000, text: "a" },
-      ])
+      ]),
     ).toBe("[00:01.00] a\n[00:05.00] b");
   });
 });
@@ -112,9 +107,7 @@ describe("parseTimecode", () => {
 
 describe("parseLrc empty timestamps", () => {
   it("drops a timestamp that carries no text", () => {
-    expect(
-      parseLrc("[00:01.00] one\n[00:02.00]\n[00:03.00] three")
-    ).toEqual([
+    expect(parseLrc("[00:01.00] one\n[00:02.00]\n[00:03.00] three")).toEqual([
       { timeMs: 1000, text: "one" },
       { timeMs: 3000, text: "three" },
     ]);
@@ -135,21 +128,15 @@ describe("trimPlacementsAfterInsertion", () => {
   });
 
   it("keeps every placement when lines are only appended", () => {
-    expect(
-      trimPlacementsAfterInsertion(lyrics, `${lyrics}\nfive`, lines)
-    ).toEqual(lines);
+    expect(trimPlacementsAfterInsertion(lyrics, `${lyrics}\nfive`, lines)).toEqual(lines);
   });
 
   it("keeps every placement when a line is rewritten", () => {
-    expect(
-      trimPlacementsAfterInsertion(lyrics, "one\ntwo\nTHREE\nfour", lines)
-    ).toEqual(lines);
+    expect(trimPlacementsAfterInsertion(lyrics, "one\ntwo\nTHREE\nfour", lines)).toEqual(lines);
   });
 
   it("keeps every placement when a line is deleted", () => {
-    expect(
-      trimPlacementsAfterInsertion(lyrics, "one\nthree\nfour", lines)
-    ).toEqual(lines);
+    expect(trimPlacementsAfterInsertion(lyrics, "one\nthree\nfour", lines)).toEqual(lines);
   });
 
   it("keeps every placement when the lyrics are cleared", () => {
@@ -157,21 +144,13 @@ describe("trimPlacementsAfterInsertion", () => {
   });
 
   it("drops the placements after an inserted line", () => {
-    const result = trimPlacementsAfterInsertion(
-      lyrics,
-      "one\ntwo\ninserted\nthree\nfour",
-      lines
-    );
+    const result = trimPlacementsAfterInsertion(lyrics, "one\ntwo\ninserted\nthree\nfour", lines);
 
     expect(result.map((line) => line.text)).toEqual(["one", "two"]);
   });
 
   it("keeps the placements before an insertion at the top", () => {
-    const result = trimPlacementsAfterInsertion(
-      lyrics,
-      "zero\none\ntwo\nthree\nfour",
-      lines
-    );
+    const result = trimPlacementsAfterInsertion(lyrics, "zero\none\ntwo\nthree\nfour", lines);
 
     expect(result).toEqual([]);
   });
@@ -185,11 +164,7 @@ describe("trimPlacementsAfterInsertion", () => {
       { timeMs: 4000, text: "two" },
     ];
 
-    const result = trimPlacementsAfterInsertion(
-      repeated,
-      "one\ntwo\none\ninserted\ntwo",
-      placed
-    );
+    const result = trimPlacementsAfterInsertion(repeated, "one\ntwo\none\ninserted\ntwo", placed);
 
     expect(result).toEqual([
       { timeMs: 1000, text: "one" },
@@ -206,11 +181,9 @@ describe("trimPlacementsAfterInsertion", () => {
     ];
 
     expect(
-      trimPlacementsAfterInsertion(
-        lyrics,
-        "one\ntwo\ninserted\nthree\nfour",
-        stale
-      ).map((line) => line.text)
+      trimPlacementsAfterInsertion(lyrics, "one\ntwo\ninserted\nthree\nfour", stale).map(
+        (line) => line.text,
+      ),
     ).toEqual(["one", "two"]);
   });
 
@@ -221,11 +194,9 @@ describe("trimPlacementsAfterInsertion", () => {
     ];
 
     expect(
-      trimPlacementsAfterInsertion(
-        lyrics,
-        "one\ntwo\ninserted\nthree\nfour",
-        stale
-      ).map((line) => line.text)
+      trimPlacementsAfterInsertion(lyrics, "one\ntwo\ninserted\nthree\nfour", stale).map(
+        (line) => line.text,
+      ),
     ).toEqual(["rewritten", "two"]);
   });
 
@@ -237,11 +208,9 @@ describe("trimPlacementsAfterInsertion", () => {
     ];
 
     expect(
-      trimPlacementsAfterInsertion(
-        lyrics,
-        "one\ninserted\ntwo\nthree\nfour",
-        merged
-      ).map((line) => line.text)
+      trimPlacementsAfterInsertion(lyrics, "one\ninserted\ntwo\nthree\nfour", merged).map(
+        (line) => line.text,
+      ),
     ).toEqual(["one"]);
   });
 });
@@ -287,14 +256,12 @@ describe("syncPlacementsToLyrics", () => {
   ];
 
   it("adopts the new text when a line is rewritten", () => {
-    expect(syncPlacementsToLyrics(lyrics, "one\ntwo\nTHREE\nfour", lines)).toEqual(
-      [
-        { timeMs: 1000, text: "one" },
-        { timeMs: 2000, text: "two" },
-        { timeMs: 3000, text: "THREE" },
-        { timeMs: 4000, text: "four" },
-      ]
-    );
+    expect(syncPlacementsToLyrics(lyrics, "one\ntwo\nTHREE\nfour", lines)).toEqual([
+      { timeMs: 1000, text: "one" },
+      { timeMs: 2000, text: "two" },
+      { timeMs: 3000, text: "THREE" },
+      { timeMs: 4000, text: "four" },
+    ]);
   });
 
   it("keeps the timings when a line is rewritten", () => {
@@ -304,11 +271,7 @@ describe("syncPlacementsToLyrics", () => {
   });
 
   it("drops the placements after an inserted line", () => {
-    const result = syncPlacementsToLyrics(
-      lyrics,
-      "one\ntwo\ninserted\nthree\nfour",
-      lines
-    );
+    const result = syncPlacementsToLyrics(lyrics, "one\ntwo\ninserted\nthree\nfour", lines);
 
     expect(result.map((line) => line.text)).toEqual(["one", "two"]);
   });
@@ -323,7 +286,8 @@ describe("syncPlacementsToLyrics", () => {
     expect(syncPlacementsToLyrics(lyrics, "", lines)).toEqual([]);
   });
 
-  it("keeps repeated lines on their own timings when one is deleted", () => {    const repeated = "one\ntwo\none\ntwo";
+  it("keeps repeated lines on their own timings when one is deleted", () => {
+    const repeated = "one\ntwo\none\ntwo";
     const placed = [
       { timeMs: 1000, text: "one" },
       { timeMs: 2000, text: "two" },
@@ -360,9 +324,7 @@ describe("splitTimedLyrics", () => {
     const result = splitTimedLyrics("[00:10.00] one\n[00:10.00] two");
 
     expect(result.lyrics).toBe("one\ntwo");
-    expect(parseLrc(result.syncedLyrics)).toEqual([
-      { timeMs: 10_000, text: "one\ntwo" },
-    ]);
+    expect(parseLrc(result.syncedLyrics)).toEqual([{ timeMs: 10_000, text: "one\ntwo" }]);
   });
 });
 
@@ -374,7 +336,7 @@ describe("validateSync", () => {
       validateSync(lyrics, [
         { timeMs: 1_000, text: "one" },
         { timeMs: 2_000, text: "three" },
-      ])
+      ]),
     ).toEqual([]);
   });
 
@@ -383,9 +345,9 @@ describe("validateSync", () => {
   });
 
   it("flags a line the lyrics do not contain", () => {
-    expect(
-      validateSync(lyrics, [{ timeMs: 1_000, text: "nope" }])
-    ).toEqual([{ lineIndex: 0, text: "nope", reason: "missing" }]);
+    expect(validateSync(lyrics, [{ timeMs: 1_000, text: "nope" }])).toEqual([
+      { lineIndex: 0, text: "nope", reason: "missing" },
+    ]);
   });
 
   it("flags a line that appears before an earlier one", () => {
@@ -393,7 +355,7 @@ describe("validateSync", () => {
       validateSync(lyrics, [
         { timeMs: 1_000, text: "three" },
         { timeMs: 2_000, text: "one" },
-      ])
+      ]),
     ).toEqual([{ lineIndex: 1, text: "one", reason: "out-of-order" }]);
   });
 
@@ -403,7 +365,7 @@ describe("validateSync", () => {
         { timeMs: 1_000, text: "chorus" },
         { timeMs: 2_000, text: "verse" },
         { timeMs: 3_000, text: "chorus" },
-      ])
+      ]),
     ).toEqual([]);
   });
 });
@@ -496,17 +458,13 @@ describe("placementWindow", () => {
   ];
 
   it("bounds an untimed line by the placements around it", () => {
-    const window = placementWindow(lyrics, lines, [
-      "The way you look, the way you laugh",
-    ]);
+    const window = placementWindow(lyrics, lines, ["The way you look, the way you laugh"]);
 
     expect(window).toEqual({ minMs: 164_150, maxMs: 169_180 });
   });
 
   it("refuses a time outside the window and accepts one inside", () => {
-    const window = placementWindow(lyrics, lines, [
-      "The way you look, the way you laugh",
-    ]);
+    const window = placementWindow(lyrics, lines, ["The way you look, the way you laugh"]);
 
     expect(isInsideWindow(5_000, window)).toBe(false);
     expect(isInsideWindow(210_000, window)).toBe(false);
@@ -516,9 +474,7 @@ describe("placementWindow", () => {
   });
 
   it("bounds an already-timed line by the placements either side of it", () => {
-    const window = placementWindow(lyrics, lines, [
-      "That don't do something for me",
-    ]);
+    const window = placementWindow(lyrics, lines, ["That don't do something for me"]);
 
     expect(window).toEqual({ minMs: 162_070, maxMs: 169_180 });
     expect(isInsideWindow(5_000, window)).toBe(false);

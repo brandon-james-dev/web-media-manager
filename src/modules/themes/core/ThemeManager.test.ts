@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import type { PackageFileRecord } from "@/core/ports";
 import type { InstalledTheme, ThemeStore } from "@/modules/themes/core";
 import { classicBlueDesktop } from "@/modules/themes/lib/testing/classicBlueDesktop";
@@ -30,16 +30,12 @@ function memoryStore() {
     files: [] as PackageFileRecord[],
     active: undefined as string | undefined,
   };
-  const without = (ownerId: string) =>
-    state.files.filter((file) => file.ownerId !== ownerId);
+  const without = (ownerId: string) => state.files.filter((file) => file.ownerId !== ownerId);
   const store: ThemeStore = {
     files: {
-      listFiles: async (ownerId) =>
-        state.files.filter((file) => file.ownerId === ownerId),
+      listFiles: async (ownerId) => state.files.filter((file) => file.ownerId === ownerId),
       getFile: async (ownerId, path) =>
-        state.files.find(
-          (file) => file.ownerId === ownerId && file.path === path
-        ),
+        state.files.find((file) => file.ownerId === ownerId && file.path === path),
       putFiles: async (records) => {
         state.files.push(...records);
       },
@@ -58,7 +54,7 @@ function memoryStore() {
           bytes: file.bytes,
           size: file.bytes.byteLength,
           mimeType: "",
-        }))
+        })),
       );
       themes.set(theme.id, theme);
     },
@@ -134,9 +130,7 @@ describe("ThemeManager", () => {
   });
 
   it("refuses to apply a theme that is not installed", async () => {
-    await expect(manager.applyTheme("nope")).rejects.toThrow(
-      'Theme "nope" is not installed.'
-    );
+    await expect(manager.applyTheme("nope")).rejects.toThrow('Theme "nope" is not installed.');
   });
 
   it("reviews a package without storing it", async () => {
@@ -160,9 +154,7 @@ describe("ThemeManager", () => {
   });
 
   it("returns no pending install for a package with errors", async () => {
-    const { pending, issues } = await manager.reviewTheme(
-      zip({ id: "wmm-default" })
-    );
+    const { pending, issues } = await manager.reviewTheme(zip({ id: "wmm-default" }));
     expect(pending).toBeUndefined();
     expect(issues.map((issue) => issue.code)).toEqual(["E2003"]);
   });
@@ -183,7 +175,7 @@ describe("ThemeManager", () => {
     await manager.setActiveThemeId(undefined);
     expect(await manager.getActiveThemeId()).toBeUndefined();
     await expect(manager.setActiveThemeId("nope")).rejects.toThrow(
-      'Theme "nope" is not installed.'
+      'Theme "nope" is not installed.',
     );
   });
 

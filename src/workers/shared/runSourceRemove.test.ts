@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const batchDelete = vi.fn(async () => undefined);
 const deleteSource = vi.fn(async () => undefined);
@@ -36,7 +36,7 @@ describe("runSourceRemove", () => {
     const result = await runSourceRemove(
       { sourceId: "loc1" },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     expect(result).toEqual({ cancelled: false, removed: 3 });
@@ -51,7 +51,7 @@ describe("runSourceRemove", () => {
     const result = await runSourceRemove(
       { sourceId: "loc1" },
       () => true,
-      () => {}
+      () => {},
     );
 
     expect(result.cancelled).toBe(true);
@@ -65,7 +65,7 @@ describe("runSourceRemove", () => {
     const result = await runSourceRemove(
       { sourceId: "loc1", resume: { done: 2 } },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     // The two songs before the checkpoint are already deleted, so only the

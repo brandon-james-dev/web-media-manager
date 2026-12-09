@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { MODULE_FOLDERS } from "./types";
 import { APP_MODULES, isModuleEnabled } from "./registry";
 import * as manifests from "./manifests";
@@ -40,9 +40,7 @@ function specifiersOf(source: string): string[] {
 
 /** Drops block and line comments so a doc block is not read as code. */
 function stripComments(source: string): string {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 
 describe("module boundaries", () => {
@@ -96,9 +94,7 @@ describe("module boundaries", () => {
           const [, target, rest] = match;
           if (target === id) continue;
           if (rest) {
-            violations.push(
-              `${relative(SRC, path)} -> ${specifier} (import ${target}'s index.ts)`
-            );
+            violations.push(`${relative(SRC, path)} -> ${specifier} (import ${target}'s index.ts)`);
           }
         }
       }
@@ -115,9 +111,7 @@ describe("module boundaries", () => {
       const source = readFileSync(barrel, "utf8");
       for (const specifier of specifiersOf(source)) {
         if (specifier === "./lib" || specifier.startsWith("./lib/")) {
-          violations.push(
-            `${relative(SRC, barrel)} -> ${specifier} (lib sits beneath core)`
-          );
+          violations.push(`${relative(SRC, barrel)} -> ${specifier} (lib sits beneath core)`);
         }
       }
     }
@@ -135,7 +129,7 @@ describe("module boundaries", () => {
       const source = readFileSync(facade, "utf8");
       if (wholesale.test(source)) {
         violations.push(
-          `${relative(SRC, facade)} re-exports all of lib (list the parts the UI may call)`
+          `${relative(SRC, facade)} re-exports all of lib (list the parts the UI may call)`,
         );
       }
     }
@@ -150,12 +144,10 @@ describe("module boundaries", () => {
       const facade = join(MODULES, id, "core", "index.ts");
       if (!existsSync(facade)) continue;
       const source = readFileSync(facade, "utf8");
-      const ownFiles = specifiersOf(source).filter((specifier) =>
-        specifier.startsWith("./")
-      );
+      const ownFiles = specifiersOf(source).filter((specifier) => specifier.startsWith("./"));
       if (ownFiles.length === 0) {
         violations.push(
-          `${relative(SRC, facade)} exports only from lib (add core/<method>.ts files)`
+          `${relative(SRC, facade)} exports only from lib (add core/<method>.ts files)`,
         );
       }
     }
@@ -165,8 +157,7 @@ describe("module boundaries", () => {
 
   it("keeps core method files holding code, not a lib re-export", () => {
     const violations: string[] = [];
-    const pureReExport =
-      /^\s*export\s+(?:type\s+)?\{[^}]*\}\s+from\s+"\.\.\/lib[^"]*";?\s*$/;
+    const pureReExport = /^\s*export\s+(?:type\s+)?\{[^}]*\}\s+from\s+"\.\.\/lib[^"]*";?\s*$/;
 
     for (const id of foldersOf(MODULES)) {
       const core = join(MODULES, id, "core");
@@ -180,12 +171,10 @@ describe("module boundaries", () => {
           .split(";")
           .map((part) => part.trim())
           .filter(Boolean);
-        const onlyLifts = statements.every((statement) =>
-          pureReExport.test(`${statement};`)
-        );
+        const onlyLifts = statements.every((statement) => pureReExport.test(`${statement};`));
         if (onlyLifts) {
           violations.push(
-            `${relative(SRC, path)} only re-exports lib (move the implementation here)`
+            `${relative(SRC, path)} only re-exports lib (move the implementation here)`,
           );
         }
       }
@@ -194,7 +183,7 @@ describe("module boundaries", () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
-    it("declares every folder a module owns on disk", () => {
+  it("declares every folder a module owns on disk", () => {
     const violations: string[] = [];
 
     for (const module of APP_MODULES) {
@@ -215,16 +204,14 @@ describe("module boundaries", () => {
 
   it("binds every theme command domain to a module that exists", () => {
     const violations: string[] = [];
-    const known = new Set(
-      Object.values(manifests).map((module) => module.id as string)
-    );
+    const known = new Set(Object.values(manifests).map((module) => module.id as string));
     for (const name of Object.keys(WMM_THEME_COMMANDS)) {
       const domain = name.split(".")[1];
       const owner = MODULE_BY_DOMAIN[domain];
       if (!owner) continue;
       if (!known.has(owner)) {
         violations.push(
-          `WMM_THEME_COMMANDS binds ${name}, but no ${owner}Module is exported from manifests.ts`
+          `WMM_THEME_COMMANDS binds ${name}, but no ${owner}Module is exported from manifests.ts`,
         );
       }
     }
@@ -248,7 +235,7 @@ describe("module boundaries", () => {
       const source = readFileSync(join(portDir, `${port}.ts`), "utf8");
       const names = new Set<string>();
       for (const match of source.matchAll(
-        /export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|class|interface|type|enum)\s+([A-Za-z0-9_$]+)/g
+        /export\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|class|interface|type|enum)\s+([A-Za-z0-9_$]+)/g,
       )) {
         names.add(match[1]);
       }
@@ -259,7 +246,7 @@ describe("module boundaries", () => {
     function barrelBindingsOf(source: string): string[] {
       const names: string[] = [];
       for (const match of source.matchAll(
-        /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s+["']@\/core\/ports["']/g
+        /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s+["']@\/core\/ports["']/g,
       )) {
         for (const raw of match[1].split(",")) {
           const name = raw
@@ -296,12 +283,10 @@ describe("module boundaries", () => {
     for (const port of portNames) {
       const users = importers.get(port) ?? [];
       if (users.length === 0) continue;
-      const owners = new Set(
-        users.map((user) => user.match(/^modules\/([^/]+)\//)?.[1] ?? "app")
-      );
+      const owners = new Set(users.map((user) => user.match(/^modules\/([^/]+)\//)?.[1] ?? "app"));
       if (owners.size === 1 && !owners.has("app")) {
         violations.push(
-          `core/ports/${port}.ts is used only by ${[...owners][0]} — move it to modules/${[...owners][0]}/core/ports/`
+          `core/ports/${port}.ts is used only by ${[...owners][0]} — move it to modules/${[...owners][0]}/core/ports/`,
         );
       }
     }
@@ -327,9 +312,7 @@ describe("module registry", () => {
   });
 
   it("exports every module folder from manifests.ts", () => {
-    const exported = new Set(
-      Object.values(manifests).map((module) => module.id as string)
-    );
+    const exported = new Set(Object.values(manifests).map((module) => module.id as string));
     const missing = foldersOf(MODULES).filter((id) => !exported.has(id));
     expect(missing, missing.join("\n")).toEqual([]);
   });

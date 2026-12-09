@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { ReferenceKind } from "@/modules/themes/core/componentModel";
 import type { PaletteSlot } from "@/modules/themes/core/componentModel";
 import type { IRBrush, IRColor, IRShadowLayer } from "@/modules/themes/core/ir";
@@ -22,9 +22,7 @@ function slot(name: PaletteSlot): IRColor {
   return { kind: "slot", slot: name };
 }
 
-function image(
-  overrides: Partial<ResolvedThemeImage> = {}
-): ResolvedThemeImage {
+function image(overrides: Partial<ResolvedThemeImage> = {}): ResolvedThemeImage {
   return { url: "blob:test/1", ...overrides };
 }
 
@@ -100,7 +98,7 @@ describe("serializeShadow", () => {
       },
     ];
     expect(serializeShadow(layers)).toBe(
-      "0px 2px 6px 0px #00000066, inset 0px 8px 16px -2px #00000040"
+      "0px 2px 6px 0px #00000066, inset 0px 8px 16px -2px #00000040",
     );
   });
 });
@@ -136,9 +134,7 @@ describe("serializeBrush", () => {
   };
 
   it("writes a solid brush as a background color", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "panel" }, { brushes, images })
-    ).toEqual({
+    expect(serializeBrush({ kind: "brush", id: "panel" }, { brushes, images })).toEqual({
       "background-color": "var(--card)",
       "background-image": "none",
     });
@@ -146,10 +142,7 @@ describe("serializeBrush", () => {
 
   it("writes a color brush as a background color", () => {
     expect(
-      serializeBrush(
-        { kind: "color", color: literal("#ffffff1aff") },
-        { brushes, images }
-      )
+      serializeBrush({ kind: "color", color: literal("#ffffff1aff") }, { brushes, images }),
     ).toEqual({
       "background-color": "#ffffff1aff",
       "background-image": "none",
@@ -157,18 +150,13 @@ describe("serializeBrush", () => {
   });
 
   it("writes a linear gradient with percentage stops", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "gloss" }, { brushes, images })
-    ).toEqual({
-      "background-image":
-        "linear-gradient(180deg, #5f8fe0ff 0%, #2f5fb8ff 50%, #1c3f94ff 100%)",
+    expect(serializeBrush({ kind: "brush", id: "gloss" }, { brushes, images })).toEqual({
+      "background-image": "linear-gradient(180deg, #5f8fe0ff 0%, #2f5fb8ff 50%, #1c3f94ff 100%)",
     });
   });
 
   it("stretches an image brush over its box", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "tinted" }, { brushes, images })
-    ).toEqual({
+    expect(serializeBrush({ kind: "brush", id: "tinted" }, { brushes, images })).toEqual({
       "background-image": 'url("blob:test/1")',
       "background-size": "100% 100%",
       "background-repeat": "no-repeat",
@@ -178,9 +166,7 @@ describe("serializeBrush", () => {
   });
 
   it("centers a cover image brush", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "photo" }, { brushes, images })
-    ).toEqual({
+    expect(serializeBrush({ kind: "brush", id: "photo" }, { brushes, images })).toEqual({
       "background-image": 'url("blob:test/1")',
       "background-size": "cover",
       "background-repeat": "no-repeat",
@@ -189,9 +175,7 @@ describe("serializeBrush", () => {
   });
 
   it("tiles a tile image brush", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "tile" }, { brushes, images })
-    ).toEqual({
+    expect(serializeBrush({ kind: "brush", id: "tile" }, { brushes, images })).toEqual({
       "background-image": 'url("blob:test/1")',
       "background-repeat": "repeat",
       "background-size": "auto",
@@ -199,9 +183,7 @@ describe("serializeBrush", () => {
   });
 
   it("writes a nine-slice image brush as a border image", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "frame" }, { brushes, images })
-    ).toEqual({
+    expect(serializeBrush({ kind: "brush", id: "frame" }, { brushes, images })).toEqual({
       "border-image-source": 'url("blob:test/1")',
       "border-image-slice": "12 12 12 12 fill",
       "border-image-width": "12px 12px 12px 12px",
@@ -214,20 +196,15 @@ describe("serializeBrush", () => {
   it("uses the resolver image-set when variants exist", () => {
     const set = 'image-set(url("blob:test/1") 1x, url("blob:test/2") 2x)';
     expect(
-      serializeBrush(
-        { kind: "brush", id: "photo" },
-        { brushes, images: () => image({ set }) }
-      )["background-image"]
+      serializeBrush({ kind: "brush", id: "photo" }, { brushes, images: () => image({ set }) })[
+        "background-image"
+      ],
     ).toBe(set);
   });
 
   it("degrades to no declarations when the image is unresolved", () => {
-    expect(
-      serializeBrush({ kind: "brush", id: "missing" }, { brushes, images })
-    ).toEqual({});
-    expect(
-      serializeBrush({ kind: "brush", id: "unknown" }, { brushes, images })
-    ).toEqual({});
+    expect(serializeBrush({ kind: "brush", id: "missing" }, { brushes, images })).toEqual({});
+    expect(serializeBrush({ kind: "brush", id: "unknown" }, { brushes, images })).toEqual({});
   });
 });
 
@@ -243,10 +220,10 @@ describe("serializeTextStyle", () => {
   it("writes the host family name of a font reference", () => {
     const declarations = serializeTextStyle(
       { font: { ref: ReferenceKind.Font, id: "ui" }, size: 13 },
-      { themeId: "classic-blue", fonts, shadows: {} }
+      { themeId: "classic-blue", fonts, shadows: {} },
     );
     expect(declarations["font-family"]).toBe(
-      `"${themeFontFamilyName("classic-blue", "ui")}", sans-serif`
+      `"${themeFontFamilyName("classic-blue", "ui")}", sans-serif`,
     );
     expect(declarations["font-size"]).toBe("13px");
   });
@@ -254,7 +231,7 @@ describe("serializeTextStyle", () => {
   it("writes only the generic fallback for a family without faces", () => {
     const declarations = serializeTextStyle(
       { font: { ref: ReferenceKind.Font, id: "mono" } },
-      { themeId: "classic-blue", fonts, shadows: {} }
+      { themeId: "classic-blue", fonts, shadows: {} },
     );
     expect(declarations["font-family"]).toBe("monospace");
   });
@@ -262,7 +239,7 @@ describe("serializeTextStyle", () => {
   it("truncates and clamps to a line count", () => {
     const declarations = serializeTextStyle(
       { overflow: "truncate", maxLines: 3 },
-      { themeId: "classic-blue", fonts, shadows: {} }
+      { themeId: "classic-blue", fonts, shadows: {} },
     );
     expect(declarations).toMatchObject({
       "white-space": "nowrap",
@@ -292,24 +269,21 @@ describe("serializeTextStyle", () => {
             },
           ],
         },
-      }
+      },
     );
     expect(declarations["text-shadow"]).toBe("0px 0px 6px #9ec3ff99");
   });
 
   it("ignores unknown properties", () => {
     expect(
-      serializeTextStyle(
-        { bogus: "value" },
-        { themeId: "classic-blue", fonts, shadows: {} }
-      )
+      serializeTextStyle({ bogus: "value" }, { themeId: "classic-blue", fonts, shadows: {} }),
     ).toEqual({});
   });
 
   it("never writes an author string through", () => {
     const declarations = serializeTextStyle(
       { transform: "uppercase", align: "end" },
-      { themeId: "classic-blue", fonts, shadows: {} }
+      { themeId: "classic-blue", fonts, shadows: {} },
     );
     expect(declarations["text-transform"]).toBe("uppercase");
     expect(declarations["text-align"]).toBe("end");
@@ -321,11 +295,8 @@ describe("serializeBrush without an image resolver", () => {
     const brushes: Record<string, IRBrush> = {
       frame: { type: "image", image: "chrome-frame", fit: "stretch" },
     };
-    expect(
-      serializeBrush(
-        { kind: "brush", id: "frame" },
-        { brushes, images: noImages }
-      )
-    ).toEqual({});
+    expect(serializeBrush({ kind: "brush", id: "frame" }, { brushes, images: noImages })).toEqual(
+      {},
+    );
   });
 });

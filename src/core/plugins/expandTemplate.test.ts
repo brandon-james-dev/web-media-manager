@@ -1,17 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { expandHeaders, expandTemplate } from "./expandTemplate";
 
 describe("expandTemplate", () => {
   it("substitutes a named value", () => {
-    expect(expandTemplate("Bearer {apiKey}", { apiKey: "abc" })).toBe(
-      "Bearer abc"
-    );
+    expect(expandTemplate("Bearer {apiKey}", { apiKey: "abc" })).toBe("Bearer abc");
   });
 
   it("substitutes several placeholders in one value", () => {
-    expect(
-      expandTemplate("{scheme} {token}", { scheme: "Bearer", token: "t" })
-    ).toBe("Bearer t");
+    expect(expandTemplate("{scheme} {token}", { scheme: "Bearer", token: "t" })).toBe("Bearer t");
   });
 
   it("resolves an unknown placeholder to an empty string", () => {
@@ -26,7 +22,7 @@ describe("expandTemplate", () => {
     expect(
       expandTemplate("Basic {base64:credentials}", {
         credentials: "user:pass",
-      })
+      }),
     ).toBe(`Basic ${btoa("user:pass")}`);
   });
 
@@ -34,7 +30,9 @@ describe("expandTemplate", () => {
     const encoded = expandTemplate("{base64:credentials}", {
       credentials: "üser:päss",
     });
-    expect(encoded).toBe(btoa(String.fromCharCode(0xc3, 0xbc, 0x73, 0x65, 0x72, 0x3a, 0x70, 0xc3, 0xa4, 0x73, 0x73)));
+    expect(encoded).toBe(
+      btoa(String.fromCharCode(0xc3, 0xbc, 0x73, 0x65, 0x72, 0x3a, 0x70, 0xc3, 0xa4, 0x73, 0x73)),
+    );
   });
 
   it("resolves a missing base64 value to an empty string", () => {
@@ -54,8 +52,8 @@ describe("expandHeaders", () => {
           Authorization: "Bearer {apiKey}",
           "X-Client": "web-media-manager",
         },
-        { apiKey: "abc" }
-      )
+        { apiKey: "abc" },
+      ),
     ).toEqual({
       Authorization: "Bearer abc",
       "X-Client": "web-media-manager",

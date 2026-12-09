@@ -1,15 +1,9 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
-import type {
-  PackageFileRecord,
-  PackageFileStore,
-} from "@/core/ports/packageFiles";
+import type { PackageFileRecord, PackageFileStore } from "@/core/ports/packageFiles";
 import type { VisualizerPluginStore } from "@/core/plugins/pluginStore";
-import type {
-  InstalledPlugin,
-  PluginSettingsRecord,
-} from "@/core/plugins/contracts";
+import type { InstalledPlugin, PluginSettingsRecord } from "@/core/plugins/contracts";
 import { PluginInstallError, PluginManager } from "./PluginManager";
 
 class MemoryPackageFileStore implements PackageFileStore {
@@ -19,10 +13,7 @@ class MemoryPackageFileStore implements PackageFileStore {
     return this.byOwner.get(ownerId) ?? [];
   }
 
-  async getFile(
-    ownerId: string,
-    path: string
-  ): Promise<PackageFileRecord | undefined> {
+  async getFile(ownerId: string, path: string): Promise<PackageFileRecord | undefined> {
     return this.byOwner.get(ownerId)?.find((file) => file.path === path);
   }
 
@@ -64,9 +55,7 @@ class MemoryStore implements VisualizerPluginStore {
     this.settings.delete(id);
   }
 
-  async getSettings(
-    pluginId: string
-  ): Promise<PluginSettingsRecord | undefined> {
+  async getSettings(pluginId: string): Promise<PluginSettingsRecord | undefined> {
     return this.settings.get(pluginId);
   }
 
@@ -103,7 +92,7 @@ const MANIFEST = {
 function buildZip(
   manifest: unknown = MANIFEST,
   thumbnail: Uint8Array = new Uint8Array([137, 80, 78, 71]),
-  thumbnailPath = "thumbnail.png"
+  thumbnailPath = "thumbnail.png",
 ): Uint8Array {
   return zipSync({
     "manifest.json": strToU8(JSON.stringify(manifest)),
@@ -128,9 +117,11 @@ describe("PluginManager", () => {
     expect(result.plugin.fileCount).toBe(3);
     expect(result.replaced).toBe(false);
     expect(store.plugins.get("alchemy")?.author).toBe("Studio Nine");
-    expect(
-      store.files.byOwner.get("alchemy")?.map((file) => file.path)
-    ).toEqual(["fragment.glsl", "manifest.json", "thumbnail.png"]);
+    expect(store.files.byOwner.get("alchemy")?.map((file) => file.path)).toEqual([
+      "fragment.glsl",
+      "manifest.json",
+      "thumbnail.png",
+    ]);
     expect(store.settings.get("alchemy")?.values).toEqual({
       speed: 1,
       glow: true,
@@ -141,45 +132,35 @@ describe("PluginManager", () => {
     const { manager } = createManager();
     const zip = zipSync({ "fragment.glsl": strToU8("void main() {}") });
 
-    await expect(manager.installFromZip(zip)).rejects.toBeInstanceOf(
-      PluginInstallError
-    );
+    await expect(manager.installFromZip(zip)).rejects.toBeInstanceOf(PluginInstallError);
   });
 
   it("rejects a runtime that is not implemented yet", async () => {
     const { manager } = createManager();
     const zip = zipSync({
       "manifest.json": strToU8(
-        JSON.stringify({ ...MANIFEST, runtime: "wasm", entry: "plugin.wasm" })
+        JSON.stringify({ ...MANIFEST, runtime: "wasm", entry: "plugin.wasm" }),
       ),
       "plugin.wasm": new Uint8Array([0, 97, 115, 109]),
     });
 
-    await expect(manager.installFromZip(zip)).rejects.toThrow(
-      /not available in this version/
-    );
+    await expect(manager.installFromZip(zip)).rejects.toThrow(/not available in this version/);
   });
 
   it("rejects an entry that is not in the archive", async () => {
     const { manager } = createManager();
     const zip = zipSync({
-      "manifest.json": strToU8(
-        JSON.stringify({ ...MANIFEST, entry: "missing.glsl" })
-      ),
+      "manifest.json": strToU8(JSON.stringify({ ...MANIFEST, entry: "missing.glsl" })),
     });
 
-    await expect(manager.installFromZip(zip)).rejects.toThrow(
-      /is not in the archive/
-    );
+    await expect(manager.installFromZip(zip)).rejects.toThrow(/is not in the archive/);
   });
 
   it("requires an explicit replace for an installed id", async () => {
     const { manager } = createManager();
     await manager.installFromZip(buildZip());
 
-    await expect(manager.installFromZip(buildZip())).rejects.toThrow(
-      /already installed/
-    );
+    await expect(manager.installFromZip(buildZip())).rejects.toThrow(/already installed/);
 
     const updated = await manager.installFromZip(buildZip(), {
       replace: true,
@@ -268,10 +249,10 @@ describe("PluginManager", () => {
   it("accepts an SVG thumbnail and types it as image/svg+xml", async () => {
     const { manager } = createManager();
     const svg = new TextEncoder().encode(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>',
     );
     await manager.installFromZip(
-      buildZip({ ...MANIFEST, thumbnail: "thumbnail.svg" }, svg, "thumbnail.svg")
+      buildZip({ ...MANIFEST, thumbnail: "thumbnail.svg" }, svg, "thumbnail.svg"),
     );
 
     const thumbnail = await manager.getThumbnail("alchemy");

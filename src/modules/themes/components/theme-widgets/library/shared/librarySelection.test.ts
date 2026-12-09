@@ -1,8 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  EMPTY_LIBRARY_PAGE_STATE,
-  LibrarySelectionStore,
-} from "./librarySelection";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { EMPTY_LIBRARY_PAGE_STATE, LibrarySelectionStore } from "./librarySelection";
 
 describe("LibrarySelectionStore", () => {
   it("starts every page on the shared empty state", () => {

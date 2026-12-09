@@ -1,18 +1,11 @@
-import { describe, expect, it } from "vitest";
-import {
-  normalizeKey,
-  pickNearest,
-  type Candidate,
-  type Rect,
-} from "./spatialNavigation";
+import { describe, expect, it } from "vite-plus/test";
+import { normalizeKey, pickNearest, type Candidate, type Rect } from "./spatialNavigation";
 
 function rect(left: number, top: number, width = 100, height = 40): Rect {
   return { left, top, right: left + width, bottom: top + height };
 }
 
-function candidates(
-  entries: [string, Rect][]
-): Candidate<string>[] {
+function candidates(entries: [string, Rect][]): Candidate<string>[] {
   return entries.map(([item, r]) => ({ item, rect: r }));
 }
 
@@ -111,34 +104,20 @@ describe("pickNearest", () => {
 describe("normalizeKey", () => {
   it("maps the Fire TV D-pad key codes", () => {
     expect(normalizeKey({ key: "Unidentified", keyCode: 38 })).toBe("ArrowUp");
-    expect(normalizeKey({ key: "Unidentified", keyCode: 40 })).toBe(
-      "ArrowDown"
-    );
-    expect(normalizeKey({ key: "Unidentified", keyCode: 37 })).toBe(
-      "ArrowLeft"
-    );
-    expect(normalizeKey({ key: "Unidentified", keyCode: 39 })).toBe(
-      "ArrowRight"
-    );
+    expect(normalizeKey({ key: "Unidentified", keyCode: 40 })).toBe("ArrowDown");
+    expect(normalizeKey({ key: "Unidentified", keyCode: 37 })).toBe("ArrowLeft");
+    expect(normalizeKey({ key: "Unidentified", keyCode: 39 })).toBe("ArrowRight");
   });
 
   it("maps Select and Back", () => {
     expect(normalizeKey({ key: "Unidentified", keyCode: 13 })).toBe("Enter");
-    expect(normalizeKey({ key: "Unidentified", keyCode: 4 })).toBe(
-      "BrowserBack"
-    );
+    expect(normalizeKey({ key: "Unidentified", keyCode: 4 })).toBe("BrowserBack");
   });
 
   it("maps the media keys", () => {
-    expect(normalizeKey({ key: "Unidentified", keyCode: 179 })).toBe(
-      "MediaPlayPause"
-    );
-    expect(normalizeKey({ key: "Unidentified", keyCode: 227 })).toBe(
-      "MediaRewind"
-    );
-    expect(normalizeKey({ key: "Unidentified", keyCode: 228 })).toBe(
-      "MediaFastForward"
-    );
+    expect(normalizeKey({ key: "Unidentified", keyCode: 179 })).toBe("MediaPlayPause");
+    expect(normalizeKey({ key: "Unidentified", keyCode: 227 })).toBe("MediaRewind");
+    expect(normalizeKey({ key: "Unidentified", keyCode: 228 })).toBe("MediaFastForward");
   });
 
   it("maps the legacy D-pad key names", () => {
@@ -157,24 +136,14 @@ describe("normalizeKey", () => {
   });
 
   it("falls back to `which` when keyCode is 0", () => {
-    expect(normalizeKey({ key: "Unidentified", keyCode: 0, which: 40 })).toBe(
-      "ArrowDown"
-    );
-    expect(normalizeKey({ key: "Unidentified", keyCode: 0, which: 13 })).toBe(
-      "Enter"
-    );
+    expect(normalizeKey({ key: "Unidentified", keyCode: 0, which: 40 })).toBe("ArrowDown");
+    expect(normalizeKey({ key: "Unidentified", keyCode: 0, which: 13 })).toBe("Enter");
   });
 
   it("falls back to `code` when the key name is missing", () => {
-    expect(normalizeKey({ key: "Unidentified", code: "ArrowLeft" })).toBe(
-      "ArrowLeft"
-    );
-    expect(normalizeKey({ key: "Unidentified", code: "NumpadEnter" })).toBe(
-      "Enter"
-    );
-    expect(normalizeKey({ key: "Unidentified", code: "MediaPlayPause" })).toBe(
-      "MediaPlayPause"
-    );
+    expect(normalizeKey({ key: "Unidentified", code: "ArrowLeft" })).toBe("ArrowLeft");
+    expect(normalizeKey({ key: "Unidentified", code: "NumpadEnter" })).toBe("Enter");
+    expect(normalizeKey({ key: "Unidentified", code: "MediaPlayPause" })).toBe("MediaPlayPause");
   });
 
   it("ignores an unknown `code`", () => {

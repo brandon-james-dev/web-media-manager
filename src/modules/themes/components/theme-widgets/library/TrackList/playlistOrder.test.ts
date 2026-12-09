@@ -1,9 +1,5 @@
-import { describe, expect, it } from "vitest";
-import {
-  cycleTrackSort,
-  moveIndexWithin,
-  reorderTarget,
-} from "./playlistOrder";
+import { describe, expect, it } from "vite-plus/test";
+import { cycleTrackSort, moveIndexWithin, reorderTarget } from "./playlistOrder";
 
 describe("cycleTrackSort", () => {
   it("starts a column ascending and reverses it on the next click", () => {
@@ -11,18 +7,21 @@ describe("cycleTrackSort", () => {
       column: "title",
       desc: false,
     });
-    expect(
-      cycleTrackSort({ column: "title", desc: false }, "title", false)
-    ).toEqual({ column: "title", desc: true });
-    expect(
-      cycleTrackSort({ column: "title", desc: true }, "title", false)
-    ).toEqual({ column: "title", desc: false });
+    expect(cycleTrackSort({ column: "title", desc: false }, "title", false)).toEqual({
+      column: "title",
+      desc: true,
+    });
+    expect(cycleTrackSort({ column: "title", desc: true }, "title", false)).toEqual({
+      column: "title",
+      desc: false,
+    });
   });
 
   it("starts a different column ascending", () => {
-    expect(
-      cycleTrackSort({ column: "title", desc: true }, "artist", false)
-    ).toEqual({ column: "artist", desc: false });
+    expect(cycleTrackSort({ column: "title", desc: true }, "artist", false)).toEqual({
+      column: "artist",
+      desc: false,
+    });
   });
 
   it("returns to the playlist order on the third click", () => {
@@ -34,9 +33,10 @@ describe("cycleTrackSort", () => {
   });
 
   it("starts a different column ascending in playlist order", () => {
-    expect(
-      cycleTrackSort({ column: "title", desc: true }, "artist", true)
-    ).toEqual({ column: "artist", desc: false });
+    expect(cycleTrackSort({ column: "title", desc: true }, "artist", true)).toEqual({
+      column: "artist",
+      desc: false,
+    });
   });
 });
 

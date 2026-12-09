@@ -1,12 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createModuleSpace } from "./space";
 import { getModule, listModules, registerModules } from "./registry";
 import type { AppModule } from "./types";
 
-function moduleOf(
-  id: string,
-  register: () => void | (() => void) = () => undefined
-): AppModule {
+function moduleOf(id: string, register: () => void | (() => void) = () => undefined): AppModule {
   return { id, namespace: `test.${id}`, register };
 }
 

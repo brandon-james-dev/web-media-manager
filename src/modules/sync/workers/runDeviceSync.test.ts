@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * The device sync runs inside the worker pool. This pins the two things the
@@ -35,7 +35,7 @@ describe("runDeviceSync", () => {
     const result = await runDeviceSync(
       { device, songs, playlists: [] },
       () => false,
-      (progress) => seen.push(progress)
+      (progress) => seen.push(progress),
     );
 
     expect(seen).toEqual([
@@ -89,7 +89,7 @@ describe("runDeviceSync", () => {
     const result = await runDeviceSync(
       { device, songs, playlists: [] },
       () => cancelled,
-      () => undefined
+      () => undefined,
     );
 
     expect(result).toEqual({ cancelled: true });
@@ -99,7 +99,11 @@ describe("runDeviceSync", () => {
     syncMock.mockRejectedValue(new Error("device unplugged"));
 
     await expect(
-      runDeviceSync({ device, songs, playlists: [] }, () => false, () => {})
+      runDeviceSync(
+        { device, songs, playlists: [] },
+        () => false,
+        () => {},
+      ),
     ).rejects.toThrow("device unplugged");
   });
 
@@ -116,14 +120,11 @@ describe("runDeviceSync", () => {
     await runDeviceSync(
       { device, songs, playlists: [], resume: { done: 1 } },
       () => false,
-      (progress) => seen.push(progress)
+      (progress) => seen.push(progress),
     );
 
     // The bar keeps counting from the checkpoint, not from zero.
     expect(seen.map((p) => p.index)).toEqual([2, 3]);
-    expect(seen.map((p) => p.checkpoint)).toEqual([
-      { done: 2 },
-      { done: 3 },
-    ]);
+    expect(seen.map((p) => p.checkpoint)).toEqual([{ done: 2 }, { done: 3 }]);
   });
 });

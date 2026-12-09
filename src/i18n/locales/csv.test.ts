@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { parseCsv } from "../csv";
 import { createCsvLanguageRows } from "../csvPack";
 import { getLanguagePackKeys } from "../resources";
@@ -24,20 +24,16 @@ describe("shipped language CSVs", () => {
         {
           namespace: source.namespace,
           exclude: source.namespace ? undefined : MODULE_NAMESPACES,
-        }
+        },
       ).slice(1);
       const problems: string[] = [];
 
       if (header.join(",") !== expectedHeader.join(",")) {
-        problems.push(
-          `header is "${header.join(",")}", expected "${expectedHeader.join(",")}"`
-        );
+        problems.push(`header is "${header.join(",")}", expected "${expectedHeader.join(",")}"`);
       }
 
       if (body.length !== expected.length) {
-        problems.push(
-          `has ${body.length} key row(s), the registry has ${expected.length}`
-        );
+        problems.push(`has ${body.length} key row(s), the registry has ${expected.length}`);
       }
 
       const shared = Math.min(body.length, expected.length);
@@ -47,15 +43,11 @@ describe("shipped language CSVs", () => {
         const line = index + 2;
 
         if ((actual[0] ?? "") !== wanted[0]) {
-          problems.push(
-            `row ${line}: key "${actual[0] ?? ""}" should be "${wanted[0]}"`
-          );
+          problems.push(`row ${line}: key "${actual[0] ?? ""}" should be "${wanted[0]}"`);
         }
       }
 
-      expect(problems, `${source.file} is out of sync. ${SYNC_HINT}`).toEqual(
-        []
-      );
+      expect(problems, `${source.file} is out of sync. ${SYNC_HINT}`).toEqual([]);
     });
   }
 
@@ -70,8 +62,8 @@ describe("shipped language CSVs", () => {
         getLanguagePackKeys(source.language, source.namespace).filter(
           (key) =>
             source.namespace !== undefined ||
-            !MODULE_NAMESPACES.includes(key.slice(0, key.indexOf(".")))
-        )
+            !MODULE_NAMESPACES.includes(key.slice(0, key.indexOf("."))),
+        ),
       );
     }
   });

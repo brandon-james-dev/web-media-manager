@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { IJobRunner, Job } from "@/core/jobs";
 import { BackgroundService } from "./BackgroundService";
 

@@ -1,9 +1,5 @@
-import { describe, expect, it } from "vitest";
-import {
-  THEME_CRASH_STORAGE_KEY,
-  THEME_CRASH_WINDOW_MS,
-  ThemeCrashGuard,
-} from "./themeCrashGuard";
+import { describe, expect, it } from "vite-plus/test";
+import { THEME_CRASH_STORAGE_KEY, THEME_CRASH_WINDOW_MS, ThemeCrashGuard } from "./themeCrashGuard";
 import type { ThemeCrashStorage } from "./themeCrashGuard";
 
 function memoryStorage(): ThemeCrashStorage {

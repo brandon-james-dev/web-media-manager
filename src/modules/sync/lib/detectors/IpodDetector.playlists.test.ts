@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * Reproduction: the playlist list renders two rows with one React key.
@@ -17,7 +17,13 @@ const { fakeItdb } = vi.hoisted(() => {
     playlists: [
       { playlistId: MASTER_ID, name: "userのiPod", isMaster: true, mhsdIndex: 3, items: [] },
       { playlistId: MASTER_ID, name: "userのiPod", isMaster: false, mhsdIndex: 2, items: [] },
-      { playlistId: 9538908032300741763n, name: "Audiobooks", isMaster: false, mhsdIndex: 5, items: [] },
+      {
+        playlistId: 9538908032300741763n,
+        name: "Audiobooks",
+        isMaster: false,
+        mhsdIndex: 5,
+        items: [],
+      },
       // A master playlist with no name at all: the label must not read
       // "undefined (Master)".
       { playlistId: 42n, name: undefined, isMaster: true, mhsdIndex: 3, items: [] },

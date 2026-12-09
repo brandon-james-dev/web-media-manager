@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { isPluginMetadataProvider } from "@/core/plugins";
 import itunes from "../../../../../examples/metadata/itunes/manifest.json";
 import { validatePluginManifest } from "./validateManifest";
@@ -28,9 +28,7 @@ const lyricsManifest = {
 };
 
 function codes(result: ReturnType<typeof validatePluginManifest>): string[] {
-  return result.issues
-    .filter((issue) => issue.severity === "error")
-    .map((issue) => issue.code);
+  return result.issues.filter((issue) => issue.severity === "error").map((issue) => issue.code);
 }
 
 describe("validatePluginManifest", () => {
@@ -43,15 +41,10 @@ describe("validatePluginManifest", () => {
   });
 
   it("still requires a runtime and entry for visualizer plugins", () => {
-    const result = validatePluginManifest(
-      { id: "aurora", name: "Aurora", version: "1.0.0" },
-      []
-    );
+    const result = validatePluginManifest({ id: "aurora", name: "Aurora", version: "1.0.0" }, []);
 
     expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(
-      expect.arrayContaining(["runtime-unknown", "entry-missing"])
-    );
+    expect(codes(result)).toEqual(expect.arrayContaining(["runtime-unknown", "entry-missing"]));
   });
 
   it("accepts a lyrics manifest without a runtime or entry", () => {
@@ -67,7 +60,7 @@ describe("validatePluginManifest", () => {
   it("requires a provider for a lyrics plugin", () => {
     const result = validatePluginManifest(
       { id: "example", name: "Example", version: "1.0.0", kind: "lyrics" },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -86,7 +79,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -105,7 +98,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -124,7 +117,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -132,10 +125,9 @@ describe("validatePluginManifest", () => {
   });
 
   it("rejects an unknown plugin kind", () => {
-    const result = validatePluginManifest(
-      { ...visualizerManifest, kind: "widget" },
-      ["shader.frag"]
-    );
+    const result = validatePluginManifest({ ...visualizerManifest, kind: "widget" }, [
+      "shader.frag",
+    ]);
 
     expect(result.valid).toBe(false);
     expect(codes(result)).toContain("kind-invalid");
@@ -165,7 +157,7 @@ describe("validatePluginManifest", () => {
           stream: { url: "{baseUrl}/{path}" },
         },
       },
-      []
+      [],
     );
 
     expect(codes(result)).toEqual([]);
@@ -192,7 +184,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -215,7 +207,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -239,7 +231,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(true);
@@ -258,7 +250,7 @@ describe("validatePluginManifest", () => {
         version: "1.0.0",
         kind: "metadata",
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -281,7 +273,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -304,7 +296,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -337,20 +329,16 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(true);
     const provider = result.manifest?.provider;
     expect(
-      provider && isPluginMetadataProvider(provider)
-        ? provider.search.query
-        : undefined
+      provider && isPluginMetadataProvider(provider) ? provider.search.query : undefined,
     ).toEqual({ type: "track" });
     expect(
-      provider && isPluginMetadataProvider(provider)
-        ? provider.auth?.tokenPath
-        : undefined
+      provider && isPluginMetadataProvider(provider) ? provider.auth?.tokenPath : undefined,
     ).toBe("access_token");
   });
 
@@ -377,15 +365,13 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(true);
     const provider = result.manifest?.provider;
     expect(
-      provider && isPluginMetadataProvider(provider)
-        ? provider.search.detail
-        : undefined
+      provider && isPluginMetadataProvider(provider) ? provider.search.detail : undefined,
     ).toEqual({
       url: "https://api.spotify.com/v1/artists/{artists.0.id}",
       fields: { genre: "genres.0" },
@@ -413,7 +399,7 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -438,7 +424,7 @@ describe("validatePluginManifest", () => {
           auth: { url: "https://accounts.spotify.com/api/token" },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
@@ -466,21 +452,18 @@ describe("validatePluginManifest", () => {
           },
         },
       },
-      []
+      [],
     );
 
     expect(result.valid).toBe(false);
     expect(codes(result)).toContain("provider-invalid");
   });
 
-  it.each([["itunes", itunes]])(
-    "accepts the shipped %s metadata example",
-    (_name, manifest) => {
-      const result = validatePluginManifest(manifest, []);
+  it.each([["itunes", itunes]])("accepts the shipped %s metadata example", (_name, manifest) => {
+    const result = validatePluginManifest(manifest, []);
 
-      expect(result.issues.filter((i) => i.severity === "error")).toEqual([]);
-      expect(result.valid).toBe(true);
-      expect(result.manifest?.kind).toBe("metadata");
-    }
-  );
+    expect(result.issues.filter((i) => i.severity === "error")).toEqual([]);
+    expect(result.valid).toBe(true);
+    expect(result.manifest?.kind).toBe("metadata");
+  });
 });

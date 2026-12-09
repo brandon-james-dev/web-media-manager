@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { ThemeTokens } from "@/modules/themes/lib/runtime/buildThemeTokens";
 import { ThemeTokenApplier } from "@/modules/themes/lib/runtime/browser/applyThemeTokens";
 
@@ -17,10 +17,7 @@ function fakeRoot(): { root: HTMLElement; values: Map<string, string> } {
   return { root, values };
 }
 
-function tokens(
-  variables: Record<string, string>,
-  fontFamily?: string
-): ThemeTokens {
+function tokens(variables: Record<string, string>, fontFamily?: string): ThemeTokens {
   return {
     scheme: "dark",
     variables,
@@ -42,9 +39,7 @@ describe("ThemeTokenApplier", () => {
   it("removes the variables the previous scheme set", () => {
     const { root, values } = fakeRoot();
     const applier = new ThemeTokenApplier(root);
-    applier.apply(
-      tokens({ "--background": "#0b1a3aff", "--wmm-selection": "#3d7bea40" })
-    );
+    applier.apply(tokens({ "--background": "#0b1a3aff", "--wmm-selection": "#3d7bea40" }));
 
     applier.apply(tokens({ "--background": "#ffffffff" }));
 

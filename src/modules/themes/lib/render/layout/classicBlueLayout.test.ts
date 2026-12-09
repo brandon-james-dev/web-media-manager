@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, ThemeIR } from "@/modules/themes/core/ir";
 import { validateThemePackage } from "@/modules/themes/core/pipeline";
 import { classicBlueDesktop } from "@/modules/themes/lib/testing/classicBlueDesktop";
@@ -24,9 +24,7 @@ function classicBlueLayout(): IRNode {
     "layouts/desktop.xml": strToU8(classicBlueDesktop),
   });
   const result = validateThemePackage(input);
-  expect(result.issues.filter((issue) => issue.severity === "error")).toEqual(
-    []
-  );
+  expect(result.issues.filter((issue) => issue.severity === "error")).toEqual([]);
   const layout = (result.ir as ThemeIR).layouts.desktop;
   expect(layout).toBeDefined();
   return layout as IRNode;

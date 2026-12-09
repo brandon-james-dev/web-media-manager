@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const removeTracks = vi.fn(
   async (
     _device: unknown,
     _ids: number[],
-    _onProgress?: (completed: number, total: number) => void
-  ): Promise<void> => {}
+    _onProgress?: (completed: number, total: number) => void,
+  ): Promise<void> => {},
 );
 
 vi.mock("@/modules/sync/core/SyncService", () => ({
@@ -31,14 +31,10 @@ describe("runDeviceRemove", () => {
 
   it("reports one event per track", async () => {
     removeTracks.mockImplementation(
-      async (
-      _device: unknown,
-      _ids: number[],
-      onProgress?: (c: number, t: number) => void
-    ) => {
+      async (_device: unknown, _ids: number[], onProgress?: (c: number, t: number) => void) => {
         onProgress?.(1, 2);
         onProgress?.(2, 2);
-      }
+      },
     );
 
     const events: any[] = [];
@@ -46,7 +42,7 @@ describe("runDeviceRemove", () => {
     const result = await runDeviceRemove(
       { device, trackIds: [10, 11] },
       () => false,
-      (progress) => events.push(progress)
+      (progress) => events.push(progress),
     );
 
     expect(result).toEqual({ cancelled: false, removed: 2 });
@@ -59,21 +55,17 @@ describe("runDeviceRemove", () => {
     let cancelled = false;
 
     removeTracks.mockImplementation(
-      async (
-      _device: unknown,
-      _ids: number[],
-      onProgress?: (c: number, t: number) => void
-    ) => {
+      async (_device: unknown, _ids: number[], onProgress?: (c: number, t: number) => void) => {
         onProgress?.(1, 2);
         cancelled = true;
         onProgress?.(2, 2);
-      }
+      },
     );
 
     const result = await runDeviceRemove(
       { device, trackIds: [10, 11] },
       () => cancelled,
-      () => {}
+      () => {},
     );
 
     expect(result.cancelled).toBe(true);

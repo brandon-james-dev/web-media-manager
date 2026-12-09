@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { parseThemeXml, XML_LIMITS } from "@/modules/themes/core/parser";
 import type { ParseOptions } from "@/modules/themes/core/parser";
 import { DESKTOP_SONGS_FILE, desktopSongs } from "@/modules/themes/lib/testing/desktopSongs";
@@ -55,9 +55,7 @@ describe("parseThemeXml", () => {
       "/Layout/Shell/DockPanel/Panel[3]",
       "/Layout/Shell/DockPanel/PageHost",
     ]);
-    expect(sidebarButton.path).toBe(
-      "/Layout/Shell/DockPanel/Panel[1]/Grid/Stack[2]/Button[4]"
-    );
+    expect(sidebarButton.path).toBe("/Layout/Shell/DockPanel/Panel[1]/Grid/Stack[2]/Button[4]");
     expect(sidebarButton.attributes.commandParameter.value).toBe("sidebar");
   });
 
@@ -73,7 +71,7 @@ describe("parseThemeXml", () => {
   it("positions an element whose name ends a line", () => {
     const { root } = parseThemeXml(
       layout('<Shell>\n  <PageHost\n    dock="fill" /></Shell>'),
-      options
+      options,
     );
 
     expect(root!.children[0].children[0]).toMatchObject({ line: 2, column: 3 });
@@ -82,7 +80,7 @@ describe("parseThemeXml", () => {
   it("keeps namespaced attributes and drops namespace declarations", () => {
     const { root } = parseThemeXml(
       layout('<Shell v:x="1" />', 'xmlns:v="urn:wmm:theme:1.2" spec="1.0"'),
-      options
+      options,
     );
     const shell = root!.children[0];
 
@@ -112,18 +110,12 @@ describe("parseThemeXml", () => {
 
   it("rejects DOCTYPE, processing instructions and non-UTF-8 encodings", () => {
     expect(codes(`<!DOCTYPE Layout>${layout("")}`)).toContain("E3002");
-    expect(codes(`<?xml-stylesheet href="a"?>${layout("")}`)).toContain(
-      "E3003"
-    );
-    expect(
-      codes(`<?xml version="1.0" encoding="ISO-8859-1"?>${layout("")}`)
-    ).toContain("E3004");
+    expect(codes(`<?xml-stylesheet href="a"?>${layout("")}`)).toContain("E3003");
+    expect(codes(`<?xml version="1.0" encoding="ISO-8859-1"?>${layout("")}`)).toContain("E3004");
   });
 
   it("enforces depth, element count and attribute length caps", () => {
-    const deep =
-      "<Stack>".repeat(XML_LIMITS.maxDepth) +
-      "</Stack>".repeat(XML_LIMITS.maxDepth);
+    const deep = "<Stack>".repeat(XML_LIMITS.maxDepth) + "</Stack>".repeat(XML_LIMITS.maxDepth);
     const many = "<Stack />".repeat(XML_LIMITS.maxElements);
     const long = `<Shell a="${"x".repeat(XML_LIMITS.maxAttributeLength + 1)}" />`;
 
@@ -146,8 +138,6 @@ describe("parseThemeXml", () => {
     const missing = parseThemeXml(layout("", ""), options).issues;
 
     expect(codes(layout("", 'spec="1.1"'))).toEqual(["E3010"]);
-    expect(missing).toMatchObject([
-      { code: "E3010", path: "/Layout/@spec", line: 1, column: 1 },
-    ]);
+    expect(missing).toMatchObject([{ code: "E3010", path: "/Layout/@spec", line: 1, column: 1 }]);
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, IRValue } from "@/modules/themes/core/ir";
 import {
   commonStyle,
@@ -9,10 +9,7 @@ import {
   stackStyle,
 } from "./layoutStyle";
 
-function node(
-  element: string,
-  attributes: Record<string, IRValue> = {}
-): IRNode {
+function node(element: string, attributes: Record<string, IRValue> = {}): IRNode {
   return { element, attributes, children: [] };
 }
 
@@ -31,7 +28,7 @@ describe("stackStyle", () => {
         gap: 4,
         align: "center",
         justify: "spaceBetween",
-      })
+      }),
     );
     expect(style.flexDirection).toBe("row");
     expect(style.gap).toBe("4px");
@@ -41,20 +38,15 @@ describe("stackStyle", () => {
 
   it("scrolls on the main axis only", () => {
     expect(
-      stackStyle(
-        node("Stack", { orientation: "horizontal", overflow: "scroll" })
-      ).overflowX
+      stackStyle(node("Stack", { orientation: "horizontal", overflow: "scroll" })).overflowX,
     ).toBe("auto");
-    expect(stackStyle(node("Stack", { overflow: "scroll" })).overflowY).toBe(
-      "auto"
-    );
+    expect(stackStyle(node("Stack", { overflow: "scroll" })).overflowY).toBe("auto");
   });
 
   it("wraps only when horizontal", () => {
-    expect(
-      stackStyle(node("Stack", { orientation: "horizontal", wrap: true }))
-        .flexWrap
-    ).toBe("wrap");
+    expect(stackStyle(node("Stack", { orientation: "horizontal", wrap: true })).flexWrap).toBe(
+      "wrap",
+    );
     expect(stackStyle(node("Stack", { wrap: true })).flexWrap).toBeUndefined();
   });
 });
@@ -99,11 +91,9 @@ describe("gridStyle", () => {
         rows: [{ type: "auto" }, { type: "star", share: 1 }],
         columnGap: 4,
         rowGap: 8,
-      })
+      }),
     );
-    expect(style.gridTemplateColumns).toBe(
-      "220px minmax(0,1fr) minmax(0,2fr) auto"
-    );
+    expect(style.gridTemplateColumns).toBe("220px minmax(0,1fr) minmax(0,2fr) auto");
     expect(style.gridTemplateRows).toBe("auto minmax(0,1fr)");
     expect(style.columnGap).toBe("4px");
     expect(style.rowGap).toBe("8px");
@@ -118,9 +108,7 @@ describe("gridStyle", () => {
 
 describe("gridItemStyle", () => {
   it("places the child in a one-based cell with its spans", () => {
-    expect(
-      gridItemStyle(node("LibraryBrowser", { row: 0, column: 1, rowSpan: 2 }))
-    ).toEqual({
+    expect(gridItemStyle(node("LibraryBrowser", { row: 0, column: 1, rowSpan: 2 }))).toEqual({
       gridRow: "1 / span 2",
       gridColumn: "2 / span 1",
       position: "relative",
@@ -144,17 +132,16 @@ describe("gridItemStyle", () => {
   });
 
   it("maps hAlign and vAlign to self alignment in the cell", () => {
-    expect(
-      gridItemStyle(node("Panel", { hAlign: "end", vAlign: "center" }))
-    ).toMatchObject({ justifySelf: "flex-end", alignSelf: "center" });
+    expect(gridItemStyle(node("Panel", { hAlign: "end", vAlign: "center" }))).toMatchObject({
+      justifySelf: "flex-end",
+      alignSelf: "center",
+    });
   });
 });
 
 describe("commonStyle", () => {
   it("maps lengths to pixels and leaves auto unset", () => {
-    const style = commonStyle(
-      node("Panel", { width: 220, height: "auto", minHeight: 56 })
-    );
+    const style = commonStyle(node("Panel", { width: 220, height: "auto", minHeight: 56 }));
     expect(style.width).toBe("220px");
     expect(style.height).toBeUndefined();
     expect(style.minHeight).toBe("56px");

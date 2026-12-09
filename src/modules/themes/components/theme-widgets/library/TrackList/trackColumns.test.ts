@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { Song } from "@/models";
 import {
   clampWidth,
@@ -35,22 +35,12 @@ describe("parseColumns", () => {
   });
 
   it("drops a repeated column after its first place", () => {
-    expect(parseColumns("title artist title", "table")).toEqual([
-      "title",
-      "artist",
-    ]);
+    expect(parseColumns("title artist title", "table")).toEqual(["title", "artist"]);
   });
 
   it("drops album for the album-grouped variant", () => {
-    expect(parseColumns("track album title", "albums")).toEqual([
-      "track",
-      "title",
-    ]);
-    expect(parseColumns("track album title", "table")).toEqual([
-      "track",
-      "album",
-      "title",
-    ]);
+    expect(parseColumns("track album title", "albums")).toEqual(["track", "title"]);
+    expect(parseColumns("track album title", "table")).toEqual(["track", "album", "title"]);
   });
 });
 
@@ -63,9 +53,10 @@ describe("resolveAlbumsLayout", () => {
   });
 
   it("drops the album column from the grouped form", () => {
-    expect(
-      resolveAlbumsLayout("albums", "album", ["track", "album", "title"])
-    ).toEqual({ grouped: true, columns: ["track", "title"] });
+    expect(resolveAlbumsLayout("albums", "album", ["track", "album", "title"])).toEqual({
+      grouped: true,
+      columns: ["track", "title"],
+    });
   });
 
   it("flattens the albums variant and puts album first for another sort", () => {
@@ -76,9 +67,10 @@ describe("resolveAlbumsLayout", () => {
   });
 
   it("keeps a listed album column where it is in the flat form", () => {
-    expect(
-      resolveAlbumsLayout("albums", "title", ["track", "album", "title"])
-    ).toEqual({ grouped: false, columns: ["track", "album", "title"] });
+    expect(resolveAlbumsLayout("albums", "title", ["track", "album", "title"])).toEqual({
+      grouped: false,
+      columns: ["track", "album", "title"],
+    });
   });
 
   it("leaves the table variant alone", () => {
@@ -101,34 +93,28 @@ describe("clampWidth", () => {
 describe("reconcileColumnOrder", () => {
   it("drops stored columns the layout no longer lists", () => {
     expect(
-      reconcileColumnOrder(
-        ["duration", "gone", "title"],
-        ["track", "title", "duration"]
-      )
+      reconcileColumnOrder(["duration", "gone", "title"], ["track", "title", "duration"]),
     ).toEqual(["duration", "title", "track"]);
   });
 
   it("appends layout columns the order is missing, in layout order", () => {
-    expect(
-      reconcileColumnOrder(["duration"], ["track", "title", "duration"])
-    ).toEqual(["duration", "track", "title"]);
+    expect(reconcileColumnOrder(["duration"], ["track", "title", "duration"])).toEqual([
+      "duration",
+      "track",
+      "title",
+    ]);
   });
 
   it("returns the layout order for an empty or unknown order", () => {
-    expect(reconcileColumnOrder([], ["track", "title"])).toEqual([
-      "track",
-      "title",
-    ]);
-    expect(reconcileColumnOrder(["nope"], ["track", "title"])).toEqual([
-      "track",
-      "title",
-    ]);
+    expect(reconcileColumnOrder([], ["track", "title"])).toEqual(["track", "title"]);
+    expect(reconcileColumnOrder(["nope"], ["track", "title"])).toEqual(["track", "title"]);
   });
 
   it("keeps the first place of a repeated column", () => {
-    expect(
-      reconcileColumnOrder(["title", "title"], ["track", "title"])
-    ).toEqual(["title", "track"]);
+    expect(reconcileColumnOrder(["title", "title"], ["track", "title"])).toEqual([
+      "title",
+      "track",
+    ]);
   });
 });
 
@@ -136,35 +122,19 @@ describe("moveColumn", () => {
   const order = ["track", "title", "duration"] as const;
 
   it("moves a column to the end edge of a later column", () => {
-    expect(moveColumn(order, "track", "duration")).toEqual([
-      "title",
-      "track",
-      "duration",
-    ]);
+    expect(moveColumn(order, "track", "duration")).toEqual(["title", "track", "duration"]);
   });
 
   it("moves a column to the start edge of an earlier column", () => {
-    expect(moveColumn(order, "duration", "track")).toEqual([
-      "duration",
-      "track",
-      "title",
-    ]);
+    expect(moveColumn(order, "duration", "track")).toEqual(["duration", "track", "title"]);
   });
 
   it("does nothing when the column moves onto itself", () => {
-    expect(moveColumn(order, "title", "title")).toEqual([
-      "track",
-      "title",
-      "duration",
-    ]);
+    expect(moveColumn(order, "title", "title")).toEqual(["track", "title", "duration"]);
   });
 
   it("does nothing when the target is not in the order", () => {
-    expect(moveColumn(order, "title", "album")).toEqual([
-      "track",
-      "title",
-      "duration",
-    ]);
+    expect(moveColumn(order, "title", "album")).toEqual(["track", "title", "duration"]);
   });
 });
 
@@ -230,7 +200,7 @@ describe("groupByAlbum", () => {
       ],
       undefined,
       false,
-      labels
+      labels,
     );
     expect(groups.map((group) => group.albumArtist)).toEqual(["ABBA", "Queen"]);
   });
@@ -279,7 +249,7 @@ describe("flattenGroups", () => {
       ],
       undefined,
       false,
-      labels
+      labels,
     );
     expect(flattenGroups(groups)).toEqual(["2", "1"]);
   });

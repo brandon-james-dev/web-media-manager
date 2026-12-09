@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   alphabetForLocale,
   buildAlphabet,
@@ -46,11 +46,7 @@ describe("alphabetForLocale", () => {
 
 describe("buildAlphabet", () => {
   it("lists only the letters the data uses, # first", () => {
-    expect(buildAlphabet(["Beck", "9 Lives", "Abba", "Adele"])).toEqual([
-      "#",
-      "A",
-      "B",
-    ]);
+    expect(buildAlphabet(["Beck", "9 Lives", "Abba", "Adele"])).toEqual(["#", "A", "B"]);
   });
 
   it("orders by the locale collator", () => {

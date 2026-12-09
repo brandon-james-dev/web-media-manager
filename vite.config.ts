@@ -74,8 +74,7 @@ function PWA(base: string) {
         // fresh data wins online, fall back to cache offline.
         {
           urlPattern: ({ url }) =>
-            url.pathname.startsWith("/subsonic") ||
-            url.pathname.includes("/art/"),
+            url.pathname.startsWith("/subsonic") || url.pathname.includes("/art/"),
           handler: "NetworkFirst",
           options: {
             cacheName: "media-art",
@@ -93,6 +92,9 @@ export default defineConfig(({ mode }) => {
   const base = mode === "github-pages" ? "/web-media-manager/" : "/";
 
   return {
+    staged: {
+      "*": "vp check --fix",
+    },
     base,
 
     define: {
@@ -110,13 +112,10 @@ export default defineConfig(({ mode }) => {
           // externalized for browser compatibility. Those are never called
           // in-browser (the browser uses createBrowserFs / the wasm wrapper),
           // so the per-module externalization notice is expected noise.
-          const msg =
-            typeof warning.message === "string" ? warning.message : "";
+          const msg = typeof warning.message === "string" ? warning.message : "";
           if (
             msg.includes("externalized for browser compatibility") &&
-            /node:|itunesdb-ts|taglib-wasm|sharp|detect-libc/.test(
-              warning.id ?? msg
-            )
+            /node:|itunesdb-ts|taglib-wasm|sharp|detect-libc/.test(warning.id ?? msg)
           ) {
             return;
           }

@@ -1,11 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, IRValue } from "@/modules/themes/core/ir";
 import { planDock, planDockTree } from "./planDock";
 
-function node(
-  element: string,
-  attributes: Record<string, IRValue> = {}
-): IRNode {
+function node(element: string, attributes: Record<string, IRValue> = {}): IRNode {
   return { element, attributes, children: [] };
 }
 
@@ -15,36 +12,18 @@ function docked(dock: string): IRNode {
 
 describe("planDock", () => {
   it("keeps document order and marks the fill child", () => {
-    const children = [
-      docked("top"),
-      docked("bottom"),
-      docked("start"),
-      docked("fill"),
-    ];
-    expect(planDock(children).map((slot) => slot.edge)).toEqual([
-      "top",
-      "bottom",
-      "start",
-      "fill",
-    ]);
+    const children = [docked("top"), docked("bottom"), docked("start"), docked("fill")];
+    expect(planDock(children).map((slot) => slot.edge)).toEqual(["top", "bottom", "start", "fill"]);
   });
 
   it("fills with the first child marked fill", () => {
     const children = [docked("fill"), docked("top"), docked("start")];
-    expect(planDock(children).map((slot) => slot.edge)).toEqual([
-      "fill",
-      "top",
-      "start",
-    ]);
+    expect(planDock(children).map((slot) => slot.edge)).toEqual(["fill", "top", "start"]);
   });
 
   it("fills with the last child when none is marked", () => {
     const children = [docked("top"), docked("start"), node("TrackList")];
-    expect(planDock(children).map((slot) => slot.edge)).toEqual([
-      "top",
-      "start",
-      "fill",
-    ]);
+    expect(planDock(children).map((slot) => slot.edge)).toEqual(["top", "start", "fill"]);
   });
 
   it("docks a child without the attribute to the top", () => {
@@ -74,12 +53,7 @@ describe("planDockTree", () => {
     expect(tree.node?.element).toBe("PageHost");
   });
   it("nests the docked children in document order", () => {
-    const children = [
-      docked("top"),
-      docked("bottom"),
-      docked("start"),
-      docked("fill"),
-    ];
+    const children = [docked("top"), docked("bottom"), docked("start"), docked("fill")];
     const tree = planDockTree(children);
     expect(tree.kind).toBe("dock");
     if (tree.kind !== "dock") return;

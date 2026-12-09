@@ -1,12 +1,7 @@
-import { describe, expect, it } from "vitest";
-import {
-  localSourceFolders,
-  localSourceName,
-  resolveLocalSongFolder,
-} from "./sources";
+import { describe, expect, it } from "vite-plus/test";
+import { localSourceFolders, localSourceName, resolveLocalSongFolder } from "./sources";
 
-const dir = (name: string) =>
-  ({ name }) as unknown as FileSystemDirectoryHandle;
+const dir = (name: string) => ({ name }) as unknown as FileSystemDirectoryHandle;
 
 describe("local source folders", () => {
   const a = dir("A");

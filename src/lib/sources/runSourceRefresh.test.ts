@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { runSourceRefresh } from "./runSourceRefresh";
 
 /**
@@ -49,7 +49,7 @@ describe("runSourceRefresh", () => {
     expect(ran).toBe(false);
     expect(refresh).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('"zune-8" is still marked as syncing')
+      expect.stringContaining('"zune-8" is still marked as syncing'),
     );
   });
 

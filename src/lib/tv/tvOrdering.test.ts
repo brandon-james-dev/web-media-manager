@@ -1,9 +1,5 @@
-import { describe, expect, it } from "vitest";
-import {
-  buildRecencyMap,
-  mostRecentPlay,
-  orderCollections,
-} from "./tvOrdering";
+import { describe, expect, it } from "vite-plus/test";
+import { buildRecencyMap, mostRecentPlay, orderCollections } from "./tvOrdering";
 import type { PlayHistoryEntry } from "@/models";
 
 function entry(songId: string, playedAt: number): PlayHistoryEntry {
@@ -55,11 +51,7 @@ describe("orderCollections", () => {
   });
 
   it("sorts by most recent play once there is history", () => {
-    const recency = buildRecencyMap([
-      entry("a", 100),
-      entry("c", 300),
-      entry("b", 200),
-    ]);
+    const recency = buildRecencyMap([entry("a", 100), entry("c", 300), entry("b", 200)]);
     const ordered = orderCollections(items, songIdsOf, nameOf, recency);
     expect(ordered.map(nameOf)).toEqual(["Charlie", "Bravo", "Alpha"]);
   });

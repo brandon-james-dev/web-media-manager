@@ -1,16 +1,15 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { registerWorkerStrategies } from "@/core/jobs";
 import { offlineModule } from "@/modules/offline/module";
 import { syncModule } from "@/modules/sync/module";
 
-const { enqueue, takeInterruptedJobs, forgetJob, getSources, sync } =
-  vi.hoisted(() => ({
-    enqueue: vi.fn(() => "job-id"),
-    takeInterruptedJobs: vi.fn(async () => [] as any[]),
-    forgetJob: vi.fn(),
-    getSources: vi.fn(async () => [] as any[]),
-    sync: vi.fn(async () => "handle"),
-  }));
+const { enqueue, takeInterruptedJobs, forgetJob, getSources, sync } = vi.hoisted(() => ({
+  enqueue: vi.fn(() => "job-id"),
+  takeInterruptedJobs: vi.fn(async () => [] as any[]),
+  forgetJob: vi.fn(),
+  getSources: vi.fn(async () => [] as any[]),
+  sync: vi.fn(async () => "handle"),
+}));
 
 vi.mock("./BackgroundService", () => ({ backgroundService: { enqueue } }));
 
@@ -100,7 +99,7 @@ describe("resumeInterruptedJobs", () => {
         type: "Device Sync",
         payload: expect.objectContaining({ resume: { done: 4 } }),
       }),
-      "sync-1"
+      "sync-1",
     );
     expect(enqueue).toHaveBeenNthCalledWith(
       4,
@@ -108,7 +107,7 @@ describe("resumeInterruptedJobs", () => {
         type: "Offline Download",
         payload: expect.objectContaining({ resume: { done: 7 } }),
       }),
-      "offline-1"
+      "offline-1",
     );
   });
 
@@ -135,7 +134,7 @@ describe("resumeInterruptedJobs", () => {
           musicSourceConfig: expect.anything(),
         }),
       }),
-      "import-1"
+      "import-1",
     );
     expect(restored).toEqual(new Set(["loc1"]));
     expect(forgetJob).not.toHaveBeenCalled();

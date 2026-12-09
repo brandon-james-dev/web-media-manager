@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { isHostedShell, isTvOverride, isTvUserAgent } from "./detectTv";
 
 const FIRE_TV =
@@ -115,8 +115,7 @@ describe("isHostedShell", () => {
   it("detects the Amazon Web App Tester user agent", () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("navigator", {
-      userAgent:
-        "Mozilla/5.0 (Linux; Android 9; AFTMM) AppleWebKit/537.36 AmazonWebAppTester/1.0",
+      userAgent: "Mozilla/5.0 (Linux; Android 9; AFTMM) AppleWebKit/537.36 AmazonWebAppTester/1.0",
     });
     expect(isHostedShell()).toBe(true);
   });

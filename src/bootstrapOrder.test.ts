@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 const APP = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
 
@@ -17,18 +17,12 @@ function callIndex(name: string): number {
  */
 describe("app bootstrap order", () => {
   it("registers module tables before the store provider is wired", () => {
-    expect(callIndex("registerAppModules")).toBeLessThan(
-      callIndex("registerPlatformBindings")
-    );
+    expect(callIndex("registerAppModules")).toBeLessThan(callIndex("registerPlatformBindings"));
   });
 
   it("registers module tables before the first store access", () => {
     const register = callIndex("registerAppModules");
-    for (const access of [
-      "ensureFavorites",
-      "resumeInterruptedJobs",
-      "initializePlugins",
-    ]) {
+    for (const access of ["ensureFavorites", "resumeInterruptedJobs", "initializePlugins"]) {
       expect(register, access).toBeLessThan(callIndex(access));
     }
   });
@@ -47,11 +41,7 @@ describe("app shell gating", () => {
   });
 
   it("keeps the module providers mounted around the shell", () => {
-    for (const provider of [
-      "<VisualizerProvider>",
-      "<SyncProvider>",
-      "<AddDeviceProvider>",
-    ]) {
+    for (const provider of ["<VisualizerProvider>", "<SyncProvider>", "<AddDeviceProvider>"]) {
       expect(APP, provider).toContain(provider);
     }
   });

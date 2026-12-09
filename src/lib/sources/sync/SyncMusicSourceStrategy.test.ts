@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 /**
  * A device track is a real file under the device root, so playback has to read
@@ -63,12 +63,10 @@ describe("SyncMusicSourceStrategy playback", () => {
   });
 
   it("reads a track's audio from the device root", async () => {
-    getSources.mockResolvedValue([
-      { id: "dev-1", kind: "sync", rootHandle: fakeRoot() },
-    ]);
+    getSources.mockResolvedValue([{ id: "dev-1", kind: "sync", rootHandle: fakeRoot() }]);
 
     const bytes = await new SyncMusicSourceStrategy().resolveSongBytes(
-      song("iPod_Control/Music/F00/Song.mp3")
+      song("iPod_Control/Music/F00/Song.mp3"),
     );
 
     expect(bytes).not.toBeNull();
@@ -79,31 +77,21 @@ describe("SyncMusicSourceStrategy playback", () => {
     getSources.mockResolvedValue([{ id: "dev-1", kind: "sync" }]);
 
     await expect(
-      new SyncMusicSourceStrategy().resolveSongBytes(
-        song("iPod_Control/Music/F00/Song.mp3")
-      )
+      new SyncMusicSourceStrategy().resolveSongBytes(song("iPod_Control/Music/F00/Song.mp3")),
     ).resolves.toBeNull();
   });
 
   it("returns null when the track has no path", async () => {
-    getSources.mockResolvedValue([
-      { id: "dev-1", kind: "sync", rootHandle: fakeRoot() },
-    ]);
+    getSources.mockResolvedValue([{ id: "dev-1", kind: "sync", rootHandle: fakeRoot() }]);
 
-    await expect(
-      new SyncMusicSourceStrategy().resolveSongBytes(song(""))
-    ).resolves.toBeNull();
+    await expect(new SyncMusicSourceStrategy().resolveSongBytes(song(""))).resolves.toBeNull();
   });
 
   it("returns null when the file is missing on the device", async () => {
-    getSources.mockResolvedValue([
-      { id: "dev-1", kind: "sync", rootHandle: fakeRoot() },
-    ]);
+    getSources.mockResolvedValue([{ id: "dev-1", kind: "sync", rootHandle: fakeRoot() }]);
 
     await expect(
-      new SyncMusicSourceStrategy().resolveSongBytes(
-        song("iPod_Control/Music/F00/Gone.mp3")
-      )
+      new SyncMusicSourceStrategy().resolveSongBytes(song("iPod_Control/Music/F00/Gone.mp3")),
     ).resolves.toBeNull();
   });
 });

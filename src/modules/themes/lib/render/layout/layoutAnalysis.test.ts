@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { IRNode, IRValue } from "@/modules/themes/core/ir";
 import { analyzeLayout } from "./layoutAnalysis";
 
 function node(
   element: string,
   attributes: Record<string, IRValue> = {},
-  children: IRNode[] = []
+  children: IRNode[] = [],
 ): IRNode {
   return { element, attributes, children };
 }
@@ -35,7 +35,7 @@ describe("analyzeLayout", () => {
           role: "sync",
           titleKey: "navigation.sync",
         }),
-      ])
+      ]),
     );
 
     expect(analysis.shell.element).toBe("Shell");
@@ -52,7 +52,7 @@ describe("analyzeLayout", () => {
         node("Shell", {}, [node("PageHost")]),
         node("Page", { id: "playlists", titleKey: "navigation.playlists" }),
         node("Page", { id: "sync", titleKey: "navigation.sync" }),
-      ])
+      ]),
     );
     expect(analysis.defaultPageId).toBe("playlists");
   });
@@ -68,7 +68,7 @@ describe("analyzeLayout", () => {
           presentation: "overlay",
           openOnPlay: true,
         }),
-      ])
+      ]),
     );
     expect(analysis.pages[0].overlay).toBe(true);
     expect(analysis.pages[0].openOnPlay).toBe(true);
@@ -79,7 +79,7 @@ describe("analyzeLayout", () => {
       layout([
         node("Shell", {}, [node("PageHost")]),
         node("Page", { id: "library", titleKey: "navigation.library" }),
-      ])
+      ]),
     );
     expect(analysis.pages[0].overlay).toBe(false);
     expect(analysis.pages[0].openOnPlay).toBe(false);
@@ -89,22 +89,20 @@ describe("analyzeLayout", () => {
     const analysis = analyzeLayout(
       layout([
         node("Shell", {}, [
-          node("Panel", { id: "sidebar", collapsible: true }, [
-            node("TrackList"),
-          ]),
+          node("Panel", { id: "sidebar", collapsible: true }, [node("TrackList")]),
           node("PageHost"),
         ]),
         node("Page", { id: "library", titleKey: "navigation.library" }, [
           node("Panel", { id: "editor", collapsible: true }),
         ]),
-      ])
+      ]),
     );
     expect(analysis.collapsiblePanelIds).toEqual(["sidebar", "editor"]);
   });
 
   it("finds a settings button in the shell", () => {
     const analysis = analyzeLayout(
-      layout([node("Shell", {}, [node("Stack", {}, [settingsButton])])])
+      layout([node("Shell", {}, [node("Stack", {}, [settingsButton])])]),
     );
     expect(analysis.hasSettingsButton).toBe(true);
     expect(analysis.hasPageHost).toBe(false);
@@ -114,13 +112,9 @@ describe("analyzeLayout", () => {
     const analysis = analyzeLayout(
       layout([
         node("Shell", {}, [
-          node(
-            "Button",
-            { command: "wmm.playback.next", labelKey: "playback.next" },
-            []
-          ),
+          node("Button", { command: "wmm.playback.next", labelKey: "playback.next" }, []),
         ]),
-      ])
+      ]),
     );
     expect(analysis.hasSettingsButton).toBe(false);
   });

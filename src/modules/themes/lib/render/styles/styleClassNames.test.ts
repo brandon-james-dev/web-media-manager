@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { themeClassName } from "./styleClassNames";
 
 describe("themeClassName", () => {
   it("is stable for the same inputs", () => {
     expect(themeClassName("classic-blue", "1.2.0", "button", "transport")).toBe(
-      themeClassName("classic-blue", "1.2.0", "button", "transport")
+      themeClassName("classic-blue", "1.2.0", "button", "transport"),
     );
   });
 

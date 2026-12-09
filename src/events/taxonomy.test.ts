@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import {
   WMM_COMMANDS,
   WMM_EVENTS,
@@ -21,9 +21,7 @@ describe("taxonomy", () => {
   });
 
   it("keeps command and event namespaces disjoint", () => {
-    const overlap = WMM_COMMAND_NAMES.filter((n) =>
-      (WMM_EVENT_NAMES as string[]).includes(n)
-    );
+    const overlap = WMM_COMMAND_NAMES.filter((n) => (WMM_EVENT_NAMES as string[]).includes(n));
     expect(overlap).toEqual([]);
   });
 

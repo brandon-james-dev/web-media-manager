@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { ReferenceKind, ValueType } from "@/modules/themes/core/componentModel";
 import type { AttributeDef } from "@/modules/themes/core/componentModel";
 import { checkValue } from "@/modules/themes/core/validator/checkValue";
@@ -9,9 +9,7 @@ function codeOf(raw: string, def: AttributeDef): string | undefined {
 
 describe("checkValue", () => {
   it("rejects reserved binding syntax before anything else", () => {
-    expect(
-      codeOf("{bind playback.current.title}", { type: ValueType.String })
-    ).toBe("E4020");
+    expect(codeOf("{bind playback.current.title}", { type: ValueType.String })).toBe("E4020");
   });
 
   it("checks maxLength in characters", () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { PersistedJob } from "@/core/jobs";
 
 const alive = new Set<string>();
@@ -57,7 +57,7 @@ describe("job persistence", () => {
       sanitizePayload({
         musicSource: { id: "a" },
         musicSourceConfig: { secret: "x" },
-      })
+      }),
     ).toEqual({ musicSource: { id: "a" } });
   });
 
@@ -93,10 +93,7 @@ describe("job persistence", () => {
 
   it("restores only jobs whose owning tab is gone, once", async () => {
     alive.add("open-tab");
-    const rows = memoryStore([
-      job("orphan", "closed-tab"),
-      job("busy", "open-tab"),
-    ]);
+    const rows = memoryStore([job("orphan", "closed-tab"), job("busy", "open-tab")]);
     const taken = await takeInterruptedJobs();
     expect(taken.map((j) => j.id)).toEqual(["orphan"]);
     expect(rows.get("orphan")?.ownerId).toBe("me");
