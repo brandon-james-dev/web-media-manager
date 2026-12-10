@@ -83,6 +83,8 @@ describe("worker sync of a non-local song", () => {
     console.log("save calls:", fakeItdb.save.mock.calls.length);
 
     expect(fakeItdb.addTrack).toHaveBeenCalledTimes(1);
+    // One song is shorter than a commit batch, so the final save is the only
+    // one: it writes the database and the cover art together.
     expect(fakeItdb.save).toHaveBeenCalledTimes(1);
   });
 });

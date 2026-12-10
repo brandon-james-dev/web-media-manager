@@ -60,8 +60,7 @@ export function SidebarSyncQueue({
 }: SidebarSyncQueueProps) {
   const { nowPlaying } = usePlayback();
   const { t } = useTranslation();
-  const { isSyncing, syncProgress, cancelSync, syncedSongIds, syncCompleted } =
-    useSync();
+  const { isSyncing, syncProgress, cancelSync, syncedSongIds, syncCompleted } = useSync();
   useSyncUiVisible();
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [clearOpen, setClearOpen] = useState(false);
@@ -118,9 +117,9 @@ export function SidebarSyncQueue({
     const from = { x: rootRect.left + 8, y: rootRect.bottom - 32 };
     const to = target
       ? {
-        x: target.left + target.width / 2,
-        y: target.top + target.height / 2,
-      }
+          x: target.left + target.width / 2,
+          y: target.top + target.height / 2,
+        }
       : { x: rootRect.right - 80, y: rootRect.bottom - 32 };
 
     setFlights((current) => [
@@ -139,32 +138,29 @@ export function SidebarSyncQueue({
   // how much will be written to the device.
   const totalBytes = useMemo(
     () => songs.reduce((sum, song) => sum + (song.filesize ?? 0), 0),
-    [songs]
+    [songs],
   );
 
   // A song that leaves the queue (synced, or removed elsewhere) must not stay
   // selected, or the remove button would count rows that are no longer there.
   // Derived during render rather than pruned in an effect, so the count and the
   // rows can never disagree for a frame.
-  const presentIds = useMemo(
-    () => new Set(songs.map((song) => song.id)),
-    [songs]
-  );
+  const presentIds = useMemo(() => new Set(songs.map((song) => song.id)), [songs]);
   const selectedIds = useMemo(
     () => pickedIds.filter((id) => presentIds.has(id)),
-    [pickedIds, presentIds]
+    [pickedIds, presentIds],
   );
 
   function toggleSelected(songId: string): void {
     setPickedIds((current) =>
-      current.includes(songId)
-        ? current.filter((id) => id !== songId)
-        : [...current, songId]
+      current.includes(songId) ? current.filter((id) => id !== songId) : [...current, songId],
     );
   }
 
   function removeSelected(): void {
-    if (selectedIds.length === 0) {
+    // The buttons are disabled during a run; this keeps a queued click or a
+    // keyboard activation from dequeuing songs the writer is working through.
+    if (isSyncing || selectedIds.length === 0) {
       return;
     }
     const removing = selectedIds;
@@ -200,10 +196,11 @@ export function SidebarSyncQueue({
               <div
                 className="h-full bg-primary transition-all"
                 style={{
-                  width: `${syncProgress.total === 0
+                  width: `${
+                    syncProgress.total === 0
                       ? 0
                       : (syncProgress.completed / syncProgress.total) * 100
-                    }%`,
+                  }%`,
                 }}
               />
             </div>
@@ -228,9 +225,7 @@ export function SidebarSyncQueue({
             variant="ghost"
             className="h-6 min-w-0 flex-1 justify-start gap-1 px-1.5 text-xs"
             title={
-              songs.length === 0
-                ? t("sync.emptyQueueHint")
-                : t("sync.syncQueued", [songs.length])
+              songs.length === 0 ? t("sync.emptyQueueHint") : t("sync.syncQueued", [songs.length])
             }
             aria-label={t("sync.syncQueueToDevice")}
             disabled={songs.length === 0 || isSyncing}
@@ -247,6 +242,9 @@ export function SidebarSyncQueue({
             className="shrink-0"
             title={t("common.selectAll")}
             aria-label={t("sync.selectAllQueued")}
+            // Selecting rows only exists to remove them, and a removal during
+            // a run would pull songs out from under the writer.
+            disabled={isSyncing}
             onClick={() => setPickedIds(songs.map((song) => song.id))}
           >
             <ListChecks />
@@ -259,6 +257,7 @@ export function SidebarSyncQueue({
             className="shrink-0"
             title={t("common.clearSelection")}
             aria-label={t("common.clearSelection")}
+            disabled={isSyncing}
             onClick={() => setPickedIds([])}
           >
             <X />
@@ -271,6 +270,7 @@ export function SidebarSyncQueue({
             className="h-6 shrink-0 gap-1 px-2 text-xs"
             title={t("sync.removeSelectedCount", [selectedIds.length])}
             aria-label={t("sync.removeSelectedTracks", [selectedIds.length])}
+            disabled={isSyncing}
             onClick={removeSelected}
           >
             <Trash2 />
@@ -279,10 +279,7 @@ export function SidebarSyncQueue({
         ) : (
           <span
             className="shrink-0 text-xs text-muted-foreground tabular-nums"
-            title={t("sync.trackCount", [
-              songs.length,
-              formatBytes(totalBytes),
-            ])}
+            title={t("sync.trackCount", [songs.length, formatBytes(totalBytes)])}
           >
             {songs.length} · {formatBytes(totalBytes)}
           </span>
@@ -313,36 +310,35 @@ export function SidebarSyncQueue({
                     <span className="flex items-center gap-1.5">
                       {formatBytes(song.filesize)}
                       {isSynced && (
-                        <Check
-                          className="text-accent"
-                          aria-label={t("sync.syncedToDevice")}
-                        />
+                        <Check className="text-accent" aria-label={t("sync.syncedToDevice")} />
                       )}
                     </span>
                   }
                   isPlaying={nowPlaying?.id === song.id}
                   // A synced row is done: it stays visible with its tick but
-                  // takes no further selection or playback.
-                  onClick={isSynced ? undefined : () => toggleSelected(song.id)}
+                  // takes no further selection or playback. While a run is
+                  // active no row is selectable, so nothing can be dequeued
+                  // mid-write.
+                  onClick={isSynced || isSyncing ? undefined : () => toggleSelected(song.id)}
                   onPlay={
                     isSynced
                       ? undefined
                       : () => {
-                        // Play the queue from this track, so the playback
-                        // queue is what is about to be synced rather than
-                        // the whole library.
-                        wmmBus.invoke("wmm.playback.playQueue", {
-                          songIds: songs.map((s) => s.id),
-                        });
-                        wmmBus.invoke("wmm.playback.playSong", {
-                          songId: song.id,
-                        });
-                      }
+                          // Play the queue from this track, so the playback
+                          // queue is what is about to be synced rather than
+                          // the whole library.
+                          wmmBus.invoke("wmm.playback.playQueue", {
+                            songIds: songs.map((s) => s.id),
+                          });
+                          wmmBus.invoke("wmm.playback.playSong", {
+                            songId: song.id,
+                          });
+                        }
                   }
                   className={cn(
                     "gap-1.5 pl-2",
                     selected && "bg-primary/15 hover:bg-primary/20",
-                    isSynced && "opacity-60"
+                    isSynced && "opacity-60",
                   )}
                 />
               );
@@ -383,9 +379,7 @@ export function SidebarSyncQueue({
                 times: [0, 0.15, 0.75, 1],
               }}
               onAnimationComplete={() => {
-                setFlights((current) =>
-                  current.filter((entry) => entry.key !== flight.key)
-                );
+                setFlights((current) => current.filter((entry) => entry.key !== flight.key));
                 onFlightArriveRef.current?.(flight.songId);
               }}
             >
@@ -395,16 +389,14 @@ export function SidebarSyncQueue({
             </motion.div>
           ))}
         </AnimatePresence>,
-        document.body
+        document.body,
       )}
 
       <Dialog open={clearOpen} onOpenChange={setClearOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{t("sync.clearQueueTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("sync.clearQueueDescription", [songs.length])}
-            </DialogDescription>
+            <DialogDescription>{t("sync.clearQueueDescription", [songs.length])}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setClearOpen(false)}>

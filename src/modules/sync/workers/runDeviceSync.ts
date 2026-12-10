@@ -36,7 +36,7 @@ export async function runDeviceSync(
     resume?: { done?: number };
   },
   isCancelled: () => boolean,
-  reportProgress: (progress: WorkerProgress) => void
+  reportProgress: (progress: WorkerProgress) => void,
 ): Promise<DeviceSyncResult> {
   const { device, songs, playlists } = payload;
   const service = new SyncService();
@@ -52,21 +52,26 @@ export async function runDeviceSync(
       device,
       remaining,
       playlists,
-      (completed, _total, outcome) => {
+      (completed, total, outcome) => {
         if (isCancelled()) throw new SyncCanceled();
 
         const written = done + completed;
+        // The strategy's total covers the songs it was handed plus any final
+        // step it counts (the iPod writer counts its last save), so adding the
+        // resumed songs back gives the run's overall step count.
+        const overall = done + total;
 
         reportProgress({
           index: written,
-          total: songs.length,
-          percent: songs.length === 0 ? 1 : written / songs.length,
-          label: `Writing ${written} of ${songs.length}`,
+          total: overall,
+          percent: overall === 0 ? 1 : written / overall,
+          label: `Writing ${Math.min(written, songs.length)} of ${songs.length}`,
           // Which song just finished and how, so the queue can tick it off.
           data: outcome,
-          checkpoint: { done: written },
+          // A resume point is a song count, so the final step never advances it.
+          checkpoint: { done: Math.min(written, songs.length) },
         });
-      }
+      },
     );
 
     return { cancelled: false, summary };

@@ -171,9 +171,12 @@ describe("IpodSyncStrategy progress", () => {
     );
 
     expect(seen).toEqual([
-      [1, 3],
-      [2, 3],
-      [3, 3],
+      [1, 4],
+      [2, 4],
+      [3, 4],
+      // The final save is the fourth step, so the bar only completes once the
+      // database, cover art and sweep are written.
+      [4, 4],
     ]);
   });
 
@@ -189,8 +192,9 @@ describe("IpodSyncStrategy progress", () => {
     );
 
     expect(seen).toEqual([
-      [1, 2],
-      [2, 2],
+      [1, 3],
+      [2, 3],
+      [3, 3],
     ]);
     // The already-present track is not written again.
     expect(fakeItdb.addTrack).toHaveBeenCalledTimes(1);
@@ -208,8 +212,9 @@ describe("IpodSyncStrategy progress", () => {
     );
 
     expect(seen).toEqual([
-      [1, 2],
-      [2, 2],
+      [1, 3],
+      [2, 3],
+      [3, 3],
     ]);
   });
 
@@ -504,7 +509,7 @@ describe("IpodSyncStrategy playlists", () => {
 });
 
 describe("IpodSyncStrategy database writes", () => {
-  it("saves after every song write, before reporting it", async () => {
+  it("saves the database in batches instead of after every song", async () => {
     fakeItdb.tracks = [];
     fakeItdb.save.mockClear();
 
@@ -513,21 +518,86 @@ describe("IpodSyncStrategy database writes", () => {
       order.push("save");
     });
 
+    const songs = Array.from({ length: 12 }, (_, index) => song(`s${index}`, `Track ${index}`));
+
     try {
-      await new IpodSyncStrategy().sync(
-        device,
-        [song("a", "One"), song("b", "Two")],
-        [],
-        (completed) => order.push(`progress:${completed}`),
+      await new IpodSyncStrategy().sync(device, songs, [], (completed) =>
+        order.push(`progress:${completed}`),
       );
     } finally {
       fakeItdb.save.mockImplementation(async () => undefined);
     }
 
-    // Each song is committed before its progress is reported, so a run that
-    // stops early cannot leave audio on the device with no track record.
-    expect(order).toEqual(["save", "progress:1", "save", "progress:2"]);
-    expect(fakeItdb.save).toHaveBeenCalledTimes(2);
+    // A save rewrites both databases and their backups, so committing after
+    // every song spent about a megabyte of device writes per song. The batch
+    // boundary lands on the tenth song, before its progress is reported; the
+    // final save covers the rest, and the last progress step lands after it.
+    expect(order.filter((entry) => entry === "save")).toHaveLength(2);
+    expect(order.indexOf("save")).toBe(order.indexOf("progress:9") + 1);
+    expect(order.at(-1)).toBe("progress:13");
+  });
+
+  it("counts the final save as a step so the bar cannot finish early", async () => {
+    fakeItdb.tracks = [];
+    fakeItdb.save.mockClear();
+
+    const steps: Array<[number, number]> = [];
+
+    await new IpodSyncStrategy().sync(
+      device,
+      [song("a", "One"), song("b", "Two")],
+      [],
+      (completed, total) => steps.push([completed, total]),
+    );
+
+    // Two songs plus the final save: the bar reaches 3/3 only after the
+    // database, cover art and sweep are written, so a run never reads as
+    // complete while the device is still being written.
+    expect(steps).toEqual([
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ]);
+  });
+
+  it("writes cover art once at the end and sweeps with it", async () => {
+    fakeItdb.tracks = [];
+    fakeItdb.save.mockClear();
+
+    await new IpodSyncStrategy().sync(device, [song("a", "One")], []);
+
+    // Artwork is deferred to the final save, which appends every new
+    // thumbnail in one pass and sweeps the media folders once. A run shorter
+    // than one batch therefore saves once, with nothing skipped.
+    expect(fakeItdb.save.mock.calls).toEqual([[{ skipCleanup: false, skipArtwork: false }]]);
+  });
+
+  it("keeps the saved songs when the final save fails", async () => {
+    fakeItdb.tracks = [];
+    fakeItdb.save.mockClear();
+    fakeItdb.removeTrack.mockClear();
+
+    const ejected = new Error("device ejected");
+    fakeItdb.save.mockImplementation(async (options?: { skipCleanup?: boolean }) => {
+      if (options?.skipCleanup === false) throw ejected;
+    });
+
+    try {
+      await expect(
+        new IpodSyncStrategy().sync(device, [song("a", "One"), song("b", "Two")], []),
+      ).rejects.toBe(ejected);
+    } finally {
+      fakeItdb.save.mockImplementation(async () => undefined);
+    }
+
+    // Both songs were saved and verified before the final save; losing the
+    // art must not delete them. A database-only save follows the failure.
+    expect(fakeItdb.removeTrack).not.toHaveBeenCalled();
+    expect(fakeItdb.tracks).toHaveLength(2);
+    expect(fakeItdb.save).toHaveBeenLastCalledWith({
+      skipCleanup: true,
+      skipArtwork: true,
+    });
   });
 
   it("leaves the databases untouched when nothing changed", async () => {
@@ -577,9 +647,9 @@ describe("IpodSyncStrategy cancellation", () => {
       }),
     ).rejects.toThrow(Canceled);
 
-    // The first song was committed before its progress fired, then taken back
-    // when the run failed: the device is left as it was found.
-    expect(fakeItdb.save).toHaveBeenCalledTimes(2);
+    // The first song was taken back when the run failed, and the rollback was
+    // saved: the device is left as it was found.
+    expect(fakeItdb.save).toHaveBeenCalledTimes(1);
     expect(fakeItdb.tracks).toHaveLength(0);
   });
 });
