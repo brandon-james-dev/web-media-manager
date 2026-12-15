@@ -1,16 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import type {
-  KeyboardEvent,
-  MouseEvent,
-  PointerEvent,
-  ReactElement,
-} from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactElement } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { AlbumArtImage } from "@/components/album-art-image";
 import { SongContextMenu } from "@/components/song-context-menu";
 import { useTranslation } from "@/i18n";
+import { useOfflineSongs } from "@/modules/offline";
 import { ThumbnailSize } from "@/core/media";
 import type { Song } from "@/models";
 import { moveIndexWithin, reorderTarget } from "./playlistOrder";
@@ -155,55 +151,44 @@ export function ThemeTrackTable({
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const anchorRef = useRef<string | undefined>(undefined);
-  const dragRef = useRef<
-    { column: TrackColumnId; startX: number; dragging: boolean } | undefined
-  >(undefined);
+  const dragRef = useRef<{ column: TrackColumnId; startX: number; dragging: boolean } | undefined>(
+    undefined,
+  );
   const suppressClickRef = useRef(false);
-  const [draggingColumn, setDraggingColumn] = useState<
-    TrackColumnId | undefined
-  >(undefined);
+  const [draggingColumn, setDraggingColumn] = useState<TrackColumnId | undefined>(undefined);
   const [dropTarget, setDropTarget] = useState<
     { column: TrackColumnId; edge: "start" | "end" } | undefined
   >(undefined);
-  const [dragRow, setDragRow] = useState<
-    { from: number; insertion: number } | undefined
-  >(undefined);
+  const [dragRow, setDragRow] = useState<{ from: number; insertion: number } | undefined>(
+    undefined,
+  );
 
   const { order: columnOrder, move } = useColumnOrder(storageKey, columns);
   const visibleColumns = reorderColumns ? columnOrder : columns;
 
-  const { widths, setWidth, reset } = useColumnWidths(
-    storageKey,
-    visibleColumns
-  );
+  const { widths, setWidth, reset } = useColumnWidths(storageKey, visibleColumns);
   const rowHeight = density === "compact" ? 28 : 36;
+
+  // Subscribed for its re-render, not its value: the Offline column's
+  // formatter reads the shared snapshot, which is not reactive on its own.
+  useOfflineSongs();
 
   const albumGroups = useMemo(
     () => (variant === "albums" ? (groups ?? []) : []),
-    [variant, groups]
+    [variant, groups],
   );
 
   const order = useMemo(
-    () =>
-      variant === "albums"
-        ? flattenGroups(albumGroups)
-        : songs.map((song) => song.id),
-    [variant, albumGroups, songs]
+    () => (variant === "albums" ? flattenGroups(albumGroups) : songs.map((song) => song.id)),
+    [variant, albumGroups, songs],
   );
 
-  const trackTemplate = visibleColumns
-    .map((column) => `${widths[column]}px`)
-    .join(" ");
-  const trackWidth = visibleColumns.reduce(
-    (total, column) => total + widths[column],
-    0
-  );
-  const baseTemplate =
-    variant === "albums" ? `260px ${trackTemplate}` : trackTemplate;
+  const trackTemplate = visibleColumns.map((column) => `${widths[column]}px`).join(" ");
+  const trackWidth = visibleColumns.reduce((total, column) => total + widths[column], 0);
+  const baseTemplate = variant === "albums" ? `260px ${trackTemplate}` : trackTemplate;
   const template = reorderable ? `24px ${baseTemplate}` : baseTemplate;
   const totalWidth =
-    (variant === "albums" ? 260 + trackWidth : trackWidth) +
-    (reorderable ? 24 : 0);
+    (variant === "albums" ? 260 + trackWidth : trackWidth) + (reorderable ? 24 : 0);
 
   const rowsVirtualizer = useVirtualizer({
     count: variant === "table" ? songs.length : 0,
@@ -241,7 +226,7 @@ export function ThemeTrackTable({
       onSelect(
         selectedSongIds.includes(song.id)
           ? selectedSongIds.filter((id) => id !== song.id)
-          : [...selectedSongIds, song.id]
+          : [...selectedSongIds, song.id],
       );
       return;
     }
@@ -249,23 +234,13 @@ export function ThemeTrackTable({
     onSelect([song.id]);
   }
 
-  function handleRowKeyDown(
-    event: KeyboardEvent<HTMLDivElement>,
-    song: Song
-  ): void {
-    if (
-      event.altKey &&
-      (event.key === "ArrowUp" || event.key === "ArrowDown")
-    ) {
+  function handleRowKeyDown(event: KeyboardEvent<HTMLDivElement>, song: Song): void {
+    if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
       if (!reorderable || onReorder === undefined) return;
       event.preventDefault();
       const from = songs.findIndex((entry) => entry.id === song.id);
       if (from < 0) return;
-      const to = moveIndexWithin(
-        from,
-        event.key === "ArrowUp" ? -1 : 1,
-        songs.length
-      );
+      const to = moveIndexWithin(from, event.key === "ArrowUp" ? -1 : 1, songs.length);
       if (to !== from) onReorder(from, to);
       return;
     }
@@ -291,10 +266,7 @@ export function ThemeTrackTable({
     return y < rect.top + rect.height / 2 ? index : index + 1;
   }
 
-  function handleRowPointerDown(
-    event: PointerEvent<HTMLSpanElement>,
-    index: number
-  ): void {
+  function handleRowPointerDown(event: PointerEvent<HTMLSpanElement>, index: number): void {
     if (!reorderable) return;
     event.preventDefault();
     event.stopPropagation();
@@ -322,16 +294,14 @@ export function ThemeTrackTable({
 
   function handleHeaderPointerDown(
     event: PointerEvent<HTMLButtonElement>,
-    column: TrackColumnId
+    column: TrackColumnId,
   ): void {
     if (!reorderColumns || event.button !== 0) return;
     dragRef.current = { column, startX: event.clientX, dragging: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
-  function handleHeaderPointerMove(
-    event: PointerEvent<HTMLButtonElement>
-  ): void {
+  function handleHeaderPointerMove(event: PointerEvent<HTMLButtonElement>): void {
     const drag = dragRef.current;
     if (drag === undefined) return;
     if (!drag.dragging) {
@@ -345,9 +315,7 @@ export function ThemeTrackTable({
       return;
     }
     setDropTarget((current) =>
-      current?.column === target.column && current.edge === target.edge
-        ? current
-        : target
+      current?.column === target.column && current.edge === target.edge ? current : target,
     );
   }
 
@@ -375,24 +343,19 @@ export function ThemeTrackTable({
 
   function handleHeaderKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
-    column: TrackColumnId
+    column: TrackColumnId,
   ): void {
     if (!reorderColumns || !event.altKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     const index = visibleColumns.indexOf(column);
     if (index < 0) return;
-    const target =
-      visibleColumns[event.key === "ArrowLeft" ? index - 1 : index + 1];
+    const target = visibleColumns[event.key === "ArrowLeft" ? index - 1 : index + 1];
     if (target === undefined) return;
     event.preventDefault();
     move(column, target);
   }
 
-  function renderRow(
-    song: Song,
-    index: number,
-    rowTemplate: string
-  ): ReactElement {
+  function renderRow(song: Song, index: number, rowTemplate: string): ReactElement {
     const selected = selectedSongIds.includes(song.id);
     const playing = nowPlayingId === song.id;
     return (
@@ -411,7 +374,7 @@ export function ThemeTrackTable({
             rowClass,
             alternateRows && index % 2 === 1 && "bg-muted/70",
             selected && "bg-primary/15",
-            playing && playingClass
+            playing && playingClass,
           )}
           style={{ gridTemplateColumns: rowTemplate, height: `${rowHeight}px` }}
         >
@@ -437,10 +400,7 @@ export function ThemeTrackTable({
               <div
                 key={column}
                 role="gridcell"
-                className={cn(
-                  "min-w-0 truncate px-2",
-                  def.numeric && "text-right tabular-nums"
-                )}
+                className={cn("min-w-0 truncate px-2", def.numeric && "text-right tabular-nums")}
               >
                 {def.format(song, t)}
               </div>
@@ -456,7 +416,7 @@ export function ThemeTrackTable({
       role="row"
       className={cn(
         "sticky top-0 z-sticky grid w-full min-w-0 cursor-default select-none items-center",
-        headerClass
+        headerClass,
       )}
       style={{
         gridTemplateColumns: template,
@@ -464,19 +424,11 @@ export function ThemeTrackTable({
         background: "var(--wmm-list-header-bg, var(--background))",
       }}
     >
-      {reorderable ? (
-        <div role="columnheader" aria-hidden="true" className="h-full" />
-      ) : null}
+      {reorderable ? <div role="columnheader" aria-hidden="true" className="h-full" /> : null}
       {variant === "albums" ? (
         <div
           role="columnheader"
-          aria-sort={
-            sort?.column === "album"
-              ? sort?.desc
-                ? "descending"
-                : "ascending"
-              : "none"
-          }
+          aria-sort={sort?.column === "album" ? (sort?.desc ? "descending" : "ascending") : "none"}
           className="relative flex min-w-0 cursor-default items-stretch"
         >
           <button
@@ -498,27 +450,24 @@ export function ThemeTrackTable({
       {visibleColumns.map((column) => {
         const def = TRACK_COLUMN_DEFS[column];
         const active = sort?.column === column;
-        const edge =
-          dropTarget?.column === column ? dropTarget.edge : undefined;
+        const edge = dropTarget?.column === column ? dropTarget.edge : undefined;
         return (
           <div
             key={column}
             role="columnheader"
-            aria-sort={
-              active ? (sort?.desc ? "descending" : "ascending") : "none"
-            }
+            aria-sort={active ? (sort?.desc ? "descending" : "ascending") : "none"}
             data-column-id={column}
             className={cn(
               "relative flex min-w-0 items-stretch",
               def.numeric && "justify-end text-right",
-              draggingColumn === column && "opacity-50"
+              draggingColumn === column && "opacity-50",
             )}
           >
             <button
               type="button"
               className={cn(
                 "flex h-full min-w-0 flex-1 cursor-default items-center gap-1 px-2 text-left",
-                def.numeric && "justify-end"
+                def.numeric && "justify-end",
               )}
               onClick={() => handleHeaderClick(column)}
               onPointerDown={(event) => handleHeaderPointerDown(event, column)}
@@ -549,7 +498,7 @@ export function ThemeTrackTable({
                 aria-hidden="true"
                 className={cn(
                   "absolute inset-y-0 w-0.5 bg-primary",
-                  edge === "start" ? "start-0" : "end-0"
+                  edge === "start" ? "inset-s-0" : "inset-e-0",
                 )}
               />
             )}
@@ -560,10 +509,7 @@ export function ThemeTrackTable({
   ) : null;
 
   return (
-    <div
-      ref={scrollRef}
-      className="min-h-0 min-w-0 flex-1 cursor-default overflow-auto"
-    >
+    <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 cursor-default overflow-auto">
       {header}
       {variant === "albums" ? (
         albumGroups.length === 0 ? (
@@ -685,14 +631,12 @@ function AlbumGroupBlock({
   return (
     <div className="cursor-default pb-4">
       <div className="flex items-center gap-2 px-2 py-1">
-        <span className={cn(headerClass, "shrink-0 text-primary")}>
-          {group.albumArtist}
-        </span>
+        <span className={cn(headerClass, "shrink-0 text-primary")}>{group.albumArtist}</span>
         <span aria-hidden="true" className="h-px min-w-0 flex-1 bg-border" />
       </div>
       <div className="flex min-w-0 items-start" style={{ minHeight: 112 }}>
         <SongContextMenu songs={group.songs}>
-          <div className="flex w-[260px] shrink-0 flex-row gap-2 px-2">
+          <div className="flex w-65 shrink-0 flex-row gap-2 px-2">
             <div className="size-24 shrink-0 overflow-hidden rounded">
               <AlbumArtImage
                 songId={group.pictureSongId}
@@ -707,22 +651,16 @@ function AlbumGroupBlock({
               ) : (
                 <AlbumCellButton
                   label={group.album}
-                  onFilter={() =>
-                    onFilter({ kind: "album", value: group.album })
-                  }
+                  onFilter={() => onFilter({ kind: "album", value: group.album })}
                 />
               )}
               {group.albumArtist === "" ? null : unknownArtist ? (
-                <span className="truncate text-sm text-muted-foreground">
-                  {group.albumArtist}
-                </span>
+                <span className="truncate text-sm text-muted-foreground">{group.albumArtist}</span>
               ) : (
                 <AlbumCellButton
                   label={group.albumArtist}
                   className="text-muted-foreground"
-                  onFilter={() =>
-                    onFilter({ kind: "artist", value: group.albumArtist })
-                  }
+                  onFilter={() => onFilter({ kind: "artist", value: group.albumArtist })}
                 />
               )}
               {genre === undefined ? null : (
@@ -736,9 +674,7 @@ function AlbumGroupBlock({
                 <AlbumCellButton
                   label={String(year)}
                   className="text-muted-foreground"
-                  onFilter={() =>
-                    onFilter({ kind: "year", value: String(year) })
-                  }
+                  onFilter={() => onFilter({ kind: "year", value: String(year) })}
                 />
               )}
             </div>
@@ -746,9 +682,7 @@ function AlbumGroupBlock({
         </SongContextMenu>
         <div className="min-w-0 shrink-0" style={{ width: `${trackWidth}px` }}>
           {group.songs.map((song, index) => (
-            <div key={song.id}>
-              {renderRow(song, offset + index, trackTemplate)}
-            </div>
+            <div key={song.id}>{renderRow(song, offset + index, trackTemplate)}</div>
           ))}
         </div>
       </div>
@@ -783,7 +717,7 @@ function AlbumCellButton({
       type="button"
       className={cn(
         "cursor-default truncate text-left text-sm outline-none hover:underline focus-visible:underline",
-        className
+        className,
       )}
       aria-label={t("library.showAllFrom", [label])}
       onClick={onFilter}
@@ -830,7 +764,7 @@ function EmptyMessage() {
  */
 function headerAt(
   x: number,
-  y: number
+  y: number,
 ): { column: TrackColumnId; edge: "start" | "end" } | undefined {
   const element = document.elementFromPoint(x, y);
   const cell = element?.closest("[data-column-id]");
@@ -868,9 +802,7 @@ function ResizeHandle({
   onResize: (width: number) => void;
   onReset: () => void;
 }) {
-  const dragRef = useRef<{ startX: number; startWidth: number } | undefined>(
-    undefined
-  );
+  const dragRef = useRef<{ startX: number; startWidth: number } | undefined>(undefined);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>): void {
     event.preventDefault();
@@ -912,7 +844,7 @@ function ResizeHandle({
       aria-valuemin={COLUMN_MIN_WIDTH}
       aria-valuemax={COLUMN_MAX_WIDTH}
       tabIndex={0}
-      className="absolute inset-y-0 end-0 w-1.5 cursor-col-resize touch-none select-none"
+      className="absolute inset-y-0 inset-e-0 w-1.5 cursor-col-resize touch-none select-none"
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => {
         event.stopPropagation();

@@ -91,26 +91,18 @@ export class DexieMetadataStore implements IMetadataStore {
 
       if (typeof selector === "string") {
         array.sort((a, b) => {
-          const av = String(a[selector]).localeCompare(
-            String(b[selector]),
-            undefined,
-            {
-              sensitivity: "accent",
-            }
-          );
+          const av = String(a[selector]).localeCompare(String(b[selector]), undefined, {
+            sensitivity: "accent",
+          });
 
           if (av !== 0) return desc ? -av : av;
           return tieBreaker?.(a, b) ?? 0;
         });
       } else {
         array.sort((a, b) => {
-          const av = String(selector(a)).localeCompare(
-            String(selector(b)),
-            undefined,
-            {
-              sensitivity: "accent",
-            }
-          );
+          const av = String(selector(a)).localeCompare(String(selector(b)), undefined, {
+            sensitivity: "accent",
+          });
 
           if (av !== 0) return desc ? -av : av;
           return tieBreaker?.(a, b) ?? 0;
@@ -127,9 +119,7 @@ export class DexieMetadataStore implements IMetadataStore {
     // ids are read per call so a hide lands on the next query without a cache
     // to invalidate; `includeHidden` is the one opt-in.
     if (!includeHidden) {
-      const hidden = new Set(
-        await this.db.hiddenTracks.toCollection().primaryKeys()
-      );
+      const hidden = new Set(await this.db.hiddenTracks.toCollection().primaryKeys());
 
       if (hidden.size > 0) {
         array = array.filter((song) => !hidden.has(song.id));
@@ -157,18 +147,22 @@ export class DexieMetadataStore implements IMetadataStore {
   async save(id: string, updated: Song): Promise<Song> {
     const existing = await this.db.songs.get(id);
 
-    // Strip artwork fields before saving (artwork lives in the artwork store)
-    updated.pictures = undefined;
+    // Artwork lives in the artwork store, so the song row never keeps it.
+    // Copy instead of clearing the caller's object: `applySongEdits` returns
+    // that same object and the thumbnail job rebuilds artwork from its
+    // `pictures`, so mutating it here left the job with nothing to rebuild and
+    // a new cover never reached the artwork store.
+    const row: Song = { ...updated, pictures: undefined };
 
-    await this.db.songs.put(updated, id);
+    await this.db.songs.put(row, id);
 
     if (existing) {
-      this.emitUpdated(updated);
+      this.emitUpdated(row);
     } else {
-      this.emitAdded(updated);
+      this.emitAdded(row);
     }
 
-    return updated;
+    return row;
   }
 
   async delete(id: string): Promise<void> {
@@ -183,9 +177,7 @@ export class DexieMetadataStore implements IMetadataStore {
     const songs = await this.db.songs.bulkGet(ids);
 
     for (const song of songs.filter((s) => s != undefined)) {
-      const artwork = await this.db.songArtwork
-        .filter((art) => art.songId == song.id)
-        .toArray();
+      const artwork = await this.db.songArtwork.filter((art) => art.songId == song.id).toArray();
       await this.db.songArtwork.bulkDelete(artwork.map((a) => a.id!));
     }
 

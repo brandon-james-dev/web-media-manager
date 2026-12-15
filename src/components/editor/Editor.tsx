@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Eraser,
-  PencilRuler,
-  Save,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Eraser, PencilRuler, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SongEditForm } from "@/components/song-edit-form/SongEditForm";
 import { PreviewButton } from "./PreviewButton";
@@ -18,7 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { updateTags } from "@/core/metadata";
+import { refreshSongArtwork, updateTags } from "@/core/metadata";
 import type { AlbumDetailDto, QuickEditDto, SongEditDto } from "@/dto";
 import { getJobService } from "@/core/jobs";
 import { commandDispatcher, wmmBus } from "@/events";
@@ -44,20 +37,14 @@ export function Editor({
   const { t } = useTranslation();
   const { filteredSongs } = useSongs();
   const [selectedSongs, setSelectedSongs] = useState<Song[]>(() =>
-    initialSongIds
-      ? filteredSongs.filter((s) => initialSongIds.includes(s.id))
-      : []
+    initialSongIds ? filteredSongs.filter((s) => initialSongIds.includes(s.id)) : [],
   );
-  const [selectedSongIds, setSelectedSongIds] = useState<string[]>(
-    () => initialSongIds ?? []
-  );
+  const [selectedSongIds, setSelectedSongIds] = useState<string[]>(() => initialSongIds ?? []);
   const [isAdvancedEdit, setIsAdvancedEdit] = useState<boolean>(false);
   // Which advanced dialog `isAdvancedEdit` refers to. The song drawer and the
   // album dialog share one open flag, so the artist view (which can open
   // either) distinguishes them here; other modes are unchanged.
-  const [advancedDialog, setAdvancedDialog] = useState<"song" | "album">(
-    "song"
-  );
+  const [advancedDialog, setAdvancedDialog] = useState<"song" | "album">("song");
   function openAdvancedEdit(target: "song" | "album") {
     setAdvancedDialog(target);
     setIsAdvancedEdit(true);
@@ -90,10 +77,7 @@ export function Editor({
         ? { removeCoverFront: true }
         : undefined;
     const editUpdates: Partial<Song> = {};
-    for (const [k, v] of Object.entries(updates) as [
-      keyof SongEditDto,
-      unknown,
-    ][]) {
+    for (const [k, v] of Object.entries(updates) as [keyof SongEditDto, unknown][]) {
       if (k === "coverFront" || k === "removeCoverFront") continue;
       if (v !== undefined) (editUpdates as Record<string, unknown>)[k] = v;
     }
@@ -112,18 +96,9 @@ export function Editor({
 
     wmmBus.publish("wmm.library.song.updated", { songId: selectedSong.id });
 
-    getJobService().enqueue({
-      type: "Thumbnail Generation",
-      // The edit already reported itself; a second toast for the artwork
-      // regeneration is noise.
-      silent: true,
-      payload: {
-        song: {
-          ...selectedSong,
-          ...editUpdates,
-        },
-      },
-    });
+    // Rebuild from the song the write returned: the pre-edit copy still holds
+    // the old pictures, so the job would regenerate the old cover.
+    refreshSongArtwork(updatedSong);
 
     setSelectedSongIds([selectedSong.id]);
     wmmBus.publish("wmm.ui.selectionChanged", { songIds: selectedSongIds });
@@ -133,9 +108,7 @@ export function Editor({
     // yet. The drawer's form is uncontrolled and keyed on the song id, which
     // does not change on save, so without this the reopened drawer renders the
     // pre-edit values until a navigation re-derives the selection.
-    setSelectedSongs((prev) =>
-      prev.map((s) => (s.id === updatedSong.id ? updatedSong : s))
-    );
+    setSelectedSongs((prev) => prev.map((s) => (s.id === updatedSong.id ? updatedSong : s)));
 
     setIsAdvancedEdit(false);
   }
@@ -157,11 +130,7 @@ export function Editor({
         : undefined;
 
     if (selectedSongs.length === 1) {
-      const updatedSong = await updateTags(
-        selectedSongs[0],
-        editUpdates,
-        cover
-      );
+      const updatedSong = await updateTags(selectedSongs[0], editUpdates, cover);
 
       notification$.next({
         id: uuidv7(),
@@ -173,12 +142,19 @@ export function Editor({
         state: "completed",
         kind: "Song Edit",
       });
+
+      wmmBus.publish("wmm.library.song.updated", { songId: updatedSong.id });
+
+      // Without this the new cover stayed in the song row while every tile
+      // kept reading the old artwork store entry.
+      refreshSongArtwork(updatedSong);
     } else {
       getJobService().enqueue({
         type: "Bulk Edit",
         payload: {
           songIds: selectedSongIds,
           edits: editUpdates,
+          cover,
         },
       });
     }
@@ -317,27 +293,18 @@ export function Editor({
       let currentSong = filteredSongs.find((s) => s.id == song.id);
 
       if (currentSong) {
-        const updatedSong: Partial<Song> = {
+        const edits: Partial<Song> = {
           title: song.title,
           track: song.track,
           album: albumTitle,
           albumArtist,
         };
 
-        await updateTags(currentSong, updatedSong, cover);
+        const updatedSong = await updateTags(currentSong, edits, cover);
         wmmBus.publish("wmm.library.song.updated", { songId: currentSong.id });
-        getJobService().enqueue({
-          type: "Thumbnail Generation",
-          // The album save already reported itself; the artwork regeneration
-          // toast would be a second notification for the same action.
-          silent: true,
-          payload: {
-            song: {
-              ...currentSong,
-              ...updatedSong,
-            },
-          },
-        });
+        // Rebuild from the saved song so the new cover reaches the artwork
+        // store the tiles read from.
+        refreshSongArtwork(updatedSong);
       }
     }
 
@@ -456,7 +423,7 @@ export function Editor({
           default:
             break;
         }
-      }
+      },
     );
 
     // Album advanced editor (opened from the artist view's album double-click).
@@ -469,14 +436,12 @@ export function Editor({
           albums.flatMap((a) => a.songs).find((s) => s.id === payload.songId);
         if (!song?.album) return;
         const album = albums.find(
-          (a) =>
-            a.title === song.album &&
-            a.artist === (song.artist ?? t("common.unknownArtist"))
+          (a) => a.title === song.album && a.artist === (song.artist ?? t("common.unknownArtist")),
         );
         if (!album) return;
         setSelectedAlbum(album);
         openAdvancedEdit("album");
-      }
+      },
     );
 
     return () => {
@@ -519,11 +484,7 @@ export function Editor({
               </div>
 
               <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setIsAdvancedEdit(true)}
-                  disabled={!editable}
-                >
+                <Button size="sm" onClick={() => setIsAdvancedEdit(true)} disabled={!editable}>
                   <PencilRuler />
                   {t("library.advancedEdit")}
                 </Button>
@@ -571,11 +532,7 @@ export function Editor({
                     <ChevronRight />
                   </Button>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setSelectedSongIds([])}
-                >
+                <Button size="sm" variant="outline" onClick={() => setSelectedSongIds([])}>
                   <X />
                   {t("common.close")}
                 </Button>
@@ -594,9 +551,7 @@ export function Editor({
 
       <Drawer
         open={
-          isAdvancedEdit &&
-          advancedDialog === "song" &&
-          (mode === "songs" || mode === "artists")
+          isAdvancedEdit && advancedDialog === "song" && (mode === "songs" || mode === "artists")
         }
         onOpenChange={setIsAdvancedEdit}
       >
@@ -611,9 +566,7 @@ export function Editor({
                 />
                 <div>
                   <DrawerTitle>{selectedSongs[0].filename}</DrawerTitle>
-                  <DrawerDescription>
-                    {t("metadata.updateDescription")}
-                  </DrawerDescription>
+                  <DrawerDescription>{t("metadata.updateDescription")}</DrawerDescription>
                 </div>
               </div>
             </DrawerHeader>
@@ -636,8 +589,7 @@ export function Editor({
       <AlbumDetailDialog
         open={
           isAdvancedEdit &&
-          (mode === "albums" ||
-            (mode === "artists" && advancedDialog === "album"))
+          (mode === "albums" || (mode === "artists" && advancedDialog === "album"))
         }
         onOpenChange={setIsAdvancedEdit}
         album={selectedAlbum}

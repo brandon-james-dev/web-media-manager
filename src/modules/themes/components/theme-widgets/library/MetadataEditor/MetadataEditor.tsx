@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Editor } from "@/components/editor";
 import { QuickEditForm } from "@/components/quick-edit-form";
 import { getJobService } from "@/core/jobs";
-import { updateTags } from "@/core/metadata";
+import { refreshSongArtwork, updateTags } from "@/core/metadata";
 import { attrString } from "@/modules/themes/core";
 import { wmmBus } from "@/events";
 import { notification$ } from "@/events/notification-events";
@@ -61,24 +61,27 @@ export function ThemeMetadataEditor({ node, style }: ElementProps) {
     if (updates.track !== undefined) editUpdates.track = updates.track;
     const cover = updates.coverFront
       ? { coverFront: updates.coverFront }
-      : undefined;
+      : updates.removeCoverFront
+        ? { removeCoverFront: true }
+        : undefined;
 
     if (selectedSongs.length === 1) {
       const updated = await updateTags(selectedSongs[0], editUpdates, cover);
       notification$.next({
         id: uuidv7(),
         title: t("notification.songUpdated"),
-        detail: t("notification.songUpdatedDetail", [
-          updated.title ?? "",
-          updated.artist ?? "",
-        ]),
+        detail: t("notification.songUpdatedDetail", [updated.title ?? "", updated.artist ?? ""]),
         state: "completed",
         kind: "Song Edit",
       });
+      wmmBus.publish("wmm.library.song.updated", { songId: updated.id });
+      // The tiles read the artwork store, not the song row, so a new cover
+      // only shows once its thumbnails are rebuilt.
+      refreshSongArtwork(updated);
     } else {
       getJobService().enqueue({
         type: "Bulk Edit",
-        payload: { songIds: state.selectedSongIds, edits: editUpdates },
+        payload: { songIds: state.selectedSongIds, edits: editUpdates, cover },
       });
     }
 
@@ -106,10 +109,7 @@ export function ThemeMetadataEditor({ node, style }: ElementProps) {
             : t("library.quickEditSelected", [selectedSongs.length])}
         </span>
         {selectedSongs.length === 0 ? null : (
-          <QuickEditForm
-            songs={selectedSongs}
-            onApply={(updates) => void handleApply(updates)}
-          />
+          <QuickEditForm songs={selectedSongs} onApply={(updates) => void handleApply(updates)} />
         )}
       </div>
     </WidgetFrame>

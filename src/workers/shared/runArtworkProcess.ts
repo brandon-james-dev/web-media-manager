@@ -16,7 +16,7 @@ import type { Song, SongArtwork } from "@/models";
 async function resolvePictureBytes(
   pic: { data?: Uint8Array; url?: string },
   song: Song,
-  musicSourceConfig?: MusicSourceImportConfig
+  musicSourceConfig?: MusicSourceImportConfig,
 ): Promise<Uint8Array | null> {
   if (pic.data && pic.data.length > 0) return pic.data;
 
@@ -30,7 +30,7 @@ async function resolvePictureBytes(
   const collector = getStrategy(
     source.kind,
     musicSourceConfig?.sourceProvider,
-    source.kind === "plugin" ? source.pluginId : undefined
+    source.kind === "plugin" ? source.pluginId : undefined,
   );
   if (!collector) return null;
   return collector.resolvePictureBytes(pic, song, musicSourceConfig);
@@ -45,7 +45,7 @@ export async function runArtworkProcess(
   },
   isCancelled: () => boolean,
   reportProgress: (progress: WorkerProgress) => void,
-  parentJobId?: string
+  parentJobId?: string,
 ): Promise<{ ok: true; songId: string } | { cancelled: true }> {
   const artworkStore = getSongArtworkStore();
   const { song } = payload;
@@ -57,13 +57,9 @@ export async function runArtworkProcess(
   const total = pictures.length;
 
   if (!total) {
-    const now = Date.now();
-    await artworkStore.save({
-      songId,
-      hasEmbedded: false,
-      addedAt: now,
-      updatedAt: now,
-    });
+    // No pictures left: drop the rows instead of saving an empty one. An empty
+    // row kept the old cover alive, because the store is what the tiles read.
+    await artworkStore.removeBySong(songId);
 
     return { ok: true, songId };
   }
@@ -86,11 +82,7 @@ export async function runArtworkProcess(
     // Resolve raw bytes (embedded data, or the largest available remote
     // image for subsonic cover art), then resample locally into the
     // thumbnail sizes.
-    const picBytes = await resolvePictureBytes(
-      pic,
-      song,
-      payload.musicSourceConfig
-    );
+    const picBytes = await resolvePictureBytes(pic, song, payload.musicSourceConfig);
     if (!picBytes) continue;
 
     const bitmap = await createImageBitmap(new Blob([picBytes.slice().buffer]));
@@ -104,12 +96,10 @@ export async function runArtworkProcess(
     if (isCancelled()) return { cancelled: true };
 
     // PARALLEL thumbnail generation
-    const thumbnailPromises = Object.entries(ThumbnailSize).map(
-      async ([key, size]) => {
-        const blob = await resizeBitmap(bitmap, size);
-        return [key, blob] as const;
-      }
-    );
+    const thumbnailPromises = Object.entries(ThumbnailSize).map(async ([key, size]) => {
+      const blob = await resizeBitmap(bitmap, size);
+      return [key, blob] as const;
+    });
 
     const thumbnailEntries = await Promise.all(thumbnailPromises);
 
@@ -169,6 +159,15 @@ export async function runArtworkProcess(
       },
       checkpoint: { done: i + 1 },
     });
+  }
+
+  // A type that is no longer in the song's pictures must lose its row too:
+  // removing only the front cover left the old front row serving the image.
+  const types = new Set(pictures.map((pic) => pic.type));
+  for (const row of existingPictures) {
+    if (row.artworkType !== undefined && !types.has(row.artworkType)) {
+      await artworkStore.removeBySong(songId, row.artworkType);
+    }
   }
 
   self.postMessage({

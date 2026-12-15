@@ -7,14 +7,50 @@
  * needs the same answer synchronously, so the ids are loaded once and shared
  * rather than queried per row or per comparison.
  */
+import type { Song } from "@/models";
+
 let snapshot: ReadonlySet<string> = new Set();
 const subscribers = new Set<() => void>();
 let started = false;
+
+/**
+ * Source ids whose songs are always available (local folder, sync device).
+ *
+ * Kept in module scope so a song added mid-import can be classified without
+ * re-reading every source, which is what made the snapshot lag behind the
+ * import: it was only rebuilt once the job finished.
+ */
+let alwaysOfflineSources: ReadonlySet<string> = new Set();
 
 function emit(): void {
   for (const subscriber of subscribers) {
     subscriber();
   }
+}
+
+/**
+ * Add a song that arrived after the snapshot was built.
+ *
+ * A Bulk Import writes songs one at a time and the table renders them as they
+ * land, so waiting for the completion event left every row reading as not
+ * offline for the whole run. O(1) per song instead of a full reload.
+ */
+function addSongIfAlwaysOffline(song: Song): void {
+  if (!alwaysOfflineSources.has(song.sourceId)) return;
+  if (snapshot.has(song.id)) return;
+
+  snapshot = new Set(snapshot).add(song.id);
+  emit();
+}
+
+/** Drop a song that was deleted after the snapshot was built. */
+function removeSong(songId: string): void {
+  if (!snapshot.has(songId)) return;
+
+  const next = new Set(snapshot);
+  next.delete(songId);
+  snapshot = next;
+  emit();
 }
 
 /**
@@ -81,6 +117,8 @@ export async function reloadOfflineSongIds(): Promise<void> {
       sources.filter((s) => isAlwaysOfflineKind(s.kind)).map((s) => s.id),
     );
 
+    alwaysOfflineSources = alwaysOffline;
+
     for (const song of songs) {
       if (alwaysOffline.has(song.sourceId)) ids.add(song.id);
     }
@@ -103,6 +141,7 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
 
   let unsubscribeCache: (() => void) | undefined;
   let unsubscribeImport: (() => void) | undefined;
+  let unsubscribeSongs: Array<() => void> = [];
   let cancelled = false;
 
   if (subscribeToCacheChanges) {
@@ -129,7 +168,12 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
 
   // A source added mid-session brings songs that are already on disk, so the
   // snapshot has to be rebuilt or those songs read as unavailable.
-  void import("@/core/ports").then(({ getSourcesStore }) => {
+  //
+  // Song writes are watched for the same reason: an import saves each song as
+  // it lands, and the table renders those rows immediately. Rebuilding only on
+  // completion left every imported row reading as not offline for the whole
+  // run, so each add is folded into the snapshot as it happens.
+  void import("@/core/ports").then(({ getSourcesStore, getStore }) => {
     if (cancelled) return;
 
     try {
@@ -142,6 +186,21 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
     } catch {
       // No provider registered yet: the cache subscription still covers writes.
     }
+
+    try {
+      const songs = getStore();
+
+      unsubscribeSongs = [
+        songs.onAdded(addSongIfAlwaysOffline),
+        songs.onDeleted((song) => removeSong(song.id)),
+        songs.onStoreCleared(() => {
+          snapshot = new Set();
+          emit();
+        }),
+      ];
+    } catch {
+      // No song store yet: the completion reload still covers the import.
+    }
   });
 
   return () => {
@@ -149,12 +208,15 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
     subscribers.delete(listener);
     unsubscribeCache?.();
     unsubscribeImport?.();
+    for (const unsubscribe of unsubscribeSongs) unsubscribe();
+    unsubscribeSongs = [];
   };
 }
 
 /** Test seam: drop the snapshot and its cache subscription. */
 export function resetOfflineSongIds(): void {
   snapshot = new Set();
+  alwaysOfflineSources = new Set();
   started = false;
   emit();
 }
