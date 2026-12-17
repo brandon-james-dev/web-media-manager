@@ -1,5 +1,4 @@
 import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 
 import { Button } from "../ui/button";
@@ -14,13 +13,15 @@ export function DraggableHeader({
   tableRef,
   onResizeEnd,
 }: DraggableHeaderProps) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useSortable({
-      id: header.column.id,
-    });
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useSortable({
+    id: header.column.id,
+  });
 
+  // A plain 2D translate, not dnd-kit's `CSS.Transform.toString`: that emits
+  // `translate3d(...) scaleX(...) scaleY(...)`, which put the header on a 3D
+  // layer and squashed it while a neighbour was dragged over it.
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: transform === null ? undefined : `translate(${transform.x}px, ${transform.y}px)`,
     opacity: isDragging ? 0.8 : 1,
     width: `calc(var(--header-${header.id}-size) * 1px)`,
     transition: "transform 0.15s ease",
@@ -41,10 +42,7 @@ export function DraggableHeader({
     let width = startWidth;
 
     const move = (e: PointerEvent) => {
-      width = Math.min(
-        maxSize,
-        Math.max(minSize, startWidth + e.clientX - startX)
-      );
+      width = Math.min(maxSize, Math.max(minSize, startWidth + e.clientX - startX));
       if (!el) return;
       el.style.setProperty(`--header-${header.id}-size`, String(width));
       el.style.setProperty(`--col-${column.id}-size`, String(width));

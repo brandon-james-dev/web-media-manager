@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   columnOrderingFeature,
@@ -20,14 +13,17 @@ import {
   type RowSelectionState,
 } from "@tanstack/react-table";
 import {
-  SortableContext,
-  arrayMove,
-  horizontalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import {
-  DraggableTrack,
-  useRegisterDragEnd,
-} from "@/components/library-sidebar";
+  DndContext,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from "@dnd-kit/core";
+import { SortableContext, arrayMove, horizontalListSortingStrategy } from "@dnd-kit/sortable";
+import { DraggableTrack } from "@/components/library-sidebar";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -43,10 +39,7 @@ import type { SongTableProps } from "./SongTableProps";
 import { SongRow } from "./TanstackSongRow";
 import { DraggableHeader } from "./DraggableHeader";
 import { SONG_COLUMN_LABEL_KEYS, createSongColumns } from "./createSongColumns";
-import {
-  loadSongTableColumns,
-  saveSongTableColumns,
-} from "@/core/ui";
+import { loadSongTableColumns, saveSongTableColumns } from "@/core/ui";
 
 const features = tableFeatures({
   rowSelectionFeature,
@@ -57,9 +50,16 @@ const features = tableFeatures({
   columnOrderingFeature,
 });
 
-const selectorIds = Object.fromEntries(
-  Object.keys(selectors).map((key) => [key, key])
-) as Record<SortableColumn, string>;
+const selectorIds = Object.fromEntries(Object.keys(selectors).map((key) => [key, key])) as Record<
+  SortableColumn,
+  string
+>;
+
+/** Keep a dragged column on the header's horizontal axis. */
+const lockToHorizontalAxis: Modifier = ({ transform }) => ({
+  ...transform,
+  y: 0,
+});
 
 export function TanstackSongTable(props: SongTableProps) {
   const {
@@ -88,7 +88,7 @@ export function TanstackSongTable(props: SongTableProps) {
 
   const rowSelection: RowSelectionState = useMemo(
     () => Object.fromEntries(selectedSongIds.map((id) => [id, true])),
-    [selectedSongIds]
+    [selectedSongIds],
   );
 
   const columns = useMemo(() => createSongColumns(features, t), [t]);
@@ -97,15 +97,11 @@ export function TanstackSongTable(props: SongTableProps) {
 
   const [columnOrder, setColumnOrder] = useState<ColumnOrderState>(() => {
     const defaults = columns.map((c) => c.id!) as string[];
-    const saved = (savedColumns.order ?? []).filter((id) =>
-      defaults.includes(id)
-    );
+    const saved = (savedColumns.order ?? []).filter((id) => defaults.includes(id));
     return [...saved, ...defaults.filter((id) => !saved.includes(id))];
   });
 
-  const [columnVisibility, setColumnVisibility] = useState<
-    Record<string, boolean>
-  >(() => ({
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(() => ({
     ...Object.fromEntries(columns.map((c) => [c.id!, true])),
     ...savedColumns.visibility,
   }));
@@ -166,16 +162,13 @@ export function TanstackSongTable(props: SongTableProps) {
       },
 
       onSortingChange: (updater) => {
-        const next =
-          typeof updater === "function"
-            ? updater(table.state.sorting)
-            : updater;
+        const next = typeof updater === "function" ? updater(table.state.sorting) : updater;
 
         const s = next[0];
         if (!s) return;
 
         const col = (Object.keys(selectorIds) as SortableColumn[]).find(
-          (key) => selectorIds[key] === s.id
+          (key) => selectorIds[key] === s.id,
         );
 
         if (col) onSort?.(col);
@@ -188,29 +181,34 @@ export function TanstackSongTable(props: SongTableProps) {
       rowSelection: state.rowSelection,
       columnVisibility: state.columnVisibility,
       columnOrder: state.columnOrder,
-    })
+    }),
   );
 
-  function handleDragEnd(event: any) {
-    const { active, over } = event;
+  // Column reordering gets a drag context of its own, wrapped around the
+  // header row alone. The layout's context is gated on there being a sidebar
+  // drop target, which a column drag never needs, so sharing it left the
+  // header grip inert whenever the sidebar was closed or the page was in edit
+  // mode. Track drags still run through the layout's context.
+  const headerSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 150, tolerance: 5 },
+    }),
+  );
 
-    // A track drag belongs to the page's sidebar context, which the layout
-    // already dispatches on drag end. Calling `onTrackDrop` here as well ran
-    // every drop twice (two playlist writes, two toasts).
-    if (String(active.id).startsWith("track:")) {
-      return;
-    }
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (over === null || active.id === over.id) return;
 
-    if (over && active.id !== over.id) {
-      setColumnOrder((old) => {
-        const oldIndex = old.indexOf(active.id);
-        const newIndex = old.indexOf(over.id);
+    const activeId = String(active.id);
+    const overId = String(over.id);
 
-        const next = arrayMove(old, oldIndex, newIndex);
+    setColumnOrder((old) => {
+      const oldIndex = old.indexOf(activeId);
+      const newIndex = old.indexOf(overId);
+      if (oldIndex < 0 || newIndex < 0) return old;
 
-        return next;
-      });
-    }
+      return arrayMove(old, oldIndex, newIndex);
+    });
   }
 
   const tableRef = useRef<HTMLDivElement>(null);
@@ -234,9 +232,7 @@ export function TanstackSongTable(props: SongTableProps) {
   const rowVirtualizer = useVirtualizer({
     count: isVirtualizing ? rows.length : 0,
     getScrollElement: () =>
-      tableRef.current?.closest<HTMLElement>(
-        '[data-slot="scroll-area-viewport"]'
-      ) ?? null,
+      tableRef.current?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? null,
     estimateSize: () => 28,
     overscan: 20,
     getItemKey: (index) => rows[index]?.id ?? index,
@@ -252,14 +248,8 @@ export function TanstackSongTable(props: SongTableProps) {
       if (!el) return;
 
       for (const header of table.getFlatHeaders()) {
-        el.style.setProperty(
-          `--header-${header.id}-size`,
-          String(header.getSize())
-        );
-        el.style.setProperty(
-          `--col-${header.column.id}-size`,
-          String(header.column.getSize())
-        );
+        el.style.setProperty(`--header-${header.id}-size`, String(header.getSize()));
+        el.style.setProperty(`--col-${header.column.id}-size`, String(header.column.getSize()));
       }
 
       el.style.width = `${table.getTotalSize()}px`;
@@ -271,22 +261,21 @@ export function TanstackSongTable(props: SongTableProps) {
     return () => unsubscribe();
   }, [table]);
 
-  // Column reordering runs through the layout's drag context: a context of
-  // its own here would hide the sidebar's drop targets from a track drag.
-  useRegisterDragEnd(handleDragEnd);
-
   return (
     <div ref={tableRef} className="text-sm select-none min-w-full">
-        <ContextMenu>
-          <ContextMenuTrigger
-            render={
-              <div className="sticky top-0 bg-background">
+      <ContextMenu>
+        <ContextMenuTrigger
+          render={
+            <div className="sticky top-0 bg-background">
+              <DndContext
+                sensors={headerSensors}
+                collisionDetection={closestCenter}
+                modifiers={[lockToHorizontalAxis]}
+                onDragEnd={handleDragEnd}
+              >
                 {table.getHeaderGroups().map((headerGroup) => (
                   <div key={headerGroup.id} className="flex bg-accent/30">
-                    <SortableContext
-                      items={columnOrder}
-                      strategy={horizontalListSortingStrategy}
-                    >
+                    <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
                       {headerGroup.headers.map((header) => (
                         <DraggableHeader
                           key={header.id}
@@ -299,87 +288,76 @@ export function TanstackSongTable(props: SongTableProps) {
                     </SortableContext>
                   </div>
                 ))}
-              </div>
-            }
-          ></ContextMenuTrigger>
+              </DndContext>
+            </div>
+          }
+        ></ContextMenuTrigger>
 
-          <ContextMenuContent className="w-48">
-            <ContextMenuGroup>
-              {table.getAllLeafColumns().map((col) => {
-                // The title identifies the row, so it stays visible; the item
-                // is disabled rather than hidden so the menu keeps its shape.
-                const locked = col.id === "title";
-                return (
-                  <ContextMenuCheckboxItem
-                    key={col.id}
-                    checked={col.getIsVisible()}
-                    disabled={locked}
-                    onCheckedChange={(checked) => {
-                      if (locked) return;
-                      col.toggleVisibility(!!checked);
-                    }}
-                    className="capitalize"
-                  >
-                    {t(
-                      SONG_COLUMN_LABEL_KEYS[
-                        col.id as keyof typeof SONG_COLUMN_LABEL_KEYS
-                      ]
-                    )}
-                  </ContextMenuCheckboxItem>
-                );
-              })}
-            </ContextMenuGroup>
-
-            <ContextMenuSeparator />
-
-            <ContextMenuGroup>
-              <ContextMenuItem
-                onClick={() => table.toggleAllColumnsVisible(true)}
-              >
-                {t("common.reset")}
-              </ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuContent>
-        </ContextMenu>
-
-        {rows.length === 0 ? (
-          <div className="h-24 flex items-center justify-center">
-            {t("library.noResults")}
-          </div>
-        ) : isVirtualizing ? (
-          <div
-            style={{ height: rowVirtualizer.getTotalSize() }}
-            className="relative"
-          >
-            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-              const row = rows[virtualRow.index];
+        <ContextMenuContent className="w-48">
+          <ContextMenuGroup>
+            {table.getAllLeafColumns().map((col) => {
+              // The title identifies the row, so it stays visible; the item
+              // is disabled rather than hidden so the menu keeps its shape.
+              const locked = col.id === "title";
               return (
-                <div
-                  key={virtualRow.key}
-                  data-index={virtualRow.index}
-                  className="absolute top-0 left-0 w-full odd:bg-accent/5"
-                  style={{
-                    // No fixed height here: measureElement reads the row's
-                    // natural height. Fixing height plus measuring the same
-                    // element creates a feedback loop that locks rows to the
-                    // initial estimate (wrong spacing).
-                    transform: `translateY(${virtualRow.start}px)`,
+                <ContextMenuCheckboxItem
+                  key={col.id}
+                  checked={col.getIsVisible()}
+                  disabled={locked}
+                  onCheckedChange={(checked) => {
+                    if (locked) return;
+                    col.toggleVisibility(!!checked);
                   }}
-                  ref={rowVirtualizer.measureElement}
+                  className="capitalize"
                 >
-                  {virtualRowRenderer ? (
-                    virtualRowRenderer(row.original)
-                  ) : (
-                    <DraggableTrack
-                      key={row.id}
-                      songId={row.original.id}
-                      songIds={
-                        selectedSongIds.length > 1 &&
-                        selectedSongIds.includes(row.original.id)
-                          ? selectedSongIds
-                          : undefined
-                      }
-                    >
+                  {t(SONG_COLUMN_LABEL_KEYS[col.id as keyof typeof SONG_COLUMN_LABEL_KEYS])}
+                </ContextMenuCheckboxItem>
+              );
+            })}
+          </ContextMenuGroup>
+
+          <ContextMenuSeparator />
+
+          <ContextMenuGroup>
+            <ContextMenuItem onClick={() => table.toggleAllColumnsVisible(true)}>
+              {t("common.reset")}
+            </ContextMenuItem>
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+
+      {rows.length === 0 ? (
+        <div className="h-24 flex items-center justify-center">{t("library.noResults")}</div>
+      ) : isVirtualizing ? (
+        <div style={{ height: rowVirtualizer.getTotalSize() }} className="relative">
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+            const row = rows[virtualRow.index];
+            return (
+              <div
+                key={virtualRow.key}
+                data-index={virtualRow.index}
+                className="absolute top-0 left-0 w-full odd:bg-accent/5"
+                style={{
+                  // No fixed height here: measureElement reads the row's
+                  // natural height. Fixing height plus measuring the same
+                  // element creates a feedback loop that locks rows to the
+                  // initial estimate (wrong spacing).
+                  transform: `translateY(${virtualRow.start}px)`,
+                }}
+                ref={rowVirtualizer.measureElement}
+              >
+                {virtualRowRenderer ? (
+                  virtualRowRenderer(row.original)
+                ) : (
+                  <DraggableTrack
+                    key={row.id}
+                    songId={row.original.id}
+                    songIds={
+                      selectedSongIds.length > 1 && selectedSongIds.includes(row.original.id)
+                        ? selectedSongIds
+                        : undefined
+                    }
+                  >
                     <SongRow
                       song={row.original}
                       row={row}
@@ -387,50 +365,49 @@ export function TanstackSongTable(props: SongTableProps) {
                       rowSelection={rowSelection}
                       isEditMultiple={isEditMultiple}
                       onSongDoubleClicked={onSongDoubleClicked}
-                        registerRowRef={registerRowRef}
-                        orderedSongIds={orderedSongIds}
-                        selectionAnchor={selectionAnchor}
-                        setSelectionAnchor={setSelectionAnchor}
-                      />
-                    </DraggableTrack>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col">
-            {rows.map((row) =>
-              virtualRowRenderer ? (
-                virtualRowRenderer(row.original)
-              ) : (
-                <DraggableTrack
-                  key={row.id}
-                  songId={row.original.id}
-                  songIds={
-                    selectedSongIds.length > 1 &&
-                    selectedSongIds.includes(row.original.id)
-                      ? selectedSongIds
-                      : undefined
-                  }
-                >
-                  <SongRow
-                    song={row.original}
-                    row={row}
-                    table={table}
-                    rowSelection={rowSelection}
-                    isEditMultiple={isEditMultiple}
-                    onSongDoubleClicked={onSongDoubleClicked}
-                    registerRowRef={registerRowRef}
-                    orderedSongIds={orderedSongIds}
-                    selectionAnchor={selectionAnchor}
-                    setSelectionAnchor={setSelectionAnchor}
-                  />
-                </DraggableTrack>
-              )
-            )}
-          </div>
-        )}
-      </div>
+                      registerRowRef={registerRowRef}
+                      orderedSongIds={orderedSongIds}
+                      selectionAnchor={selectionAnchor}
+                      setSelectionAnchor={setSelectionAnchor}
+                    />
+                  </DraggableTrack>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col">
+          {rows.map((row) =>
+            virtualRowRenderer ? (
+              virtualRowRenderer(row.original)
+            ) : (
+              <DraggableTrack
+                key={row.id}
+                songId={row.original.id}
+                songIds={
+                  selectedSongIds.length > 1 && selectedSongIds.includes(row.original.id)
+                    ? selectedSongIds
+                    : undefined
+                }
+              >
+                <SongRow
+                  song={row.original}
+                  row={row}
+                  table={table}
+                  rowSelection={rowSelection}
+                  isEditMultiple={isEditMultiple}
+                  onSongDoubleClicked={onSongDoubleClicked}
+                  registerRowRef={registerRowRef}
+                  orderedSongIds={orderedSongIds}
+                  selectionAnchor={selectionAnchor}
+                  setSelectionAnchor={setSelectionAnchor}
+                />
+              </DraggableTrack>
+            ),
+          )}
+        </div>
+      )}
+    </div>
   );
 }

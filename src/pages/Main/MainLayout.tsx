@@ -16,20 +16,14 @@ import {
   type Modifier,
 } from "@dnd-kit/core";
 import {
-  SidebarDragProvider,
   parseSidebarDropId,
   songIdsFromDrag,
-  useSidebarDrag,
   type SidebarView,
 } from "@/components/library-sidebar";
 import { LibrarySidebarContent } from "./LibrarySidebarContent";
 import { addSongsToPlaylist, removeSongFromPlaylist } from "@/core/playlists";
 import { wmmBus } from "@/events";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toggle } from "@/components/ui/toggle";
 import { SourceFilter } from "@/components/source-filter";
@@ -60,12 +54,7 @@ import {
   type ReactNode,
 } from "react";
 import { getSourcesStore } from "@/core/ports";
-import {
-  Outlet,
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router";
 import { Editor } from "@/components/editor";
 import { useIsMobile, useIsTablet, useIsTv } from "@/hooks/useIsMobile";
 import { cn } from "cn";
@@ -82,9 +71,9 @@ type MainContext = {
   setSort: React.Dispatch<
     React.SetStateAction<
       | {
-        selector: (item: Song) => any;
-        desc: boolean;
-      }
+          selector: (item: Song) => any;
+          desc: boolean;
+        }
       | undefined
     >
   >;
@@ -114,9 +103,10 @@ function modeFromPath(pathname: string) {
 /**
  * The layout's single drag context.
  *
- * It sits inside the provider so it can run the handlers nested views
- * registered, and it owns the sensors so every draggable in the layout shares
- * one activation threshold.
+ * It owns the sensors so every draggable in the layout shares one activation
+ * threshold. Column reordering keeps a context of its own around the song
+ * table's header, because it needs no drop target and so must not be gated on
+ * the sidebar being open.
  */
 /**
  * Keeps the drag ghost centred on the pointer.
@@ -125,28 +115,19 @@ function modeFromPath(pathname: string) {
  * centred on the row rather than the cursor until the pointer moves, and stays
  * offset by however far from the row's centre it was grabbed.
  */
-const centerOnCursor: Modifier = ({
-  activatorEvent,
-  draggingNodeRect,
-  transform,
-}) => {
+const centerOnCursor: Modifier = ({ activatorEvent, draggingNodeRect, transform }) => {
   if (!(activatorEvent instanceof PointerEvent) || draggingNodeRect === null) {
     return transform;
   }
 
-  const offsetX =
-    activatorEvent.clientX - draggingNodeRect.left - draggingNodeRect.width / 2;
-  const offsetY =
-    activatorEvent.clientY - draggingNodeRect.top - draggingNodeRect.height / 2;
+  const offsetX = activatorEvent.clientX - draggingNodeRect.left - draggingNodeRect.width / 2;
+  const offsetY = activatorEvent.clientY - draggingNodeRect.top - draggingNodeRect.height / 2;
 
   return { ...transform, x: transform.x + offsetX, y: transform.y + offsetY };
 };
 
 /** Take each song out of the playlist, one write per song. */
-async function removeFromPlaylist(
-  playlistId: string,
-  songIds: string[]
-): Promise<void> {
+async function removeFromPlaylist(playlistId: string, songIds: string[]): Promise<void> {
   for (const songId of songIds) {
     try {
       await removeSongFromPlaylist(playlistId, songId);
@@ -175,11 +156,7 @@ const pointerOnlyCollision: CollisionDetection = (args) => pointerWithin(args);
  * memo keyed on the outlet context: an unrelated re-render of the layout stops
  * here instead of reaching the table.
  */
-const PageHost = memo(function PageHost({
-  context,
-}: {
-  context: MainContext;
-}) {
+const PageHost = memo(function PageHost({ context }: { context: MainContext }) {
   return <Outlet context={context} />;
 });
 
@@ -193,7 +170,6 @@ function SidebarDndArea({
   enabled: boolean;
   children: ReactNode;
 }) {
-  const drag = useSidebarDrag();
   const { t } = useTranslation();
   // The ghost follows the pointer, so it carries the dragged row's title and
   // artist, how many songs travel with it, and how far it is leaning.
@@ -213,7 +189,7 @@ function SidebarDndArea({
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 180, tolerance: 8 },
-    })
+    }),
   );
   // Same length as `sensors` on purpose: dnd-kit spreads the array into a
   // `useEffect` dependency list, so swapping in a shorter array changes that
@@ -225,7 +201,7 @@ function SidebarDndArea({
     }),
     useSensor(TouchSensor, {
       activationConstraint: { distance: Number.POSITIVE_INFINITY },
-    })
+    }),
   );
 
   const settle = () => {
@@ -253,7 +229,7 @@ function SidebarDndArea({
                 title: typeof data.title === "string" ? data.title : t("metadata.track"),
                 artist: typeof data.artist === "string" ? data.artist : "",
                 count: songIds.length,
-              }
+              },
         );
         lastDeltaX.current = 0;
         setLean(0);
@@ -271,7 +247,6 @@ function SidebarDndArea({
         setGhost(null);
         setLean(0);
         onSidebarDrop(event);
-        drag?.runDragEnd(event);
       }}
       onDragCancel={() => {
         setGhost(null);
@@ -314,9 +289,7 @@ function SidebarDndArea({
                     {ghost.artist}
                   </span>
                 )}
-                {ghost.count > 1 && (
-                  <Badge className="shrink-0 tabular-nums">{ghost.count}</Badge>
-                )}
+                {ghost.count > 1 && <Badge className="shrink-0 tabular-nums">{ghost.count}</Badge>}
               </div>
             </div>
           </div>
@@ -352,8 +325,7 @@ function MainLayout() {
   // A view already open full screen must not also appear in the sidebar: the
   // same list twice, the narrower copy duplicating the page beside it.
   const sidebarBlocked =
-    (isPlaylistsPage && sidebarView === "playlists") ||
-    (isSyncPage && sidebarView === "sync");
+    (isPlaylistsPage && sidebarView === "playlists") || (isSyncPage && sidebarView === "sync");
   const sidebarVisible = sidebarOpen && !sidebarBlocked;
 
   /**
@@ -366,8 +338,7 @@ function MainLayout() {
     const data = event.active.data.current;
     const songIds = songIdsFromDrag(data);
     const target = parseSidebarDropId(event.over?.id);
-    const fromPlaylistId =
-      typeof data?.fromPlaylistId === "string" ? data.fromPlaylistId : null;
+    const fromPlaylistId = typeof data?.fromPlaylistId === "string" ? data.fromPlaylistId : null;
 
     if (songIds.length === 0) {
       return;
@@ -414,8 +385,7 @@ function MainLayout() {
   const [sourceCount, setSourceCount] = useState<number | null>(null);
   useEffect(() => {
     const store = getSourcesStore();
-    const load = () =>
-      void store.getSources().then((next) => setSourceCount(next.length));
+    const load = () => void store.getSources().then((next) => setSourceCount(next.length));
     load();
     const unsubAdded = store.onSourceAdded(load);
     const unsubCleared = store.onSourcesCleared(load);
@@ -463,9 +433,7 @@ function MainLayout() {
     }
   }
 
-  function handleFilterTextChange(
-    evt: ChangeEvent<HTMLInputElement, HTMLInputElement>
-  ): void {
+  function handleFilterTextChange(evt: ChangeEvent<HTMLInputElement, HTMLInputElement>): void {
     const text = evt.target.value;
     setQueryText(text);
 
@@ -485,8 +453,7 @@ function MainLayout() {
 
   // The compact bottom navigation replaces the header tabs on phones and
   // tablets. Sync is desktop-first and stays reachable by URL.
-  const showBottomNav =
-    isCompact && hasSources && (total ?? 0) > 0 && !isSyncPage;
+  const showBottomNav = isCompact && hasSources && (total ?? 0) > 0 && !isSyncPage;
 
   // The album drawer portals to <body>, so it cannot read this subtree's
   // layout. Publish the bottom chrome's measured height as a root variable
@@ -501,10 +468,7 @@ function MainLayout() {
     if (!el) return;
 
     const apply = () => {
-      document.documentElement.style.setProperty(
-        "--sheet-offset",
-        `${el.offsetHeight}px`
-      );
+      document.documentElement.style.setProperty("--sheet-offset", `${el.offsetHeight}px`);
     };
 
     apply();
@@ -535,7 +499,7 @@ function MainLayout() {
       sort,
       setSort,
       handleSidebarDrop,
-    ]
+    ],
   );
 
   /**
@@ -544,10 +508,7 @@ function MainLayout() {
    * a song table of thousands of rows costs seconds per toggle. Holding the
    * element lets React bail out on the identical reference instead.
    */
-  const page = useMemo(
-    () => <PageHost context={outletContext} />,
-    [outletContext]
-  );
+  const page = useMemo(() => <PageHost context={outletContext} />, [outletContext]);
   return (
     <div className="flex flex-col h-full select-none">
       {!isTv && (
@@ -606,10 +567,7 @@ function MainLayout() {
             </Tabs>
           </div>
 
-          <div
-            className="flex min-w-0 flex-1 items-center justify-center"
-            hidden={isCompact}
-          >
+          <div className="flex min-w-0 flex-1 items-center justify-center" hidden={isCompact}>
             <InputGroup ref={setSearchAnchor} className="w-full max-w-xs">
               <InputGroupInput
                 placeholder={t("search.placeholder")}
@@ -671,10 +629,11 @@ function MainLayout() {
                 text-sm font-medium
                 transition-all cursor-default
 
-                ${isActive
+                ${
+                  isActive
                     ? "text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                  }
+                }
               `}
               >
                 <ListMusic className="h-4 w-4" />
@@ -698,10 +657,11 @@ function MainLayout() {
                 text-sm font-medium
                 transition-all cursor-default
 
-                ${isActive
-                      ? "text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                    }
+                ${
+                  isActive
+                    ? "text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }
               `}
                 >
                   <MonitorSmartphone className="h-4 w-4" />
@@ -720,11 +680,7 @@ function MainLayout() {
               size="icon"
               variant={sidebarVisible ? "secondary" : "ghost"}
               className="shrink-0"
-              title={
-                sidebarBlocked
-                  ? t("navigation.sidebarBlocked")
-                  : t("navigation.sidebar")
-              }
+              title={sidebarBlocked ? t("navigation.sidebarBlocked") : t("navigation.sidebar")}
               aria-label={t("navigation.sidebar")}
               aria-pressed={sidebarVisible}
               disabled={sidebarBlocked}
@@ -736,35 +692,27 @@ function MainLayout() {
         </div>
       )}
 
-      <SidebarDragProvider>
-        <SidebarDndArea
-          onSidebarDrop={handleSidebarDrop}
-          enabled={dragEnabled}
+      <SidebarDndArea onSidebarDrop={handleSidebarDrop} enabled={dragEnabled}>
+        <div
+          className="relative flex min-h-0 flex-1 overflow-hidden"
+          data-drag-enabled={dragEnabled ? "true" : undefined}
         >
-          <div
-            className="relative flex min-h-0 flex-1 overflow-hidden"
-            data-drag-enabled={dragEnabled ? "true" : undefined}
-          >
-            <div className="min-w-0 flex-1 overflow-hidden">{page}</div>
+          <div className="min-w-0 flex-1 overflow-hidden">{page}</div>
 
-            {sidebarVisible && (
-              // Narrow and overlaid on small screens so the track list stays
-              // visible beside it and remains draggable; a fixed column from md.
-              <div
-                className={cn(
-                  "absolute inset-y-0 right-0 z-raised w-56 border-l shadow-lg",
-                  "md:static md:w-96 md:shadow-none"
-                )}
-              >
-                <LibrarySidebarContent
-                  view={sidebarView}
-                  onClose={() => setSidebarOpen(false)}
-                />
-              </div>
-            )}
-          </div>
-        </SidebarDndArea>
-      </SidebarDragProvider>
+          {sidebarVisible && (
+            // Narrow and overlaid on small screens so the track list stays
+            // visible beside it and remains draggable; a fixed column from md.
+            <div
+              className={cn(
+                "absolute inset-y-0 right-0 z-raised w-56 border-l shadow-lg",
+                "md:static md:w-96 md:shadow-none",
+              )}
+            >
+              <LibrarySidebarContent view={sidebarView} onClose={() => setSidebarOpen(false)} />
+            </div>
+          )}
+        </div>
+      </SidebarDndArea>
 
       {!isTv && (
         <div
@@ -772,7 +720,7 @@ function MainLayout() {
           className={cn(
             "relative w-full shrink-0 px-2 pb-2",
             isCompact && "mx-auto max-w-3xl",
-            isTablet && showBottomNav && "flex items-stretch gap-2"
+            isTablet && showBottomNav && "flex items-stretch gap-2",
           )}
         >
           {isMobileSearchOpen && (
@@ -812,16 +760,12 @@ function MainLayout() {
             className={cn(
               "w-full min-w-0 shrink-0 overflow-hidden rounded-xl shadow-lg",
               isTablet && showBottomNav && "order-2 min-w-0 flex-1",
-              isCompact &&
-              activeMode === "playback" &&
-              "relative z-chrome-row overflow-visible"
+              isCompact && activeMode === "playback" && "relative z-chrome-row overflow-visible",
             )}
             hidden={isSyncPage || !hasSources || (total ?? 0) === 0}
           >
             {activeMode === "edit" && (
-              <Editor
-                mode={activeTab as "songs" | "albums" | "artists" | "playlists"}
-              />
+              <Editor mode={activeTab as "songs" | "albums" | "artists" | "playlists"} />
             )}
 
             {activeMode === "playback" && <PlayerControls />}
@@ -831,7 +775,7 @@ function MainLayout() {
             <nav
               className={cn(
                 "relative z-chrome-row w-full min-w-0 shrink-0 rounded-xl border shadow-lg bg-secondary supports-backdrop-filter:bg-secondary/60 supports-backdrop-filter:backdrop-blur-lg",
-                isTablet && showBottomNav && "order-1 min-w-0 flex-1"
+                isTablet && showBottomNav && "order-1 min-w-0 flex-1",
               )}
             >
               <div className="flex h-full items-stretch justify-center">
@@ -869,9 +813,7 @@ function MainLayout() {
                       className={cn(
                         "flex h-full flex-col items-center justify-center gap-1 py-2 text-xs transition-colors",
                         isMobile ? "flex-1" : "px-3",
-                        isActive
-                          ? "text-foreground font-medium"
-                          : "text-muted-foreground"
+                        isActive ? "text-foreground font-medium" : "text-muted-foreground",
                       )}
                     >
                       {item.icon}
@@ -889,9 +831,7 @@ function MainLayout() {
                   className={cn(
                     "flex h-full cursor-default flex-col items-center justify-center gap-1 py-2 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50",
                     isMobile ? "flex-1" : "px-3",
-                    isMobileSearchOpen
-                      ? "text-foreground font-medium"
-                      : "text-muted-foreground"
+                    isMobileSearchOpen ? "text-foreground font-medium" : "text-muted-foreground",
                   )}
                 >
                   <Search className="h-5 w-5" />
