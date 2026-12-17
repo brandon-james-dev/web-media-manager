@@ -229,6 +229,10 @@ export function TanstackSongTable(props: SongTableProps) {
   const VIRTUALIZE_THRESHOLD = 1000;
   const isVirtualizing = rows.length > VIRTUALIZE_THRESHOLD;
 
+  // The virtualizer returns functions that cannot be memoized safely, so React
+  // Compiler skips this component. Its values stay local to the render below
+  // and are never handed to a memoized child, so the skip costs nothing here.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const rowVirtualizer = useVirtualizer({
     count: isVirtualizing ? rows.length : 0,
     getScrollElement: () =>
