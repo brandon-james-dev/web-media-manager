@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  safeStorageGetJson,
+  safeStorageSetJson,
+} from "@/lib/persistence/browser/safeStorage";
+import {
   useThemeLayoutSnapshot,
   useThemeRender,
 } from "@/modules/themes/lib/render/browser";
@@ -99,30 +103,18 @@ export function useColumnWidths(
 
 /** The stored widths under one key, or an empty record when unreadable. */
 function readWidths(key: string): Record<string, number> {
-  if (typeof localStorage === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed === null || typeof parsed !== "object") return {};
-    const widths: Record<string, number> = {};
-    for (const [column, value] of Object.entries(parsed)) {
-      if (typeof value === "number" && Number.isFinite(value)) {
-        widths[column] = value;
-      }
+  const parsed = safeStorageGetJson(key);
+  if (parsed === null || typeof parsed !== "object") return {};
+  const widths: Record<string, number> = {};
+  for (const [column, value] of Object.entries(parsed)) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      widths[column] = value;
     }
-    return widths;
-  } catch {
-    return {};
   }
+  return widths;
 }
 
 /** Stores one key's widths, ignoring a storage that refuses the write. */
 function writeWidths(key: string, widths: Record<string, number>): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(key, JSON.stringify(widths));
-  } catch {
-    return;
-  }
+  safeStorageSetJson(key, widths);
 }

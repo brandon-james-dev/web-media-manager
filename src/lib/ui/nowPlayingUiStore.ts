@@ -1,5 +1,6 @@
 import type { WmmEventName, WmmEventPayload } from "@/modules/taxonomy";
 import { wmmBus } from "@/events";
+import { createListenerSet } from "@/lib/store";
 import type { NowPlayingUiState, NowPlayingUiStore } from "@/core/ui";
 
 /**
@@ -47,7 +48,7 @@ const INITIAL: NowPlayingUiState = {
  * ```
  */
 export class NowPlayingUiStateStore implements NowPlayingUiStore {
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = createListenerSet();
   private snapshot: NowPlayingUiState = INITIAL;
 
   constructor(events: NowPlayingUiEventSource) {
@@ -62,12 +63,8 @@ export class NowPlayingUiStateStore implements NowPlayingUiStore {
     });
   }
 
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  readonly subscribe = (listener: () => void): (() => void) =>
+    this.listeners.subscribe(listener);
 
   readonly getSnapshot = (): NowPlayingUiState => this.snapshot;
 
@@ -82,7 +79,7 @@ export class NowPlayingUiStateStore implements NowPlayingUiStore {
     }
 
     this.snapshot = next;
-    for (const listener of this.listeners) listener();
+    this.listeners.emit();
   }
 }
 

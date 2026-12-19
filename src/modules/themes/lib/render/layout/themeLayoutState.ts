@@ -1,3 +1,4 @@
+import { createListenerSet } from "@/lib/store";
 import type { FormFactor } from "@/modules/themes/core/componentModel";
 
 /**
@@ -135,7 +136,7 @@ export class ThemeLayoutState {
   private readonly pages: ReadonlyMap<string, ThemeLayoutPageRef>;
   private readonly storage: ThemeLayoutStorage | undefined;
   private readonly storageKey: string;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = createListenerSet();
   private snapshot: ThemeLayoutSnapshot;
 
   constructor(options: ThemeLayoutStateOptions) {
@@ -285,10 +286,7 @@ export class ThemeLayoutState {
    * ```
    */
   subscribe(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.subscribe(listener);
   }
 
   /**
@@ -311,7 +309,7 @@ export class ThemeLayoutState {
   /** Replaces the snapshot and notifies every listener. */
   private update(patch: Partial<ThemeLayoutSnapshot>): void {
     this.snapshot = { ...this.snapshot, ...patch };
-    for (const listener of this.listeners) listener();
+    this.listeners.emit();
   }
 
   /** The page stored for this theme and form factor, when it still exists. */

@@ -13,8 +13,10 @@ import { useThemeTextClass } from "../../shared/themeText";
 import { WidgetFrame } from "../../shared/WidgetFrame";
 import { songsForSelection } from "../shared/filterSongs";
 import { buildEntries, viewLabelKey } from "../shared/libraryEntries";
-import { useLibrarySelection } from "../shared/librarySelection";
-import type { LibrarySelection } from "../shared/librarySelection";
+import {
+  useLibrarySelection,
+  isSameSelection,
+} from "../shared/librarySelection";
 import { LibraryTree } from "./LibraryTree";
 import {
   PlaylistContextMenu,
@@ -137,11 +139,11 @@ export function ThemeLibraryBrowser({ node, style }: ElementProps) {
                     grid
                       ? "flex flex-col gap-1 p-1"
                       : "flex items-center gap-2 px-1.5 py-1",
-                    isSelected(state.selection, entry.selection)
+                    isSameSelection(state.selection, entry.selection)
                       ? "bg-accent/15 text-foreground"
                       : "text-muted-foreground hover:bg-accent/10"
                   )}
-                  aria-pressed={isSelected(state.selection, entry.selection)}
+                  aria-pressed={isSameSelection(state.selection, entry.selection)}
                   onClick={() => select(entry.selection)}
                 >
                   {showArtwork ? (
@@ -209,20 +211,3 @@ export function ThemeLibraryBrowser({ node, style }: ElementProps) {
   );
 }
 
-/** Whether an entry is the page's current selection. */
-function isSelected(
-  current: LibrarySelection,
-  entry: LibrarySelection
-): boolean {
-  if (current.kind !== entry.kind) return false;
-  if (current.kind === "all" || entry.kind === "all") return true;
-  if (current.kind === "view" && entry.kind === "view") {
-    return current.view === entry.view;
-  }
-  if (current.kind === "view" || entry.kind === "view") return false;
-  if (current.kind === "playlist" && entry.kind === "playlist") {
-    return current.id === entry.id;
-  }
-  if (current.kind === "playlist" || entry.kind === "playlist") return false;
-  return current.value === entry.value;
-}

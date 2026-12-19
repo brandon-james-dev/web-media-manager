@@ -1,3 +1,5 @@
+import { createListenerSet } from "@/lib/store";
+
 /**
  * How long a newly applied theme stays on trial before it reverts on its own.
  *
@@ -113,7 +115,7 @@ export interface ThemeTrialTimers {
  */
 export class ThemeTrial {
   private readonly timers: ThemeTrialTimers;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = createListenerSet();
   private state: ThemeTrialState | undefined;
   private revertTo: ThemeTrialRevert | undefined;
   private handle: unknown;
@@ -126,12 +128,8 @@ export class ThemeTrial {
     };
   }
 
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  readonly subscribe = (listener: () => void): (() => void) =>
+    this.listeners.subscribe(listener);
 
   readonly getSnapshot = (): ThemeTrialState | undefined => this.state;
 
@@ -179,7 +177,7 @@ export class ThemeTrial {
 
   private update(state: ThemeTrialState | undefined): void {
     this.state = state;
-    for (const listener of this.listeners) listener();
+    this.listeners.emit();
   }
 }
 

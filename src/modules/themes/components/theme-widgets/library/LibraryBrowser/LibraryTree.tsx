@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SongContextMenu } from "@/components/song-context-menu";
+import {
+  safeStorageGet,
+  safeStorageSet,
+} from "@/lib/persistence/browser/safeStorage";
 import type { UseTranslationResult } from "@/i18n";
 import {
   useThemeLayoutSnapshot,
@@ -20,7 +24,10 @@ import {
 } from "@/modules/themes/lib/render/browser";
 import type { Playlist, Song } from "@/models";
 import { songsForSelection } from "../shared/filterSongs";
-import { useLibrarySelection } from "../shared/librarySelection";
+import {
+  useLibrarySelection,
+  isSameSelection,
+} from "../shared/librarySelection";
 import type { LibrarySelection } from "../shared/librarySelection";
 import {
   buildLibraryTree,
@@ -265,7 +272,7 @@ export function LibraryTree({
         const effective = node.selection ?? { kind: "all" };
         const selected =
           node.kind !== "action" &&
-          isSelected(state.selection, effective) &&
+          isSameSelection(state.selection, effective) &&
           (effective.kind !== "all" || activeId === node.id);
         const Icon = iconFor(node);
         const playlist = playlistOf(node, playlists);
@@ -466,41 +473,13 @@ function parentOf(
   return walk(tree);
 }
 
-/** Whether a node's selection is the page's current selection. */
-function isSelected(
-  current: LibrarySelection,
-  entry: LibrarySelection
-): boolean {
-  if (current.kind !== entry.kind) return false;
-  if (current.kind === "all" || entry.kind === "all") return true;
-  if (current.kind === "view" && entry.kind === "view") {
-    return current.view === entry.view;
-  }
-  if (current.kind === "view" || entry.kind === "view") return false;
-  if (current.kind === "playlist" && entry.kind === "playlist") {
-    return current.id === entry.id;
-  }
-  if (current.kind === "playlist" || entry.kind === "playlist") return false;
-  return current.value === entry.value;
-}
-
 /** The stored active row id under one key, when it is readable. */
 function readActive(key: string): string | undefined {
-  if (typeof localStorage === "undefined") return undefined;
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null || raw === "" ? undefined : raw;
-  } catch {
-    return undefined;
-  }
+  const raw = safeStorageGet(key);
+  return raw === null || raw === "" ? undefined : raw;
 }
 
 /** Stores one key's active row id, ignoring a storage that refuses the write. */
 function writeActive(key: string, id: string): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(key, id);
-  } catch {
-    return;
-  }
+  safeStorageSet(key, id);
 }

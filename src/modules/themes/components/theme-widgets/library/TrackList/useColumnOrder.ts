@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  safeStorageGetJson,
+  safeStorageSetJson,
+} from "@/lib/persistence/browser/safeStorage";
+import {
   useThemeLayoutSnapshot,
   useThemeRender,
 } from "@/modules/themes/lib/render/browser";
@@ -93,24 +97,12 @@ export function useColumnOrder(
 
 /** The stored order under one key, or an empty list when unreadable. */
 function readOrder(key: string): string[] {
-  if (typeof localStorage === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((entry): entry is string => typeof entry === "string");
-  } catch {
-    return [];
-  }
+  const parsed = safeStorageGetJson(key);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter((entry): entry is string => typeof entry === "string");
 }
 
 /** Stores one key's order, ignoring a storage that refuses the write. */
 function writeOrder(key: string, order: readonly string[]): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(key, JSON.stringify(order));
-  } catch {
-    return;
-  }
+  safeStorageSetJson(key, order);
 }

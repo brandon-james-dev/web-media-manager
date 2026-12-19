@@ -509,7 +509,7 @@ export function flattenGroups(groups: readonly AlbumGroup[]): string[] {
 }
 
 /** Whether a name is one of the table's columns. */
-function isTrackColumnId(name: string): name is TrackColumnId {
+export function isTrackColumnId(name: string): name is TrackColumnId {
   return (TRACK_COLUMN_VALUES as readonly string[]).includes(name);
 }
 

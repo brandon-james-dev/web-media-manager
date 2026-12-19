@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { createListenerSet } from "@/lib/store";
 import { useThemeLayoutSnapshot } from "@/modules/themes/lib/render/browser";
 
 /**
@@ -25,6 +26,36 @@ export type LibrarySelection =
       readonly kind: "view";
       readonly view: "artists" | "albums" | "genres" | "playlists";
     };
+
+/**
+ * Whether two selections point at the same thing, so a browser and a tree
+ * highlight the same row.
+ *
+ * @example
+ * ```xml
+ * <LibraryBrowser views="artists albums" />
+ * ```
+ * @example
+ * ```ts
+ * isSameSelection({ kind: "all" }, { kind: "all" }); // true
+ * ```
+ */
+export function isSameSelection(
+  current: LibrarySelection,
+  entry: LibrarySelection
+): boolean {
+  if (current.kind !== entry.kind) return false;
+  if (current.kind === "all" || entry.kind === "all") return true;
+  if (current.kind === "view" && entry.kind === "view") {
+    return current.view === entry.view;
+  }
+  if (current.kind === "view" || entry.kind === "view") return false;
+  if (current.kind === "playlist" && entry.kind === "playlist") {
+    return current.id === entry.id;
+  }
+  if (current.kind === "playlist" || entry.kind === "playlist") return false;
+  return current.value === entry.value;
+}
 
 /**
  * The browsing state one theme page keeps: its library query, its sync query,
@@ -99,7 +130,7 @@ export const EMPTY_LIBRARY_PAGE_STATE: LibraryPageState = {
  */
 export class LibrarySelectionStore {
   private readonly pages = new Map<string, LibraryPageState>();
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = createListenerSet();
 
   /**
    * The state of one page, or the shared empty state when nothing touched it.
@@ -211,10 +242,7 @@ export class LibrarySelectionStore {
    * ```
    */
   subscribe(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.subscribe(listener);
   }
 
   /** Stores a page's next state and notifies every listener. */
@@ -223,7 +251,7 @@ export class LibrarySelectionStore {
     const next: LibraryPageState = { ...current, ...patch };
     if (samePageState(current, next)) return;
     this.pages.set(page, next);
-    for (const listener of this.listeners) listener();
+    this.listeners.emit();
   }
 }
 

@@ -5,6 +5,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import { cn } from "cn";
+import { safeStorageGet } from "@/lib/persistence/browser/safeStorage";
 import { useTranslation } from "@/i18n";
 import { attrBool, attrNumber, attrRef, attrString } from "@/modules/themes/core/componentModel/attributes";
 import { FILL_PLACEMENT } from "../../layoutStyle";
@@ -157,7 +158,7 @@ export function Panel({ node, style }: ElementProps) {
           tabIndex={0}
           className={cn(
             "absolute inset-y-0 w-1.5 cursor-col-resize touch-none select-none",
-            dock === "start" ? "end-0" : "start-0"
+            dock === "start" ? "inset-e-0" : "inset-s-0"
           )}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -183,13 +184,8 @@ function storedPanelWidth(
 
 /** The width remembered for a panel, or `undefined` when none is stored. */
 function readStoredWidth(key: string): number | undefined {
-  try {
-    if (typeof localStorage === "undefined") return undefined;
-    const stored = localStorage.getItem(key);
-    if (stored === null) return undefined;
-    const parsed = Number(stored);
-    return Number.isFinite(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+  const stored = safeStorageGet(key);
+  if (stored === null) return undefined;
+  const parsed = Number(stored);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }

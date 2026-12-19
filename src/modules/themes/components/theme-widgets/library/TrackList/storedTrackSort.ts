@@ -1,5 +1,8 @@
-import { TRACK_COLUMN_VALUES } from "@/modules/themes/core/widgetKit";
-import type { TrackColumnId } from "./trackColumns";
+import {
+  safeStorageGetJson,
+  safeStorageSetJson,
+} from "@/lib/persistence/browser/safeStorage";
+import { isTrackColumnId } from "./trackColumns";
 import type { TrackTableSort } from "./ThemeTrackTable";
 
 /**
@@ -17,22 +20,16 @@ import type { TrackTableSort } from "./ThemeTrackTable";
  * ```
  */
 export function readStoredSort(key: string): TrackTableSort | null | undefined {
-  if (typeof localStorage === "undefined") return undefined;
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return undefined;
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed === null) return null;
-    if (typeof parsed !== "object") return undefined;
-    const { column, desc } = parsed as { column?: unknown; desc?: unknown };
-    if (typeof column !== "string" || !isTrackColumnId(column)) {
-      return undefined;
-    }
-    if (typeof desc !== "boolean") return undefined;
-    return { column, desc };
-  } catch {
+  const parsed = safeStorageGetJson(key);
+  if (parsed === undefined) return undefined;
+  if (parsed === null) return null;
+  if (typeof parsed !== "object") return undefined;
+  const { column, desc } = parsed as { column?: unknown; desc?: unknown };
+  if (typeof column !== "string" || !isTrackColumnId(column)) {
     return undefined;
   }
+  if (typeof desc !== "boolean") return undefined;
+  return { column, desc };
 }
 
 /**
@@ -55,15 +52,5 @@ export function writeStoredSort(
   key: string,
   sort: TrackTableSort | undefined
 ): void {
-  if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(key, JSON.stringify(sort ?? null));
-  } catch {
-    return;
-  }
-}
-
-/** Whether a name is one of the table's columns. */
-function isTrackColumnId(name: string): name is TrackColumnId {
-  return (TRACK_COLUMN_VALUES as readonly string[]).includes(name);
+  safeStorageSetJson(key, sort ?? null);
 }

@@ -1,33 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  Check,
-  ChevronLeft,
-  GripVertical,
-  Lock,
-  Pen,
-  Play,
-  Plus,
-  Shuffle,
-  Trash2,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ItemGroup } from "@/components/ui/item";
-import { TrackItem } from "@/components/track-item";
-import {
-  SidebarDropRow,
-  sidebarPlaylistDropId,
-} from "@/components/library-sidebar";
 import { setCurrentNavSongs } from "@/components/editor";
 import { useIsCompact, useIsMobile } from "@/hooks/useIsMobile";
 import { favoritesThenName, usePlaylistList } from "@/hooks/usePlaylistList";
@@ -46,87 +18,28 @@ import { useHiddenSongs, useShufflePlay, useSongs } from "@/hooks";
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router";
 import type { MainContext } from "./MainLayout";
 import type { MusicSource, Playlist, Song } from "@/models";
-import { FAVORITES_PLAYLIST_ID } from "@/models";
 import { cn } from "cn";
 import { useDetailPane } from "@/lib/router/useDetailPane";
 import { NewPlaylistDialog } from "@/components/new-playlist-dialog";
 import { useTranslation } from "@/i18n";
 import {
-  closestCenter,
-  DndContext,
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
-  type Modifier,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-
-/** Keep a dragged row on the list's vertical axis. */
-const lockToVerticalAxis: Modifier = ({ transform }) => ({
-  ...transform,
-  x: 0,
-});
-
-/**
- * One playlist row that can be dragged to reorder. Only edit mode shows the
- * grab handle; the row's own click/double-click stay untouched because the
- * drag listeners live on the handle alone.
- */
-function SortableRow({
-  id,
-  editing,
-  children,
-}: {
-  id: string;
-  editing: boolean;
-  children: ReactNode;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id, disabled: !editing });
-  const { t } = useTranslation();
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        "relative flex items-center bg-background",
-        isDragging && "z-10 opacity-80 shadow-lg"
-      )}
-    >
-      {editing && (
-        <button
-          ref={setActivatorNodeRef}
-          type="button"
-          title={t("playlist.dragToReorder")}
-          aria-label={t("playlist.dragToReorder")}
-          className="shrink-0 cursor-grab touch-none px-1 py-2 text-muted-foreground hover:text-foreground active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="size-4" />
-        </button>
-      )}
-      {children}
-    </div>
-  );
-}
+  DeletePlaylistDialog,
+  PlaylistEmptyState,
+  PlaylistHeader,
+  PlaylistListColumn,
+  PlaylistSidebarList,
+  PlaylistTrackList,
+  usePlaylistAddSearch,
+} from "./playlist-view";
 
 /**
  * Playlists view: the user's playlists on the left, the selected playlist's
@@ -148,8 +61,7 @@ export function Playlists({
   const [selectedId, setSelectedId] = useState<string>();
   const [searchParams] = useSearchParams();
   // Set when the sidebar opened a playlist, so the full view lands on it.
-  const requestedPlaylistId = searchParams.get("playlist") ?? undefined;
-  const [nowPlayingSongId, setNowPlayingSongId] = useState<string>();
+  const requestedPlaylistId = searchParams.get("playlist") ?? undefined;  const [nowPlayingSongId, setNowPlayingSongId] = useState<string>();
   const [mobileShowingList, setMobileShowingList] = useDetailPane();
   // The inline title form tracks the open playlist's name (and picks up the
   // rename after a save). `selected` is declared below with the other
@@ -181,11 +93,13 @@ export function Playlists({
     (isCompact && compactEditing);
   //#endregion
 
-  useEffect(() => {
-    if (requestedPlaylistId) {
-      setSelectedId(requestedPlaylistId);
-    }
-  }, [requestedPlaylistId]);
+  // The sidebar's `?playlist=` request is applied during render rather than in
+  // an effect, so the first paint already shows the requested playlist.
+  const [syncedRequestedId, setSyncedRequestedId] = useState(requestedPlaylistId);
+  if (requestedPlaylistId && syncedRequestedId !== requestedPlaylistId) {
+    setSyncedRequestedId(requestedPlaylistId);
+    setSelectedId(requestedPlaylistId);
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -253,98 +167,12 @@ export function Playlists({
     [selected, songsById, hiddenSongIds]
   );
 
-  // Library songs matching the add-search that are not already in the open
-  // playlist. Capped so a one-letter query does not render the whole library.
-  const addResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    if (!q) return [];
-    const inPlaylist = new Set(tracks.map((t) => t.id));
-    return songs
-      .filter(
-        (song) =>
-          !inPlaylist.has(song.id) &&
-          !hiddenSongIds.has(song.id) &&
-          [song.title, song.artist, song.album, song.albumArtist, song.genre].some(
-            (f) => f?.toLowerCase().includes(q)
-          )
-      )
-      .slice(0, 50);
-  }, [addQuery, songs, tracks, hiddenSongIds]);
-
-  // Artists and albums whose name matches, so a whole record can be added
-  // without typing every track title. Mirrors the sync queue's add-search.
-  const addArtistResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    if (!q) return [];
-    const counts = new Map<string, number>();
-    for (const song of songs) {
-      const artist = song.albumArtist || song.artist;
-      if (!artist || !artist.toLowerCase().includes(q)) continue;
-      counts.set(artist, (counts.get(artist) ?? 0) + 1);
-    }
-    return [...counts.entries()]
-      .map(([name, trackCount]) => ({ name, trackCount }))
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, 10);
-  }, [addQuery, songs]);
-
-  const addAlbumResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    if (!q) return [];
-    const counts = new Map<string, { artist?: string; trackCount: number }>();
-    for (const song of songs) {
-      if (!song.album || !song.album.toLowerCase().includes(q)) continue;
-      const key = `${song.albumArtist ?? song.artist ?? ""}|${song.album}`;
-      const existing = counts.get(key);
-      if (existing) existing.trackCount++;
-      else
-        counts.set(key, {
-          artist: song.albumArtist ?? song.artist,
-          trackCount: 1,
-        });
-    }
-    return [...counts.entries()]
-      .map(([key, value]) => ({
-        key,
-        album: key.split("|")[1] ?? "",
-        artist: value.artist,
-        trackCount: value.trackCount,
-      }))
-      .sort((a, b) => a.album.localeCompare(b.album))
-      .slice(0, 10);
-  }, [addQuery, songs]);
-
-  // Every library song by an artist, or on an album, so one click adds the
-  // whole group.
-  function songIdsForArtist(artist: string): string[] {
-    return songs
-      .filter((song) => (song.albumArtist || song.artist) === artist)
-      .map((song) => song.id);
-  }
-
-  function songIdsForAlbum(album: string, artist?: string): string[] {
-    return songs
-      .filter(
-        (song) =>
-          song.album === album &&
-          (song.albumArtist ?? song.artist) === artist
-      )
-      .map((song) => song.id);
-  }
-
-  const addGenreResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    if (!q) return [];
-    const counts = new Map<string, number>();
-    for (const song of songs) {
-      if (!song.genre || !song.genre.toLowerCase().includes(q)) continue;
-      counts.set(song.genre, (counts.get(song.genre) ?? 0) + 1);
-    }
-    return [...counts.entries()]
-      .map(([name, trackCount]) => ({ name, trackCount }))
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, 10);
-  }, [addQuery, songs]);
+  const addSearch = usePlaylistAddSearch({
+    query: addQuery,
+    songs,
+    tracks,
+    hiddenSongIds,
+  });
 
   // The editor dock's prev/next walks the open playlist's tracks. The dock
   // portals elsewhere, so the page hands it the list via the nav context;
@@ -400,28 +228,12 @@ export function Playlists({
   // Rendered by both the full view and the sidebar's compact list, which
   // returns before the full view's markup.
   const deleteDialog = (
-    <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-      <DialogContent className="select-none w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("playlist.deleteTitle")}</DialogTitle>
-          <DialogDescription>
-            {t("playlist.deleteDescription", [
-              playlists.find((p) => p.id === pendingDeleteId)?.name ?? "",
-            ])}
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogFooter>
-          <DialogClose
-            render={<Button variant="outline">{t("common.cancel")}</Button>}
-          />
-
-          <Button variant="destructive" onClick={() => void deletePending()}>
-            {t("common.delete")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <DeletePlaylistDialog
+      open={deleteDialogOpen}
+      onOpenChange={setDeleteDialogOpen}
+      playlistName={playlists.find((p) => p.id === pendingDeleteId)?.name ?? ""}
+      onConfirm={() => void deletePending()}
+    />
   );
 
   //#region Global event handlers
@@ -522,108 +334,20 @@ export function Playlists({
   //#endregion
 
   if (compact) {
-    // Sidebar: the playlist list alone, each row a drop target. The detail
-    // pane and the page header belong to the full view.
-    const filter = compactFilter.trim().toLowerCase();
-    const visiblePlaylists =
-      filter === ""
-        ? playlists
-        : playlists.filter((playlist) =>
-            playlist.name.toLowerCase().includes(filter)
-          );
-
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        <div className="flex items-center gap-1 border-b px-2 py-1.5">
-          <Input
-            value={compactFilter}
-            onChange={(event) => setCompactFilter(event.target.value)}
-            placeholder={t("playlist.filter")}
-            aria-label={t("playlist.filter")}
-            className="h-7 min-w-0 flex-1 text-xs"
-          />
-          <Button
-            size="icon"
-            variant="ghost"
-            className="shrink-0"
-            title={t("playlist.new")}
-            aria-label={t("playlist.new")}
-            onClick={() => setNewPlaylistOpen(true)}
-          >
-            <Plus />
-          </Button>
-        </div>
-
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="py-1">
-            {visiblePlaylists.map((playlist) => {
-              const readOnly = isPlaylistReadOnly(playlist, sources);
-              const sourceName = sources.find(
-                (source) => source.id === playlist.sourceId
-              )?.name;
-
-              return (
-                <SidebarDropRow
-                  key={playlist.id}
-                  id={sidebarPlaylistDropId(playlist.id)}
-                  disabled={readOnly}
-                >
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 truncate text-left"
-                    onClick={() => onOpenPlaylist?.(playlist.id)}
-                  >
-                    {playlist.name}
-                  </button>
-                  {readOnly && (
-                    <span
-                      className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
-                      title={t("playlist.readOnlyFrom", [
-                        sourceName ?? t("playlist.unknownSource"),
-                      ])}
-                    >
-                      <Lock className="size-3 shrink-0" aria-hidden="true" />
-                      <span className="max-w-20 truncate">
-                        {sourceName ?? t("playlist.readOnly")}
-                      </span>
-                    </span>
-                  )}
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {playlist.songs.length}
-                  </span>
-                  {!readOnly &&
-                    editMode &&
-                    playlist.id !== FAVORITES_PLAYLIST_ID && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-5 shrink-0"
-                      title={t("playlist.delete")}
-                      aria-label={t("playlist.deleteNamed", [
-                        playlist.name,
-                      ])}
-                      onClick={() => {
-                        setPendingDeleteId(playlist.id);
-                        setDeleteDialogOpen(true);
-                      }}
-                    >
-                      <Trash2 />
-                    </Button>
-                  )}
-                </SidebarDropRow>
-              );
-            })}
-
-            {visiblePlaylists.length === 0 && (
-              <div className="px-2 py-2 text-xs text-muted-foreground">
-                {compactFilter.trim() === ""
-                  ? t("playlist.none")
-                  : t("playlist.noMatches")}
-              </div>
-            )}
-          </div>
-        </ScrollArea>
-
+      <PlaylistSidebarList
+        playlists={playlists}
+        sources={sources}
+        editMode={editMode}
+        filter={compactFilter}
+        onFilterChange={setCompactFilter}
+        onNew={() => setNewPlaylistOpen(true)}
+        onOpen={(playlistId) => onOpenPlaylist?.(playlistId)}
+        onDeleteRequest={(playlistId) => {
+          setPendingDeleteId(playlistId);
+          setDeleteDialogOpen(true);
+        }}
+      >
         <NewPlaylistDialog
           open={newPlaylistOpen}
           onOpenChange={setNewPlaylistOpen}
@@ -631,7 +355,7 @@ export function Playlists({
         />
 
         {deleteDialog}
-      </div>
+      </PlaylistSidebarList>
     );
   }
 
@@ -644,93 +368,21 @@ export function Playlists({
           isMobile && !mobileShowingList && "hidden"
         )}
       >
-        <div className="px-3 py-2 border-b">
-          <div className="flex flex-row items-center gap-2">
-            <div className="flex-1">
-              <div className="font-bold">{t("navigation.playlists")}</div>
-              <div className="text-xs text-muted-foreground">
-                {t("playlist.count", [playlists.length])}
-              </div>
-            </div>
-            {isCompact && (
-              <Button
-                size="icon"
-                variant={compactEditing ? "default" : "ghost"}
-                className="shrink-0"
-                title={compactEditing ? t("common.done") : t("common.edit")}
-                aria-label={compactEditing ? t("common.done") : t("common.edit")}
-                aria-pressed={compactEditing}
-                onClick={toggleEditMode}
-              >
-                {compactEditing ? <Check /> : <Pen />}
-              </Button>
-            )}
-            <Button
-              size="icon"
-              variant="ghost"
-              className="shrink-0"
-              title={t("playlist.new")}
-              aria-label={t("playlist.new")}
-              onClick={() => setNewPlaylistOpen(true)}
-            >
-              <Plus />
-            </Button>
-          </div>
-        </div>
-
-        <ScrollArea className="flex-1 min-h-0">
-          <div className="py-1">
-            {playlists.map((playlist) => (
-              <div
-                key={playlist.id}
-                className={cn(
-                  "flex w-full items-center gap-1 rounded-md py-1.5 pr-1 pl-2.5 transition-colors",
-                  playlist.id === selectedId
-                    ? "bg-accent/50 text-accent-foreground"
-                    : ""
-                )}
-              >
-                <button
-                  onClick={() => selectPlaylist(playlist)}
-                  className="min-w-0 flex-1 text-left"
-                >
-                  <span className="block truncate">{playlist.name}</span>
-                  <span
-                    className={cn(
-                      "block truncate text-xs text-muted-foreground",
-                      playlist.id === selectedId ? "text-accent-foreground" : ""
-                    )}
-                  >
-                    {t("library.songCount", [playlist.songs.length])}
-                  </span>
-                </button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="shrink-0 dark:hover:bg-destructive hover:bg-destructive"
-                  title={t("playlist.deleteNamed", [playlist.name])}
-                  hidden={
-                    !editMode ||
-                    playlist.isFavorites ||
-                    isPlaylistReadOnly(playlist, sources)
-                  }
-                  onClick={() => {
-                    setPendingDeleteId(playlist.id);
-                    setDeleteDialogOpen(true);
-                  }}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            ))}
-
-            {playlists.length === 0 && (
-              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-                {t("playlist.none")}
-              </div>
-            )}
-          </div>
-        </ScrollArea>
+        <PlaylistListColumn
+          playlists={playlists}
+          sources={sources}
+          selectedId={selectedId}
+          editMode={editMode}
+          isCompact={isCompact}
+          compactEditing={compactEditing}
+          onSelect={selectPlaylist}
+          onDeleteRequest={(playlistId) => {
+            setPendingDeleteId(playlistId);
+            setDeleteDialogOpen(true);
+          }}
+          onNew={() => setNewPlaylistOpen(true)}
+          onToggleEdit={toggleEditMode}
+        />
       </div>
 
       <div
@@ -741,103 +393,22 @@ export function Playlists({
       >
         {selected ? (
           <>
-            <div
-              className={cn(
-                "shrink-0 flex items-center justify-between gap-3",
-                isCompact ? "px-3 pt-3 pb-2" : "px-5 pt-4 pb-2"
-              )}
-            >
-              {isMobile && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="shrink-0"
-                  aria-label={t("playlist.backToPlaylists")}
-                  onClick={() => setMobileShowingList(true)}
-                >
-                  <ChevronLeft />
-                </Button>
-              )}
-              {canEdit && !selected.isFavorites ? (
-                // Edit mode: the title is an inline field that commits on
-                // Enter or blur, so "Done" is the only button in the header.
-                <form
-                  className="flex min-w-0 flex-1 items-center gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    commitRename();
-                  }}
-                >
-                  <Input
-                    value={renameValue}
-                    onChange={(event) => setRenameValue(event.target.value)}
-                    onBlur={commitRename}
-                    placeholder={t("playlist.name")}
-                    className={cn(
-                      "h-auto font-bold py-0",
-                      isCompact ? "text-xl md:text-xl" : "text-3xl md:text-3xl"
-                    )}
-                    aria-label={t("playlist.name")}
-                  />
-                </form>
-              ) : (
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={cn(
-                      "truncate font-bold",
-                      isCompact ? "text-xl" : "text-3xl"
-                    )}
-                  >
-                    {selected.name}
-                  </div>
-                  <div className="text-sm text-muted-foreground mt-1">
-                    {t("library.songCount", [tracks.length])}
-                    {selectedReadOnly && (
-                      <span title={t("playlist.readOnlyManaged")}>
-                        {" · "}
-                        {t("playlist.readOnly")}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center gap-1 shrink-0">
-                {tracks.length > 0 && !editMode && (
-                  <>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      title={t("playback.playAll")}
-                      onClick={() => playSongs(tracks)}
-                    >
-                      <Play className="fill-current" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      title={t("playback.shuffle")}
-                      onClick={() => shuffleSongs(tracks)}
-                    >
-                      <Shuffle />
-                    </Button>
-                  </>
-                )}
-
-                {!selectedReadOnly && (
-                  <Button
-                    size="sm"
-                    variant={editMode ? "default" : "outline"}
-                    className="shrink-0"
-                    aria-pressed={editMode}
-                    onClick={toggleEditMode}
-                  >
-                    {editMode ? <Check /> : <Pen />}
-                    {editMode ? t("common.done") : t("common.edit")}
-                  </Button>
-                )}
-              </div>
-            </div>
+            <PlaylistHeader
+              selected={selected}
+              trackCount={tracks.length}
+              canEdit={canEdit}
+              editMode={editMode}
+              isCompact={isCompact}
+              isMobile={isMobile}
+              selectedReadOnly={selectedReadOnly}
+              renameValue={renameValue}
+              onRenameChange={setRenameValue}
+              onCommitRename={commitRename}
+              onBack={() => setMobileShowingList(true)}
+              onPlayAll={() => playSongs(tracks)}
+              onShuffle={() => shuffleSongs(tracks)}
+              onToggleEdit={toggleEditMode}
+            />
 
             {!selectedReadOnly && (
               <div className={cn("shrink-0 pb-2", isCompact ? "px-3" : "px-5")}>
@@ -847,10 +418,10 @@ export function Playlists({
                   onQueryChange={setAddQuery}
                   title={t("playlist.add")}
                   ariaLabel={t("search.songsToAdd")}
-                  songs={addResults}
-                  artists={addArtistResults}
-                  albums={addAlbumResults}
-                  genres={addGenreResults}
+                  songs={addSearch.songs}
+                  artists={addSearch.artists}
+                  albums={addSearch.albums}
+                  genres={addSearch.genres}
                   onAddSong={(song) =>
                     void addSongsToPlaylist(selected.id, [song.id])
                   }
@@ -865,13 +436,13 @@ export function Playlists({
                   onAddArtist={(artist) =>
                     void addSongsToPlaylist(
                       selected.id,
-                      songIdsForArtist(artist.name)
+                      addSearch.songIdsForArtist(artist.name)
                     )
                   }
                   onAddAlbum={(album) =>
                     void addSongsToPlaylist(
                       selected.id,
-                      songIdsForAlbum(album.album, album.artist)
+                      addSearch.songIdsForAlbum(album.album, album.artist)
                     )
                   }
                 />
@@ -880,91 +451,24 @@ export function Playlists({
 
             <ScrollArea className="flex-1 min-h-0">
               <div className={cn("pb-6", isCompact ? "px-3" : "px-5")}>
-                <>
-                  {addQuery.trim() && (
-                    <div className="pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("playlist.inThisPlaylist", [tracks.length])}
-                    </div>
-                  )}
-                  <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    modifiers={[lockToVerticalAxis]}
-                    onDragEnd={onDragEnd}
-                  >
-                    <SortableContext
-                      items={tracks.map((t) => t.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      <ItemGroup className="gap-0! has-data-[size=sm]:gap-0! has-data-[size=xs]:gap-0! divide-y divide-border">
-                        {tracks.map((song, i) => (
-                          // Edit mode: the grab handle and remove control ride on
-                          // the row itself instead of hiding in the ⋯ menu.
-                          <SortableRow
-                            key={song.id}
-                            id={song.id}
-                            editing={canEdit}
-                          >
-                            <TrackItem
-                              song={song}
-                              position={i + 1}
-                              size="sm"
-                              isPlaying={nowPlayingSongId === song.id}
-                              onPlay={playTrack}
-                              onClick={
-                                activeMode === "edit"
-                                  ? quickEditSong
-                                  : undefined
-                              }
-                              onDoubleClick={
-                                activeMode === "edit" ? editSong : playTrack
-                              }
-                              className="min-w-0 flex-1"
-                            />
-                            {canEdit && (
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="shrink-0 mr-1"
-                                title={t("playlist.removeTrack")}
-                                onClick={() => void removeTracks([song.id])}
-                              >
-                                <Trash2 />
-                              </Button>
-                            )}
-                          </SortableRow>
-                        ))}
-                      </ItemGroup>
-                    </SortableContext>
-                  </DndContext>
-
-                  {tracks.length === 0 && (
-                    <div className="py-10 text-center text-sm text-muted-foreground">
-                      {t("playlist.empty")}
-                    </div>
-                  )}
-                </>
+                <PlaylistTrackList
+                  tracks={tracks}
+                  canEdit={canEdit}
+                  nowPlayingSongId={nowPlayingSongId}
+                  activeMode={activeMode}
+                  sensors={sensors}
+                  addQueryActive={Boolean(addQuery.trim())}
+                  onDragEnd={onDragEnd}
+                  onPlay={playTrack}
+                  onQuickEdit={quickEditSong}
+                  onEdit={editSong}
+                  onRemove={(songId) => void removeTracks([songId])}
+                />
               </div>
             </ScrollArea>
           </>
         ) : (
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 text-accent opacity-[0.16] bg-[radial-gradient(circle,currentColor_1.25px,transparent_1.75px)] bg-size-[18px_18px]"
-              style={{
-                maskImage:
-                  "linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%)",
-                maskComposite: "intersect",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, #000 26%, #000 74%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%)",
-                WebkitMaskComposite: "source-in",
-              }}
-            />
-            <span className="relative rounded-2xl bg-background/80 px-6 py-3 text-sm text-muted-foreground backdrop-blur-sm">
-              {t("playlist.select")}
-            </span>
-          </div>
+          <PlaylistEmptyState />
         )}
       </div>
 

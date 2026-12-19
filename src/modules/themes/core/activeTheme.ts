@@ -1,4 +1,5 @@
 import type { InstalledTheme } from "@/modules/themes/core";
+import { createListenerSet } from "@/lib/store";
 
 /**
  * What the app knows about the active theme: whether the first load has
@@ -37,16 +38,12 @@ const INITIAL: ActiveThemeSnapshot = { loaded: false, theme: undefined };
  * ```
  */
 export class ActiveTheme {
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = createListenerSet();
   private snapshot: ActiveThemeSnapshot = INITIAL;
   private sequence = 0;
 
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  readonly subscribe = (listener: () => void): (() => void) =>
+    this.listeners.subscribe(listener);
 
   readonly getSnapshot = (): ActiveThemeSnapshot => this.snapshot;
 
@@ -93,7 +90,7 @@ export class ActiveTheme {
 
   private update(snapshot: ActiveThemeSnapshot): void {
     this.snapshot = snapshot;
-    for (const listener of this.listeners) listener();
+    this.listeners.emit();
   }
 }
 

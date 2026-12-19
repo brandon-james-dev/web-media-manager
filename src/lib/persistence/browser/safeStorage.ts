@@ -24,3 +24,22 @@ export function safeStorageSet(key: string, value: string): void {
     // Storage unavailable — settings simply won't persist this session.
   }
 }
+
+/**
+ * A stored value parsed as JSON, or `undefined` when the key holds nothing or
+ * holds something that is not JSON. Callers keep only their own shape check.
+ */
+export function safeStorageGetJson(key: string): unknown {
+  const raw = safeStorageGet(key);
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Stores a value as JSON, ignoring a storage that refuses the write. */
+export function safeStorageSetJson(key: string, value: unknown): void {
+  safeStorageSet(key, JSON.stringify(value));
+}
