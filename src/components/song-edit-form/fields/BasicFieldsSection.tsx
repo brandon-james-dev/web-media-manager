@@ -3,7 +3,10 @@ import type { Song } from "@/models";
 import { DirtyField } from "./DirtyField";
 import { sameNumber } from "./sameNumber";
 
-/** Title, artist, album, album artist, year and genre. */
+/**
+ * Title, artist, album, album artist, year and genre. Renders bare cells, so
+ * the caller supplies the grid.
+ */
 export function BasicFieldsSection({
   song,
   dirty,
@@ -15,8 +18,11 @@ export function BasicFieldsSection({
 }) {
   const { t } = useTranslation();
 
+  // A fragment, not a wrapper: the fields are cells of the form's grid, next
+  // to the album art. Wrapping them in their own grid squeezes all six into
+  // one desktop column.
   return (
-    <div className="grid md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-4">
+    <>
       <DirtyField
         name="title"
         label={t("metadata.title")}
@@ -78,6 +84,6 @@ export function BasicFieldsSection({
           markDirty("genre", value !== (song.genre ?? ""))
         }
       />
-    </div>
+    </>
   );
 }
