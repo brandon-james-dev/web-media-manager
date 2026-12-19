@@ -420,9 +420,7 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
       <div
         ref={compactBarRef}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("button, [role='slider']")) {
-            return;
-          }
+          if (!isBackgroundClick(e.target)) return;
           setIsNowPlayingOpen(true);
         }}
         className={cn(
@@ -571,7 +569,10 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
                   }}
                 >
                   {nowPlaying?.duration ? (
-                    <div className="flex items-center gap-3 px-6 pt-2 transition-opacity duration-300">
+                    <div
+                      data-no-bg-click
+                      className="flex items-center gap-3 px-6 pt-2 transition-opacity duration-300"
+                    >
                       <span
                         className={cn(
                           "w-10 text-right text-xs tabular-nums text-foreground transition-opacity duration-300",

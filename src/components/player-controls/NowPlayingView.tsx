@@ -757,7 +757,7 @@ export function NowPlayingView({
                 {stackInfoOverQueue && renderNowPlayingInfo(true)}
 
                 {showQueuePanel && (
-                  <div className={cn("flex min-h-0 w-full flex-col rounded-xl bg-black/45 p-3 text-white backdrop-blur-md md:bg-transparent", isCompact ? "md:flex-1" : "md:w-(--art) md:flex-none", artHidden ? "md:h-auto md:max-h-full" : "md:h-full", stackInfoOverQueue && "md:w-full md:max-w-2xl md:flex-initial")}>
+                  <div data-no-bg-click className={cn("flex min-h-0 w-full flex-col rounded-xl bg-black/45 p-3 text-white backdrop-blur-md md:bg-transparent", isCompact ? "md:flex-1" : "md:w-(--art) md:flex-none", artHidden ? "md:h-auto md:max-h-full" : "md:h-full", stackInfoOverQueue && "md:w-full md:max-w-2xl md:flex-initial")}>
                     <div className="flex shrink-0 items-center justify-between pb-2">
                       <span className="text-sm font-medium">
                         {t("playback.queueHeading", [playlist.length])}
@@ -875,7 +875,7 @@ export function NowPlayingView({
                 )}
 
                 {showUpNext && upNext && (
-                  <div className={cn("flex min-h-0 w-full flex-col justify-center rounded-xl bg-black/45 p-3 text-white backdrop-blur-md md:bg-transparent md:h-full md:w-(--art) md:flex-none", stackInfoOverQueue && "md:h-auto md:w-full md:max-w-2xl md:flex-initial")}>
+                  <div data-no-bg-click className={cn("flex min-h-0 w-full flex-col justify-center rounded-xl bg-black/45 p-3 text-white backdrop-blur-md md:bg-transparent md:h-full md:w-(--art) md:flex-none", stackInfoOverQueue && "md:h-auto md:w-full md:max-w-2xl md:flex-initial")}>
                     <span className="pb-2 text-sm font-medium">
                       {t("playback.upNext")}
                     </span>
