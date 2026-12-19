@@ -147,13 +147,3 @@ class WmmBus {
 
 /** Singleton app bus. */
 export const wmmBus = new WmmBus();
-
-/** The names currently registered (for debug/validation surfaces). */
-export function knownCommandNames(): string[] {
-  return [...commandNames];
-}
-
-/** The event names currently registered. */
-export function knownEventNames(): string[] {
-  return [...eventNames];
-}

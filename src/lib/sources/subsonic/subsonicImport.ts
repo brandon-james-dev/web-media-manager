@@ -20,7 +20,7 @@ import {
   type SubsonicStructuredLyrics,
 } from "./SubsonicClient";
 import { getSubsonicSecret } from "./subsonicSecrets";
-import { getPlaylistStore, getStore } from "@/core/ports";
+import { getPlaylistStore } from "@/core/ports";
 import { parseSourceUri, sourceUri } from "@/core/contracts/sources";
 import { ArtworkType } from "@/kernel/contracts";
 import { serializeLrc } from "@/modules/lyrics/lib/lrc";
@@ -379,26 +379,6 @@ export async function collectSubsonicSongChanges(
     unchanged,
     note: `Reading full library: server lastModified ${lastModified ?? "missing"}, last import ${since}, ${index.length} index groups returned`,
   };
-}
-
-/**
- * Query the server's library and persist every song into the catalog.
- * New songs appear in the UI live (store `added` events); re-running is an
- * idempotent upsert. Returns the number of songs persisted.
- */
-export async function importSubsonicLibrary(
-  source: SubsonicMusicSource,
-  onProgress?: (index: number, total: number) => void
-): Promise<number> {
-  const songs = await collectSubsonicSongs(source);
-  const store = getStore();
-
-  for (let i = 0; i < songs.length; i++) {
-    await store.save(songs[i].id, songs[i]);
-    onProgress?.(i + 1, songs.length);
-  }
-
-  return songs.length;
 }
 
 /** Stable app-side id for a server playlist (re-sync upserts the same row). */

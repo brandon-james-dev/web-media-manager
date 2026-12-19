@@ -9,39 +9,12 @@ import type {
   ILyricsQuery,
   ILyricsService,
 } from "../ILyricsService";
-
-/** Reads a dot path out of a parsed JSON value. */
-function readPath(record: unknown, path: string): unknown {
-  let current: unknown = record;
-  for (const segment of path.split(".")) {
-    if (typeof current !== "object" || current === null) {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
-}
-
-function readString(record: unknown, key: string | undefined): string | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  return typeof value === "string" && value.trim() ? value : undefined;
-}
-
-function readNumber(record: unknown, key: string | undefined): number | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
-}
-
-function readBoolean(
-  record: unknown,
-  key: string | undefined
-): boolean | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  return typeof value === "boolean" ? value : undefined;
-}
+import {
+  readBooleanField,
+  readNumberField,
+  readPath,
+  readStringField,
+} from "@/core/plugins/readFields";
 
 /** Maps one response record through the manifest's field map. */
 function mapRecord(
@@ -53,8 +26,8 @@ function mapRecord(
     return null;
   }
 
-  const title = readString(record, fields.title);
-  const artist = readString(record, fields.artist);
+  const title = readStringField(record, fields.title);
+  const artist = readStringField(record, fields.artist);
   if (!title || !artist) {
     return null;
   }
@@ -62,12 +35,12 @@ function mapRecord(
   const rawId = fields.id ? readPath(record, fields.id) : undefined;
   const id =
     typeof rawId === "string" || typeof rawId === "number" ? rawId : undefined;
-  const album = readString(record, fields.album);
-  const duration = readNumber(record, fields.duration);
-  const plainLyrics = readString(record, fields.plainLyrics);
-  const syncedLyrics = readString(record, fields.syncedLyrics);
-  const hasWordSync = readBoolean(record, fields.hasWordSync);
-  const instrumental = readBoolean(record, fields.instrumental);
+  const album = readStringField(record, fields.album);
+  const duration = readNumberField(record, fields.duration);
+  const plainLyrics = readStringField(record, fields.plainLyrics);
+  const syncedLyrics = readStringField(record, fields.syncedLyrics);
+  const hasWordSync = readBooleanField(record, fields.hasWordSync);
+  const instrumental = readBooleanField(record, fields.instrumental);
 
   return {
     source,

@@ -10,6 +10,7 @@ export * from "./useIsMobile";
 export * from "./useSourceEditable";
 export * from "./useStoreList";
 export * from "./usePlaylistList";
+export * from "./useLatest";
 
 export * from "./useMetadataProviders";
 export * from "./useMetadataProviderSelection";

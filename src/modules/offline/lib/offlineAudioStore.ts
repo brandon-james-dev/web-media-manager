@@ -90,29 +90,10 @@ export async function getOfflineAudioBytes(
   return record?.bytes ?? null;
 }
 
-/** Whether a song's audio is cached. */
-export async function hasOfflineAudio(songId: string): Promise<boolean> {
-  return await readOr(
-    async () => (await getWmmMusicDb().offlineAudio.where({ songId }).count()) > 0,
-    false
-  );
-}
-
 /** Drop one song's cached audio. No-op when it was not cached. */
 export async function deleteOfflineAudio(songId: string): Promise<void> {
   await getWmmMusicDb().offlineAudio.delete(songId);
   emitChange();
-}
-
-/** Drop every cached song belonging to one source. */
-export async function deleteOfflineAudioForSource(
-  sourceId: string
-): Promise<number> {
-  const count = await getWmmMusicDb()
-    .offlineAudio.where({ sourceId })
-    .delete();
-  if (count > 0) emitChange();
-  return count;
 }
 
 /** Every cached song id. */
@@ -121,29 +102,4 @@ export async function listOfflineSongIds(): Promise<string[]> {
     async () => await getWmmMusicDb().offlineAudio.toCollection().primaryKeys(),
     []
   );
-}
-
-/** Total bytes held by the cache. */
-export async function getOfflineAudioTotalSize(): Promise<number> {
-  const records = await readOr(
-    async () => await getWmmMusicDb().offlineAudio.toArray(),
-    []
-  );
-  return sumOfflineSizes(records);
-}
-
-/** Drop the whole cache. */
-export async function clearOfflineAudio(): Promise<void> {
-  await getWmmMusicDb().offlineAudio.clear();
-  emitChange();
-}
-
-/**
- * Sum the cached sizes. Split out from the store so the arithmetic is
- * testable without IndexedDB.
- */
-export function sumOfflineSizes(
-  records: Pick<OfflineAudioRecord, "size">[]
-): number {
-  return records.reduce((total, record) => total + record.size, 0);
 }

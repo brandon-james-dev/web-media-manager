@@ -2,7 +2,6 @@ import type { SubsonicMusicSource } from "@/models";
 import { SubsonicClient } from "@/lib/sources/subsonic/SubsonicClient";
 import {
   setSubsonicSecret,
-  getSubsonicSecret,
 } from "@/lib/sources/subsonic/subsonicSecrets";
 import { getSourcesStore } from "@/core/ports";
 import { uuidv7 } from "uuidv7";
@@ -114,11 +113,4 @@ export async function addSubsonicSource(
   await setSubsonicSecret(finalId, input.password);
 
   return source;
-}
-
-/** Retrieve the stored password for a Subsonic source (or null). */
-export async function getSubsonicSourceSecret(
-  sourceId: string
-): Promise<string | null> {
-  return await getSubsonicSecret(sourceId);
 }

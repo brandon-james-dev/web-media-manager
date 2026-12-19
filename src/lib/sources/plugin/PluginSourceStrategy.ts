@@ -9,6 +9,12 @@ import { getJobService, type WorkerProgress } from "@/core/jobs";
 import { getSourcesStore } from "@/core/ports";
 import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
 import { expandHeaders } from "@/core/plugins/expandTemplate";
+import {
+  readNumberField,
+  readPath,
+  readStringField,
+  readYearField,
+} from "@/core/plugins/readFields";
 import { resolvePluginAuthHeaderForProvider, beginPluginOAuth } from "@/core/plugins/pluginOAuth";
 import type {
   IJobHandle,
@@ -59,40 +65,6 @@ const PLUGIN_SOURCE_CAPABILITIES: MusicSourceCapabilities = {
   playlistWrite: false,
   syncWrite: false,
 };
-
-/** Reads a dot path out of a parsed JSON value. */
-function readPath(record: unknown, path: string): unknown {
-  let current: unknown = record;
-  for (const segment of path.split(".")) {
-    if (typeof current !== "object" || current === null) {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
-}
-
-function readString(record: unknown, key: string | undefined): string | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  return typeof value === "string" && value.trim() ? value : undefined;
-}
-
-function readNumber(record: unknown, key: string | undefined): number | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
-}
-
-/** A year from a number, or the leading four digits of an ISO date string. */
-function readYear(record: unknown, key: string | undefined): number | undefined {
-  if (!key) return undefined;
-  const value = readPath(record, key);
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value !== "string") return undefined;
-  const match = /^(\d{4})/.exec(value.trim());
-  return match ? Number(match[1]) : undefined;
-}
 
 /** Escape a string for use inside a RegExp. */
 function escapeRegExp(value: string): string {
@@ -511,7 +483,7 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
       const found = library.resultsPath
         ? readPath(data, library.resultsPath)
         : data;
-      const next = readString(data, "next");
+      const next = readStringField(data, "next");
       return {
         list: Array.isArray(found) ? found : [],
         // Only an absolute https page is followed: a response must not be able
@@ -538,51 +510,51 @@ export class PluginSourceStrategy implements IMusicSourceStrategy {
     for (const record of list) {
       if (typeof record !== "object" || record === null) continue;
 
-      const remoteId = readString(record, library.fields.id);
-      const title = readString(record, library.fields.title);
-      const artist = readString(record, library.fields.artist);
+      const remoteId = readStringField(record, library.fields.id);
+      const title = readStringField(record, library.fields.title);
+      const artist = readStringField(record, library.fields.artist);
       if (!remoteId || !title || !artist) continue;
 
-      const album = readString(record, library.fields.album);
-      const albumArtist = readString(record, library.fields.albumArtist);
+      const album = readStringField(record, library.fields.album);
+      const albumArtist = readStringField(record, library.fields.albumArtist);
       const relativePath =
-        readString(record, library.fields.path) ??
+        readStringField(record, library.fields.path) ??
         `${artist}/${album ?? "Unknown"}/${title}`;
-      const coverArtUrl = readString(record, library.fields.coverArtUrl);
-      const streamUrl = readString(record, library.fields.streamUrl);
+      const coverArtUrl = readStringField(record, library.fields.coverArtUrl);
+      const streamUrl = readStringField(record, library.fields.streamUrl);
 
       songs.push({
         id: sourceUri(source, remoteId),
         sourceId: source.id,
         relativePath,
         filename: relativePath.split("/").pop() ?? title,
-        filesize: readNumber(record, library.fields.fileSize) ?? 0,
+        filesize: readNumberField(record, library.fields.fileSize) ?? 0,
         title,
         artist,
         ...(album ? { album } : {}),
         ...(albumArtist ? { albumArtist } : {}),
-        ...(readString(record, library.fields.genre)
-          ? { genre: readString(record, library.fields.genre) }
+        ...(readStringField(record, library.fields.genre)
+          ? { genre: readStringField(record, library.fields.genre) }
           : {}),
-        ...(readYear(record, library.fields.year) !== undefined
-          ? { year: readYear(record, library.fields.year) }
+        ...(readYearField(record, library.fields.year) !== undefined
+          ? { year: readYearField(record, library.fields.year) }
           : {}),
-        ...(readNumber(record, library.fields.track) !== undefined
-          ? { track: readNumber(record, library.fields.track) }
+        ...(readNumberField(record, library.fields.track) !== undefined
+          ? { track: readNumberField(record, library.fields.track) }
           : {}),
-        ...(readNumber(record, library.fields.discNumber) !== undefined
-          ? { discNumber: readNumber(record, library.fields.discNumber) }
+        ...(readNumberField(record, library.fields.discNumber) !== undefined
+          ? { discNumber: readNumberField(record, library.fields.discNumber) }
           : {}),
-        ...(readNumber(record, library.fields.duration) !== undefined
+        ...(readNumberField(record, library.fields.duration) !== undefined
           ? {
               duration:
                 library.durationUnit === "ms"
-                  ? Math.round(readNumber(record, library.fields.duration)! / 1000)
-                  : readNumber(record, library.fields.duration),
+                  ? Math.round(readNumberField(record, library.fields.duration)! / 1000)
+                  : readNumberField(record, library.fields.duration),
             }
           : {}),
-        ...(readNumber(record, library.fields.bitrate) !== undefined
-          ? { bitrate: readNumber(record, library.fields.bitrate) }
+        ...(readNumberField(record, library.fields.bitrate) !== undefined
+          ? { bitrate: readNumberField(record, library.fields.bitrate) }
           : {}),
         ...(streamUrl ? { streamUrl } : {}),
         ...(coverArtUrl

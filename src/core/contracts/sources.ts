@@ -241,13 +241,6 @@ export function isSyncSource(source: MusicSource): source is SyncMusicSource {
   return source.kind === "sync";
 }
 
-/** Type guard: is this source contributed by an installed plugin? */
-export function isPluginSource(
-  source: MusicSource
-): source is PluginMusicSource {
-  return source.kind === "plugin";
-}
-
 /* ------------------------------------------------------------------ */
 /* Source-qualified item URIs                                          */
 /*                                                                     */

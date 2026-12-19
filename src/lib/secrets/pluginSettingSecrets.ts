@@ -30,14 +30,6 @@ export async function getPluginSettingSecret(
   return await pluginSettingSecrets.getSecret(secretKey(pluginId, settingKey));
 }
 
-/** Drop one secret setting value. */
-export async function deletePluginSettingSecret(
-  pluginId: string,
-  settingKey: string
-): Promise<void> {
-  await pluginSettingSecrets.deleteSecret(secretKey(pluginId, settingKey));
-}
-
 /** Drop every secret setting a plugin stored, for removal or a reset. */
 export async function clearPluginSettingSecrets(
   pluginId: string,

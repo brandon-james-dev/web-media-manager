@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { Song } from "@/models";
 import { resolveSongBytesWithCache } from "./resolveSongBytesWithCache";
-import { sumOfflineSizes } from "../lib/offlineAudioStore";
 
 function song(id: string): Song {
   return {
@@ -46,15 +45,5 @@ describe("resolveSongBytesWithCache", () => {
     );
 
     expect(bytes).toBeNull();
-  });
-});
-
-describe("sumOfflineSizes", () => {
-  it("adds the cached sizes", () => {
-    expect(sumOfflineSizes([{ size: 10 }, { size: 32 }, { size: 8 }])).toBe(50);
-  });
-
-  it("is zero for an empty cache", () => {
-    expect(sumOfflineSizes([])).toBe(0);
   });
 });

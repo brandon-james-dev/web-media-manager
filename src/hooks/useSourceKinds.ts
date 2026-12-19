@@ -64,10 +64,3 @@ function getSnapshot(): ReadonlyMap<string, MusicSourceKind> {
 export function useSourceKinds(): ReadonlyMap<string, MusicSourceKind> {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
-
-/** Test seam: drop the cached snapshot. */
-export function resetSourceKinds(): void {
-  snapshot = new Map();
-  started = false;
-  emit();
-}

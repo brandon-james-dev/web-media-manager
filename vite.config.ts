@@ -95,6 +95,12 @@ export default defineConfig(({ mode }) => {
     staged: {
       "*": "vp check --fix",
     },
+    // Oxfmt has no default config file, so without this it falls back to a
+    // 100-column width and reformats the repo's 80-column style on every
+    // commit. Pin the width the codebase is written in.
+    fmt: {
+      printWidth: 80,
+    },
     base,
 
     define: {

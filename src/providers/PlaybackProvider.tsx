@@ -15,6 +15,7 @@ import { resolveSongBytesWithCache } from "@/modules/offline";
 import { ArtworkType } from "@/kernel/contracts";
 import type { Song } from "@/models";
 import { restoreVolume, VOLUME_STORAGE_KEY } from "./volume";
+import { useLatest } from "@/hooks/useLatest";
 import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";
 
 export function PlaybackProvider({ children }: { children: React.ReactNode }) {
@@ -47,22 +48,22 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
    * playlist is empty, next/prev walk the collection in its current
    * sort/filter order. Live — updated on every sort/filter change. */
   const collectionIdsRef = useRef<string[]>([]);
-  const playlistRef = useRef<Song[]>([]);
-  const shuffleRef = useRef<ShuffleState>(ShuffleState.Off);
-  const repeatRef = useRef<RepeatState>(RepeatState.Off);
+  const playlistRef = useLatest(playlist);
+  const shuffleRef = useLatest(shuffle);
+  const repeatRef = useLatest(repeat);
   const playedSongIdsRef = useRef<string[]>([]);
-  const isPlayingRef = useRef(false);
+  const isPlayingRef = useLatest(isPlaying);
   /** Set true when the user asks to play a specific song (playSong) so the
    * async load() knows to auto-start once the buffer is decoded — even before
    * isPlayingRef has flipped. Cleared by load() after it starts. */
   const pendingPlayIntentRef = useRef(false);
   const endedNaturallyRef = useRef(false);
-  const nowPlayingRef = useRef<Song | undefined>(undefined);
-  const nowPlayingIndexRef = useRef<number>(0);
+  const nowPlayingRef = useLatest(nowPlaying);
+  const nowPlayingIndexRef = useLatest(nowPlayingIndex);
   const currentTimeRef = useRef(0);
   const scrobbleRef = useRef(new ScrobbleTracker());
-  const volumeRef = useRef(0.75);
-  const mutedRef = useRef(false);
+  const volumeRef = useLatest(volume);
+  const mutedRef = useLatest(muted);
   //#endregion
 
   //#region Audio Engine Refs
@@ -76,33 +77,6 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
 
   //#region State Synchronization
   useEffect(() => {
-    playlistRef.current = playlist;
-  }, [playlist]);
-
-  useEffect(() => {
-    shuffleRef.current = shuffle;
-  }, [shuffle]);
-
-  useEffect(() => {
-    repeatRef.current = repeat;
-  }, [repeat]);
-
-  useEffect(() => {
-    isPlayingRef.current = isPlaying;
-  }, [isPlaying]);
-
-  useEffect(() => {
-    nowPlayingRef.current = nowPlaying;
-  }, [nowPlaying]);
-
-  useEffect(() => {
-    nowPlayingIndexRef.current = nowPlayingIndex;
-  }, [nowPlayingIndex]);
-
-  useEffect(() => {
-    volumeRef.current = volume;
-    mutedRef.current = muted;
-
     if (gainRef.current) {
       gainRef.current.gain.value = muted ? 0 : volume;
     }

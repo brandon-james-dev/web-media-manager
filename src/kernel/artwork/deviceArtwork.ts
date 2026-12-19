@@ -80,8 +80,3 @@ export function clearDeviceArtwork(): void {
 export function deviceArtworkCount(): number {
   return artwork.size;
 }
-
-/** Test seam: the number of pending lazy loaders. */
-export function deviceArtworkLoaderCount(): number {
-  return loaders.size;
-}
