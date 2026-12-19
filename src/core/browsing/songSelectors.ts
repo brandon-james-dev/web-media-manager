@@ -1,5 +1,5 @@
 import type { Song } from "@/models";
-import { compareDiscThenTrack } from "@/kernel";
+import { compareDiscThenTrack, normalizeText } from "@/kernel";
 import { isSongOffline } from "@/core/offline";
 
 /**
@@ -7,17 +7,22 @@ import { isSongOffline } from "@/core/offline";
  * by. A column is sortable exactly when it appears here, so the table and the
  * store agree on what a sort means.
  *
+ * A text column sorts by its folded key, which the store writes on every save.
+ * A row that never went through the store — an on-device track mapped to a
+ * `Song` in memory — folds its field on the spot, so the two kinds of row
+ * still order together.
+ *
  * @example
  * ```ts
  * songs.sort((a, b) => selectors.title(a).localeCompare(selectors.title(b)));
  * ```
  */
 export const selectors = {
-  title: (s: Song) => s.title,
-  artist: (s: Song) => s.artist,
-  album: (s: Song) => s.album,
+  title: (s: Song) => s.titleNorm ?? normalizeText(s.title),
+  artist: (s: Song) => s.artistNorm ?? normalizeText(s.artist),
+  album: (s: Song) => s.albumNorm ?? normalizeText(s.album),
   track: (s: Song) => s.track,
-  genre: (s: Song) => s.genre,
+  genre: (s: Song) => s.genreNorm ?? normalizeText(s.genre),
   year: (s: Song) => s.year,
   duration: (s: Song) => s.duration,
   bitrate: (s: Song) => s.bitrate,

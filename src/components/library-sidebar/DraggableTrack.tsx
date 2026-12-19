@@ -11,6 +11,11 @@ interface DraggableTrackProps {
   songIds?: string[];
   /** Set when the row lives inside a playlist, so it can be dropped out. */
   fromPlaylistId?: string;
+  /**
+   * Stripe odd rows by DOM position. Turn off when the wrapper is not a direct
+   * list child (a virtualized row), where the parent stripes by index instead.
+   */
+  striped?: boolean;
   children: ReactNode;
 }
 
@@ -26,11 +31,12 @@ export function DraggableTrack({
   songId,
   songIds,
   fromPlaylistId,
+  striped = true,
   children,
 }: DraggableTrackProps) {
-  const { songs } = useSongs();
+  const { songsById } = useSongs();
   const { t } = useTranslation();
-  const song = songs.find((candidate) => candidate.id === songId);
+  const song = songsById.get(songId);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: trackDragId(songId),
     data: {
@@ -54,7 +60,7 @@ export function DraggableTrack({
         "min-w-0 rounded-md",
         // The wrapper is the list child, so it owns the stripe: the row inside
         // is always its first child and would otherwise stripe every row.
-        "odd:bg-muted/15",
+        striped && "odd:bg-muted/15",
         isDragging && "opacity-40"
       )}
     >

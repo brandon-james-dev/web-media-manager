@@ -18,7 +18,7 @@ import { addSongsToPlaylist } from "@/core/playlists";
 import { wmmBus } from "@/events";
 import { useSongs } from "@/hooks";
 import { useSync } from "@/modules/sync";
-import type { QueryOptions } from "@/core/browsing";
+import { normalizeText, songSearchText } from "@/kernel";
 import type { Song } from "@/models";
 import { PlayerControls } from "@/components/player-controls";
 import { cn } from "cn";
@@ -37,6 +37,14 @@ import {
   type MainContext,
   type MainSort,
 } from "./main-layout";
+
+/**
+ * How long the search box waits after the last keystroke before the filter
+ * reaches the song query. The field itself updates on every keystroke; only
+ * the library-wide filter and sort wait, so typing stays responsive while a
+ * burst of characters costs one pass instead of one per character.
+ */
+const SEARCH_DEBOUNCE_MS = 180;
 
 /**
  * The shell every library page renders inside: header, sidebar, drag context
@@ -122,7 +130,7 @@ function MainLayout() {
   /** Tracks can only be dragged while there is somewhere to drop them. */
   const dragEnabled = sidebarVisible && activeMode !== "edit";
 
-  const { query, setQuery, total, filteredTotal, showHidden, setShowHidden, hiddenCount } =
+  const { setQuery, total, filteredTotal, showHidden, setShowHidden, hiddenCount } =
     useSongs();
 
   const sourceCount = useSourceCount(total);
@@ -138,6 +146,15 @@ function MainLayout() {
   // Search tab there, instead of always occupying header width.
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState<boolean>(false);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
+  // Pending trailing timer for the debounced filter, so a keystroke can cancel
+  // the one before it and unmount can drop the last.
+  const filterTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (filterTimer.current !== null) clearTimeout(filterTimer.current);
+    };
+  }, []);
 
   // Opening the field should drop the keyboard straight away; closing it
   // blurs. Clearing the query happens in the toggle handler (the event that
@@ -155,11 +172,30 @@ function MainLayout() {
   function toggleMobileSearch(): void {
     if (isMobileSearchOpen) {
       setIsMobileSearchOpen(false);
-      // A hidden search box must not keep narrowing the results.
+      // A hidden search box must not keep narrowing the results, so the clear
+      // is applied at once rather than waiting out the debounce.
       setQueryText("");
+      applyFilterText("");
     } else {
       setIsMobileSearchOpen(true);
     }
+  }
+
+  /**
+   * Puts the search text into the song query. The needle is folded once here
+   * rather than once per row, and the rest of the query is kept from `prev` so
+   * a page's own sort survives.
+   */
+  function applyFilterText(text: string): void {
+    const needle = normalizeText(text);
+
+    setQuery((prev) => ({
+      ...prev,
+      filter:
+        needle === ""
+          ? undefined
+          : (song: Song) => songSearchText(song).includes(needle),
+    }));
   }
 
   function handleFilterTextChange(
@@ -168,17 +204,20 @@ function MainLayout() {
     const text = evt.target.value;
     setQueryText(text);
 
-    const textQuery = {
-      ...query,
-      sort,
-      filter: (song: Song) =>
-        song.title?.toLowerCase().includes(text.toLowerCase()) ||
-        song.album?.toLowerCase().includes(text.toLowerCase()) ||
-        song.artist?.toLowerCase().includes(text.toLowerCase()) ||
-        song.genre?.toLowerCase().includes(text.toLowerCase()),
-    } as QueryOptions<Song>;
+    if (filterTimer.current !== null) clearTimeout(filterTimer.current);
 
-    setQuery(textQuery);
+    // Clearing is immediate: there is nothing to coalesce, and the list should
+    // come back the moment the field is empty.
+    if (text === "") {
+      filterTimer.current = null;
+      applyFilterText("");
+      return;
+    }
+
+    filterTimer.current = window.setTimeout(() => {
+      filterTimer.current = null;
+      applyFilterText(text);
+    }, SEARCH_DEBOUNCE_MS);
   }
   //#endregion
 

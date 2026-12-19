@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "cn";
+import { normalizeText, songSearchText } from "@/kernel";
 import { SourceFilter } from "@/components/source-filter";
 import {
   InputGroup,
@@ -65,12 +66,10 @@ export function ThemeSearchBox({ node, style }: ElementProps) {
   const count = useMemo(() => {
     if (!showCount) return 0;
     if (sync) {
-      const query = state.syncQuery.trim().toLowerCase();
+      const query = normalizeText(state.syncQuery);
       if (query === "") return queuedSongs.length;
       return queuedSongs.filter((song) =>
-        [song.title, song.album, song.artist, song.genre].some(
-          (field) => field !== undefined && field.toLowerCase().includes(query)
-        )
+        songSearchText(song).includes(query)
       ).length;
     }
     const selection = state.selection;

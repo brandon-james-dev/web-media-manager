@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { normalizeText, songSearchText } from "@/kernel";
 import type { Song } from "@/models";
 
 /** One artist or genre the add-search matched, with how many songs it covers. */
@@ -47,7 +48,7 @@ export function usePlaylistAddSearch({
   hiddenSongIds: ReadonlySet<string>;
 }): PlaylistAddSearch {
   const songs_ = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query);
     if (!q) return [];
     const inPlaylist = new Set(tracks.map((t) => t.id));
     return songs
@@ -55,20 +56,18 @@ export function usePlaylistAddSearch({
         (song) =>
           !inPlaylist.has(song.id) &&
           !hiddenSongIds.has(song.id) &&
-          [song.title, song.artist, song.album, song.albumArtist, song.genre].some(
-            (f) => f?.toLowerCase().includes(q)
-          )
+          songSearchText(song).includes(q)
       )
       .slice(0, 50);
   }, [query, songs, tracks, hiddenSongIds]);
 
   const artists = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query);
     if (!q) return [];
     const counts = new Map<string, number>();
     for (const song of songs) {
       const artist = song.albumArtist || song.artist;
-      if (!artist || !artist.toLowerCase().includes(q)) continue;
+      if (!artist || !normalizeText(artist).includes(q)) continue;
       counts.set(artist, (counts.get(artist) ?? 0) + 1);
     }
     return [...counts.entries()]
@@ -78,11 +77,11 @@ export function usePlaylistAddSearch({
   }, [query, songs]);
 
   const albums = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query);
     if (!q) return [];
     const counts = new Map<string, { artist?: string; trackCount: number }>();
     for (const song of songs) {
-      if (!song.album || !song.album.toLowerCase().includes(q)) continue;
+      if (!song.album || !normalizeText(song.album).includes(q)) continue;
       const key = `${song.albumArtist ?? song.artist ?? ""}|${song.album}`;
       const existing = counts.get(key);
       if (existing) existing.trackCount++;
@@ -104,11 +103,11 @@ export function usePlaylistAddSearch({
   }, [query, songs]);
 
   const genres = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query);
     if (!q) return [];
     const counts = new Map<string, number>();
     for (const song of songs) {
-      if (!song.genre || !song.genre.toLowerCase().includes(q)) continue;
+      if (!song.genre || !normalizeText(song.genre).includes(q)) continue;
       counts.set(song.genre, (counts.get(song.genre) ?? 0) + 1);
     }
     return [...counts.entries()]

@@ -51,7 +51,7 @@ export function Songs() {
   }, [filteredSongs, selectedSourceIds, deviceSongs]);
 
   const [songSort] = useState({
-    selector: (song: Song) => song.title,
+    selector: selectors.title,
     desc: false,
   });
 

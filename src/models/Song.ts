@@ -1,4 +1,5 @@
 import type { Metadata } from "@/kernel/metadata/Metadata";
+import type { SongNormalizedFields } from "@/kernel/metadata/normalize";
 
 /**
  * UI binding model for a song. The tag and audio fields are inherited from
@@ -8,8 +9,12 @@ import type { Metadata } from "@/kernel/metadata/Metadata";
  * Cover art is not carried here — it is resolved on demand via
  * `core.media` (`getCoverArt`/`getPictureOfType`) and persisted by the
  * artwork store.
+ *
+ * The folded `*Norm` columns are derived from the tag fields and written by
+ * the store on every save, so filtering and sorting compare prepared strings
+ * instead of re-folding text per row.
  */
-export interface Song extends Metadata {
+export interface Song extends Metadata, SongNormalizedFields {
   /**
    * Unique identifier for the song.
    */

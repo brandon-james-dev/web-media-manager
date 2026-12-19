@@ -4,6 +4,12 @@ import { createContext, useContext, type Dispatch, type SetStateAction } from "r
 
 interface SongContextValue {
   songs: Song[];
+  /**
+   * The same rows keyed by id. A list row needs its own song to label a drag
+   * ghost, and a linear scan per row made that O(n²) per render — 33 ms at
+   * 2500 songs, 117 ms at 5000.
+   */
+  songsById: ReadonlyMap<string, Song>;
   filteredSongs: Song[];
   filteredTotal?: number;
   query: QueryOptions<Song>;

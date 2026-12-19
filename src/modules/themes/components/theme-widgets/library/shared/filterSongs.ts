@@ -1,4 +1,5 @@
 import type { Song } from "@/models";
+import { normalizeText, songSearchText } from "@/kernel";
 import type { LibraryPageState, LibrarySelection } from "./librarySelection";
 
 /**
@@ -28,7 +29,7 @@ export function filterLibrarySongs(
       : songs.filter((song) => state.sourceIds.includes(song.sourceId));
 
   const selected = selectSongs(bySource, state.selection, playlistSongIds);
-  const query = state.query.trim().toLowerCase();
+  const query = normalizeText(state.query);
   if (query === "") return selected;
   return selected.filter((song) => matchesQuery(song, query));
 }
@@ -113,11 +114,5 @@ function selectSongs(
 
 /** Whether a song matches the search text on any of its browsable fields. */
 function matchesQuery(song: Song, query: string): boolean {
-  return [
-    song.title,
-    song.album,
-    song.artist,
-    song.albumArtist,
-    song.genre,
-  ].some((field) => field !== undefined && field.toLowerCase().includes(query));
+  return songSearchText(song).includes(query);
 }

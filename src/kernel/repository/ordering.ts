@@ -19,7 +19,7 @@ export interface DiscTrackOrderable {
 }
 
 /** Orders two numbers, with a missing one last. */
-function compareNumbersLast(
+export function compareNumbersLast(
   left: number | undefined,
   right: number | undefined
 ): number {
@@ -45,4 +45,32 @@ export function compareDiscThenTrack(
   const byDisc = compareNumbersLast(a.discNumber, b.discNumber);
   if (byDisc !== 0) return byDisc;
   return compareNumbersLast(a.track, b.track);
+}
+
+/**
+ * One collator for every text comparison. `String.prototype.localeCompare`
+ * builds a collator per call, which a sort of a whole library pays for on
+ * every pair.
+ */
+const collator = new Intl.Collator(undefined, { sensitivity: "base" });
+
+/**
+ * Orders two sort values. Numbers compare numerically with a missing value
+ * last, so track 2 precedes track 10; everything else compares through the
+ * shared collator.
+ *
+ * @example
+ * ```ts
+ * songs.sort((a, b) => compareValues(a.track, b.track));
+ * ```
+ */
+export function compareValues(left: unknown, right: unknown): number {
+  if (typeof left === "number" || typeof right === "number") {
+    return compareNumbersLast(
+      typeof left === "number" ? left : undefined,
+      typeof right === "number" ? right : undefined
+    );
+  }
+
+  return collator.compare(String(left ?? ""), String(right ?? ""));
 }

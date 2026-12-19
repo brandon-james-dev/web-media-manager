@@ -4,6 +4,7 @@ import type { WmmMusicDb } from "./WmmMusicDb";
 import type { DataChangedCallback } from "..";
 import type { UpdateSpec } from "dexie";
 import type { QueryOptions } from "@/kernel";
+import { applyQuery, withNormalizedFields } from "@/kernel";
 import type { DataSourceResult } from "@/kernel/repository/DataSourceResult";
 
 /**
@@ -77,67 +78,27 @@ export class DexieMetadataStore implements IMetadataStore {
   }
 
   async filter(options: QueryOptions<Song>): Promise<DataSourceResult<Song>> {
-    const { filter, sort, skip, page, includeHidden } = options;
-
     const table = this.db.songs;
 
-    const total = await table.count();
-
-    // Always go through array for case-insensitive sorting
-    let array = await table.toArray();
-
-    if (sort) {
-      const { selector, desc, tieBreaker } = sort;
-
-      if (typeof selector === "string") {
-        array.sort((a, b) => {
-          const av = String(a[selector]).localeCompare(String(b[selector]), undefined, {
-            sensitivity: "accent",
-          });
-
-          if (av !== 0) return desc ? -av : av;
-          return tieBreaker?.(a, b) ?? 0;
-        });
-      } else {
-        array.sort((a, b) => {
-          const av = String(selector(a)).localeCompare(String(selector(b)), undefined, {
-            sensitivity: "accent",
-          });
-
-          if (av !== 0) return desc ? -av : av;
-          return tieBreaker?.(a, b) ?? 0;
-        });
-      }
-    }
-
-    if (filter) {
-      array = array.filter(filter);
-    }
+    const rows = await table.toArray();
 
     // A hidden song is out of the library as far as any list is concerned, so
     // the query drops it here rather than leaving each view to remember. The
     // ids are read per call so a hide lands on the next query without a cache
     // to invalidate; `includeHidden` is the one opt-in.
-    if (!includeHidden) {
-      const hidden = new Set(await this.db.hiddenTracks.toCollection().primaryKeys());
+    let hidden: ReadonlySet<string> | undefined;
 
-      if (hidden.size > 0) {
-        array = array.filter((song) => !hidden.has(song.id));
-      }
+    if (!options.includeHidden) {
+      const ids = await this.db.hiddenTracks.toCollection().primaryKeys();
+
+      if (ids.length > 0) hidden = new Set(ids);
     }
 
-    const filteredCount = array.length;
-
-    const start = skip ?? 0;
-    const data = array.slice(start);
-
-    return {
-      data,
-      total,
-      filteredCount,
-      page,
-      skip,
-    };
+    return applyQuery(
+      rows,
+      options,
+      hidden ? (song) => hidden.has(song.id) : undefined
+    );
   }
 
   async getAll(): Promise<Song[]> {
@@ -152,7 +113,11 @@ export class DexieMetadataStore implements IMetadataStore {
     // that same object and the thumbnail job rebuilds artwork from its
     // `pictures`, so mutating it here left the job with nothing to rebuild and
     // a new cover never reached the artwork store.
-    const row: Song = { ...updated, pictures: undefined };
+    //
+    // The folded columns are recomputed here, at the one write every path
+    // funnels through, so a caller cannot persist a row whose keys disagree
+    // with its tags.
+    const row: Song = { ...withNormalizedFields(updated), pictures: undefined };
 
     await this.db.songs.put(row, id);
 
@@ -189,19 +154,21 @@ export class DexieMetadataStore implements IMetadataStore {
   }
 
   async batchUpdate(items: { id: string; updated: Song }[]): Promise<void> {
-    const updates = items.map(({ id, updated }) => {
-      const changes: UpdateSpec<Song> = { ...updated };
+    const rows = items.map(({ id, updated }) => ({
+      key: id,
+      row: withNormalizedFields(updated),
+    }));
 
-      return {
-        key: id,
-        changes,
-      };
+    const updates = rows.map(({ key, row }) => {
+      const changes: UpdateSpec<Song> = { ...row };
+
+      return { key, changes };
     });
 
     await this.db.songs.bulkUpdate(updates);
 
-    for (const { updated } of items) {
-      this.emitUpdated(updated);
+    for (const { row } of rows) {
+      this.emitUpdated(row);
     }
   }
 

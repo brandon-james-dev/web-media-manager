@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "cn";
+import { normalizeText, songSearchText } from "@/kernel";
 import { Check, Trash2 } from "lucide-react";
 import { TrackItem } from "@/components/track-item";
 import { Button } from "@/components/ui/button";
@@ -59,13 +60,9 @@ export function ThemeSyncQueue({ node, style }: ElementProps) {
   const synced = useMemo(() => new Set(syncedSongIds), [syncedSongIds]);
 
   const visible = useMemo(() => {
-    const query = state.syncQuery.trim().toLowerCase();
+    const query = normalizeText(state.syncQuery);
     if (query === "") return queuedSongs;
-    return queuedSongs.filter((song) =>
-      [song.title, song.album, song.artist, song.genre].some(
-        (field) => field !== undefined && field.toLowerCase().includes(query)
-      )
-    );
+    return queuedSongs.filter((song) => songSearchText(song).includes(query));
   }, [queuedSongs, state.syncQuery]);
 
   const totalBytes = useMemo(

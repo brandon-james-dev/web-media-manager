@@ -1,6 +1,7 @@
 import type { Song } from "@/models";
 import { getStore } from "@/core/system";
 import { songToChild } from "@/core/contracts";
+import { normalizeText, songSearchText } from "@/kernel";
 import { selectors } from "@/core/browsing";
 import type { SearchParams, SearchResult } from "./types";
 
@@ -11,16 +12,11 @@ import type { SearchParams, SearchResult } from "./types";
  * Searches the local song store across title/artist/album.
  */
 export async function search(params: SearchParams): Promise<SearchResult> {
-  const query = params.query.trim().toLowerCase();
+  const query = normalizeText(params.query);
 
   const store = getStore();
   const { data } = await store.filter({
-    filter: (s: Song) =>
-      Boolean(
-        s.title?.toLowerCase().includes(query) ||
-        s.artist?.toLowerCase().includes(query) ||
-        s.album?.toLowerCase().includes(query)
-      ),
+    filter: (s: Song) => songSearchText(s).includes(query),
     sort: { selector: selectors.title, desc: false },
   });
 

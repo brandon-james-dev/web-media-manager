@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { isValidAudioFile } from "taglib-wasm/simple";
 import useFileSystemAccess from "use-fs-access";
 import { isApiSupported, type FileOrDirectoryInfo } from "use-fs-access/core";
@@ -7,7 +7,8 @@ import { getStore } from "@/core/system";
 import { getMetadataReader } from "@/core/ports";
 import { getJobService } from "@/core/jobs";
 import { getPersistedRootDirectories } from "@/lib/persistence/dexie";
-import type { QueryOptions } from "@/core/browsing";
+import { selectors, type QueryOptions } from "@/core/browsing";
+import { applyQuery } from "@/kernel";
 import type { Song, LocalMusicSource } from "@/models";
 import { SongContext, useHiddenSongs } from "@/hooks";
 import { commandDispatcher, wmmBus } from "@/events";
@@ -21,7 +22,7 @@ export function SongProvider({ children }: { children: React.ReactNode }) {
   const [page, setPage] = useState<number | undefined>();
   const [skip, setSkip] = useState<number | undefined>();
   const [query, setQuery] = useState<QueryOptions<Song>>({
-    sort: { selector: (song: Song) => song.title, desc: false },
+    sort: { selector: selectors.title, desc: false },
   });
   /**
    * Whether hidden songs are listed. Off by default: hiding is meant to take a
@@ -155,11 +156,20 @@ export function SongProvider({ children }: { children: React.ReactNode }) {
     store.getAll().then(setSongs);
   }, []);
 
-  const refreshSongs = async () => {
-    const store = getStore();
-    // Hidden songs are dropped by the store's filter itself, so the query only
-    // carries the opt-in; the page's own filter (the search box) is untouched.
-    const result = await store.filter({ ...query, includeHidden: showHidden });
+  // The provider already holds every song, kept current by the store
+  // listeners below, so a query is answered from that array instead of
+  // re-reading the whole table. `applyQuery` keeps the ordering, the hidden
+  // rule and the result envelope identical to the store's own filter.
+  const songsRef = useRef<Song[]>(songs);
+  songsRef.current = songs;
+
+  const refreshSongs = () => {
+    const result = applyQuery(
+      songsRef.current,
+      { ...query, includeHidden: showHidden },
+      showHidden ? undefined : (song) => hiddenSongIds.has(song.id)
+    );
+
     setFilteredSongs(result.data);
     setTotal(result.total);
     setFilteredTotal(result.filteredCount);
@@ -176,7 +186,7 @@ export function SongProvider({ children }: { children: React.ReactNode }) {
   // Initializer
   useEffect(() => {
     refreshSongs();
-  }, [query, showHidden, hiddenSongIds]);
+  }, [query, showHidden, hiddenSongIds, songs]);
   //#endregion
 
   //#region Global event listeners
@@ -230,6 +240,13 @@ export function SongProvider({ children }: { children: React.ReactNode }) {
   const filteredSongsRef = useRef<Song[]>(filteredSongs);
   filteredSongsRef.current = filteredSongs;
 
+  // One map for every row that needs to look a song up by id, so a list row
+  // does not scan the whole library to label itself.
+  const songsById = useMemo(
+    () => new Map(songs.map((song) => [song.id, song])),
+    [songs]
+  );
+
   useEffect(
     () =>
       commandDispatcher.register("wmm.playback.playAll", () => {
@@ -269,6 +286,7 @@ export function SongProvider({ children }: { children: React.ReactNode }) {
     <SongContext.Provider
       value={{
         songs,
+        songsById,
         filteredSongs,
         query,
         total,

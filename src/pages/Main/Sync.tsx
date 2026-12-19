@@ -23,6 +23,7 @@ import { useOfflineSongs } from "@/modules/offline";
 import { useSync } from "@/modules/sync";
 import { useTranslation } from "@/i18n";
 import { usbAvailable } from "@/lib/usb";
+import { normalizeText, songSearchText } from "@/kernel";
 import type { Song } from "@/models";
 
 export function Sync({ compact = false }: { compact?: boolean } = {}) {
@@ -73,7 +74,7 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
   // Library songs matching the queue search that are not already queued.
   // Capped so a one-letter query does not render the whole library.
   const addResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
+    const q = normalizeText(addQuery);
     if (!q) return [];
     const queued = new Set(queuedSongs.map((song) => song.id));
     return songs
@@ -81,9 +82,7 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
         (song) =>
           !queued.has(song.id) &&
           !hiddenSongIds.has(song.id) &&
-          [song.title, song.artist, song.album, song.albumArtist, song.genre].some(
-            (f) => f?.toLowerCase().includes(q)
-          )
+          songSearchText(song).includes(q)
       )
       .slice(0, 50);
   }, [addQuery, songs, queuedSongs, hiddenSongIds]);
@@ -91,13 +90,13 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
   // Artists and albums whose name matches, so a whole record can be queued
   // without typing every track title.
   const addArtistResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
+    const q = normalizeText(addQuery);
     if (!q) return [];
     const counts = new Map<string, number>();
     for (const song of songs) {
       if (!isAvailable(song) || hiddenSongIds.has(song.id)) continue;
       const artist = song.albumArtist || song.artist;
-      if (!artist || !artist.toLowerCase().includes(q)) continue;
+      if (!artist || !normalizeText(artist).includes(q)) continue;
       counts.set(artist, (counts.get(artist) ?? 0) + 1);
     }
     return [...counts.entries()]
@@ -107,12 +106,12 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
   }, [addQuery, songs, isAvailable, hiddenSongIds]);
 
   const addAlbumResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
+    const q = normalizeText(addQuery);
     if (!q) return [];
     const counts = new Map<string, { artist?: string; trackCount: number }>();
     for (const song of songs) {
       if (!isAvailable(song) || hiddenSongIds.has(song.id)) continue;
-      if (!song.album || !song.album.toLowerCase().includes(q)) continue;
+      if (!song.album || !normalizeText(song.album).includes(q)) continue;
       const key = `${song.albumArtist ?? song.artist ?? ""}|${song.album}`;
       const existing = counts.get(key);
       if (existing) existing.trackCount++;
@@ -153,12 +152,12 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
   }, [devices]);
 
   const addGenreResults = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
+    const q = normalizeText(addQuery);
     if (!q) return [];
     const counts = new Map<string, number>();
     for (const song of songs) {
       if (!isAvailable(song)) continue;
-      if (!song.genre || !song.genre.toLowerCase().includes(q)) continue;
+      if (!song.genre || !normalizeText(song.genre).includes(q)) continue;
       counts.set(song.genre, (counts.get(song.genre) ?? 0) + 1);
     }
     return [...counts.entries()]

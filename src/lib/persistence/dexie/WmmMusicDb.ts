@@ -43,7 +43,12 @@ const CORE_TABLES: Record<string, string> = {
         artist,
         genre,
         year,
-        track
+        track,
+        titleNorm,
+        artistNorm,
+        albumNorm,
+        albumArtistNorm,
+        genreNorm
       `,
 
   songArtwork: `

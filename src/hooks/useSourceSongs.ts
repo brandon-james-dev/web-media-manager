@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useSync } from "@/modules/sync";
+import { withNormalizedFields } from "@/kernel";
 import type { Song } from "@/models";
 import type { SyncTrack } from "@/modules/sync";
 
@@ -11,7 +12,7 @@ import type { SyncTrack } from "@/modules/sync";
  * milliseconds through rendered a 3:34 track as "3580:05".
  */
 export function syncTrackToSong(deviceId: string, track: SyncTrack): Song {
-  return {
+  return withNormalizedFields({
     id: `${deviceId}:${track.id}`,
     sourceId: deviceId,
     // The device stores locations colon-separated and rooted; the rest of the
@@ -32,7 +33,7 @@ export function syncTrackToSong(deviceId: string, track: SyncTrack): Song {
     totalDiscs: track.discTotal,
     bitrate: track.bitrate,
     filesize: track.fileSize ?? 0,
-  };
+  });
 }
 
 /**

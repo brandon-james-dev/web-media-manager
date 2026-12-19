@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { AlphabetScrubber } from "@/components/alphabet-scrubber";
 import { buildAlphabet, buildLetterIndex, scrollListToIndex } from "@/core/ui";
 import { useShufflePlay, useSourceSongs, useSongs } from "@/hooks";
+import { selectors } from "@/core/browsing";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useOutletContext } from "react-router";
 import type { Album, Artist, Song } from "@/models";
@@ -52,7 +53,7 @@ export function Artists() {
   const { setSort, activeMode, selectedSourceIds } =
     useOutletContext<MainContext>();
   const artistSort = useMemo(
-    () => ({ selector: (song: Song) => song.artist, desc: false }),
+    () => ({ selector: selectors.artist, desc: false }),
     []
   );
   const [nowPlayingSongId, setNowPlayingSongId] = useState<string>();

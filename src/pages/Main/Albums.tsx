@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSourceSongs, useSongs } from "@/hooks";
+import { selectors } from "@/core/browsing";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlbumCard } from "@/components/album-card";
 import { useOutletContext } from "react-router";
@@ -46,7 +47,7 @@ export function Albums() {
     selector: (song: Song) => void;
     desc: boolean;
   }>({
-    selector: (song: Song) => song.album,
+    selector: selectors.album,
     desc: false,
   });
   const [nowPlayingSongId, setNowPlayingSongId] = useState<string>();
@@ -71,7 +72,7 @@ export function Albums() {
 
   useEffect(() => {
     const selector =
-      sortField === "album" ? (song: Song) => song.album : (song: Song) => song.artist;
+      sortField === "album" ? selectors.album : selectors.artist;
 
     const sort = { selector, desc: sortDesc };
 

@@ -1,6 +1,7 @@
 import { getStore } from "@/core/system";
 import { songToChild } from "@/core/contracts";
 import type { Child } from "@/core/contracts";
+import { normalizeText } from "@/kernel";
 import { selectors } from "./songSelectors";
 import type { Song } from "@/models";
 import type { QueryOptions } from "@/kernel";
@@ -12,7 +13,10 @@ import type { QueryOptions } from "@/kernel";
  */
 export async function getSongsByGenre(genre: string): Promise<Child[]> {
   const store = getStore();
-  const { data } = await store.filter({ filter: (s) => s.genre === genre });
+  const key = normalizeText(genre);
+  const { data } = await store.filter({
+    filter: (s) => selectors.genre(s) === key,
+  });
   return data.map(songToChild);
 }
 
@@ -22,8 +26,9 @@ export async function getSongsByGenre(genre: string): Promise<Child[]> {
  */
 export async function getAlbumSongs(albumName: string): Promise<Child[]> {
   const store = getStore();
+  const key = normalizeText(albumName);
   const { data } = await store.filter({
-    filter: (s) => s.album === albumName,
+    filter: (s) => selectors.album(s) === key,
     sort: { selector: selectors.title, desc: false },
   } satisfies QueryOptions<Song>);
   return data.map(songToChild);

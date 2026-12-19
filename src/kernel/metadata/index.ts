@@ -19,3 +19,12 @@ export {
   type MetadataRating,
 } from "./Metadata";
 export { isFiveStarRated, ratingsForFavorite } from "./rating";
+export {
+  normalizeSongFields,
+  normalizeText,
+  songSearchText,
+  withNormalizedFields,
+  type NormalizableSong,
+  type RequiredSongNormalizedFields,
+  type SongNormalizedFields,
+} from "./normalize";

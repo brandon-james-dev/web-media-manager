@@ -218,16 +218,44 @@ export function TanstackSongTable(props: SongTableProps) {
   // viewport (plus overscan) are rendered at any time.
   const rows = table.getRowModel().rows;
 
-  const orderedSongIds = useMemo(() => rows.map((r) => r.id), [rows]);
+  const orderedSongIds = useMemo(() => songs.map((song) => song.id), [songs]);
 
   /**
    * Render non-virtualized for small collections: crisp, fully-rendered rows
-   * with zero virtualization/measurement overhead. Flip to virtualized mode
-   * once the row count exceeds the memory/size breakdown, so huge libraries
-   * stay smooth.
+   * with zero virtualization/measurement overhead. Past a hundred rows the
+   * mounted DOM — a context-menu root, a drag registration and a handful of
+   * cells per row — costs more than the measurement does, so the list
+   * virtualizes from there.
    */
-  const VIRTUALIZE_THRESHOLD = 1000;
+  const VIRTUALIZE_THRESHOLD = 100;
   const isVirtualizing = rows.length > VIRTUALIZE_THRESHOLD;
+
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const getScrollViewport = () =>
+    tableRef.current?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? null;
+
+  // The scroll area also holds the page header and the sticky column headers,
+  // so the rows start partway down it. The virtualizer needs that offset to
+  // line its rendered range up with what is on screen; without it, rows below
+  // the fold mount late and the look-ahead only works upward.
+  useLayoutEffect(() => {
+    const viewport = getScrollViewport();
+    const rowsEl = rowsRef.current;
+    if (!isVirtualizing || !viewport || !rowsEl) return;
+    const measure = () => {
+      const offset =
+        rowsEl.getBoundingClientRect().top -
+        viewport.getBoundingClientRect().top +
+        viewport.scrollTop;
+      setScrollMargin(Math.round(offset));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
+    return () => observer.disconnect();
+  }, [isVirtualizing]);
 
   // The virtualizer returns functions that cannot be memoized safely, so React
   // Compiler skips this component. Its values stay local to the render below
@@ -235,10 +263,10 @@ export function TanstackSongTable(props: SongTableProps) {
   // eslint-disable-next-line react-hooks/incompatible-library
   const rowVirtualizer = useVirtualizer({
     count: isVirtualizing ? rows.length : 0,
-    getScrollElement: () =>
-      tableRef.current?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? null,
+    getScrollElement: getScrollViewport,
     estimateSize: () => 28,
-    overscan: 20,
+    overscan: 30,
+    scrollMargin,
     getItemKey: (index) => rows[index]?.id ?? index,
     // Measure true row heights so virtual positions stay exact even for rows
     // that grow/multiline. measureElement is attached via each row's ref.
@@ -270,7 +298,7 @@ export function TanstackSongTable(props: SongTableProps) {
       <ContextMenu>
         <ContextMenuTrigger
           render={
-            <div className="sticky top-0 bg-background">
+            <div className="sticky top-0 z-sticky bg-background">
               <DndContext
                 sensors={headerSensors}
                 collisionDetection={closestCenter}
@@ -333,20 +361,26 @@ export function TanstackSongTable(props: SongTableProps) {
       {rows.length === 0 ? (
         <div className="h-24 flex items-center justify-center">{t("library.noResults")}</div>
       ) : isVirtualizing ? (
-        <div style={{ height: rowVirtualizer.getTotalSize() }} className="relative">
+        <div
+          ref={rowsRef}
+          style={{ height: rowVirtualizer.getTotalSize() }}
+          className="relative"
+        >
           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
             return (
               <div
                 key={virtualRow.key}
                 data-index={virtualRow.index}
-                className="absolute top-0 left-0 w-full odd:bg-accent/5"
+                // Each virtual row is the only child of its own wrapper, so
+                // `odd:` would match every row; stripe by index instead.
+                className={`absolute top-0 left-0 w-full ${virtualRow.index % 2 === 0 ? "bg-muted/15" : ""}`}
                 style={{
                   // No fixed height here: measureElement reads the row's
                   // natural height. Fixing height plus measuring the same
                   // element creates a feedback loop that locks rows to the
                   // initial estimate (wrong spacing).
-                  transform: `translateY(${virtualRow.start}px)`,
+                  transform: `translateY(${virtualRow.start - scrollMargin}px)`,
                 }}
                 ref={rowVirtualizer.measureElement}
               >
@@ -361,9 +395,11 @@ export function TanstackSongTable(props: SongTableProps) {
                         ? selectedSongIds
                         : undefined
                     }
+                    striped={false}
                   >
                     <SongRow
                       song={row.original}
+                      striped={false}
                       row={row}
                       table={table}
                       rowSelection={rowSelection}
@@ -397,6 +433,7 @@ export function TanstackSongTable(props: SongTableProps) {
               >
                 <SongRow
                   song={row.original}
+                  striped={false}
                   row={row}
                   table={table}
                   rowSelection={rowSelection}

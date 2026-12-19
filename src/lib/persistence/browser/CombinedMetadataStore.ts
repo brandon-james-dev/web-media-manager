@@ -1,4 +1,5 @@
 import { ratingsForFavorite } from "@/kernel/metadata/rating";
+import { withNormalizedFields } from "@/kernel/metadata/normalize";
 import type { Song } from "@/models/Song";
 import type { IMetadataStore } from "@/core/ports";
 import type { DexieMetadataStore } from "../dexie";
@@ -138,9 +139,11 @@ export class CombinedMetadataStore implements IMetadataStore {
 
   async save(id: string, updated: Song): Promise<Song> {
     await this.fsStore.save(id, updated);
-    const updatedSong = await this.dexieStore.save(id, updated);
-    this.emitUpdated(updated);
-    return updatedSong;
+    // The Dexie store returns the row it stored, folded columns included, so
+    // listeners see the same shape a later read would.
+    const saved = await this.dexieStore.save(id, updated);
+    this.emitUpdated(saved);
+    return saved;
   }
 
   async setFavoriteRating(songId: string, favorite: boolean): Promise<void> {
@@ -152,15 +155,22 @@ export class CombinedMetadataStore implements IMetadataStore {
     if (!written) return;
 
     const updated = { ...song, ratings, updatedAt: Date.now() };
-    await this.dexieStore.save(songId, updated);
-    this.emitUpdated(updated);
+    const saved = await this.dexieStore.save(songId, updated);
+    this.emitUpdated(saved);
   }
 
   async batchUpdate(items: { id: string; updated: Song }[]): Promise<void> {
-    await this.fsStore.batchUpdate(items);
-    await this.dexieStore.batchUpdate(items);
+    // Tags are written from the caller's fields; the stored row also carries
+    // the folded columns, so each side gets the shape it needs.
+    const rows = items.map(({ id, updated }) => ({
+      id,
+      updated: withNormalizedFields(updated),
+    }));
 
-    for (const { updated } of items) {
+    await this.fsStore.batchUpdate(items);
+    await this.dexieStore.batchUpdate(rows);
+
+    for (const { updated } of rows) {
       this.emitUpdated(updated);
     }
   }
