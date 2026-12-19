@@ -93,7 +93,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     staged: {
-      "*": "vp check --fix",
+      // --no-fmt: Oxfmt adds trailing commas the repo style omits, so running
+      // it over staged files rewrote every file a commit touched. Lint autofix
+      // and the type check still run; formatting stays a manual `vp fmt` call.
+      "*": "vp check --fix --no-fmt",
     },
     // Oxfmt has no default config file, so without this it falls back to a
     // 100-column width and reformats the repo's 80-column style on every
