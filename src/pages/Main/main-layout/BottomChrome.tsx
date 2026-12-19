@@ -74,6 +74,13 @@ export function BottomChrome({
 
   if (isTv) return null;
 
+  // The player and editor are rendered only while they are visible. Keeping
+  // them mounted under `hidden` (display:none) meant the sliders inside were
+  // measured at zero width on first paint, and Base UI's edge-aligned thumb
+  // stayed at `visibility: hidden` for the rest of the session. Dev hid the
+  // bug because StrictMode remounts the tree once the sources have loaded.
+  const chromeHidden = isSyncPage || !hasSources || (total ?? 0) === 0;
+
   return (
     <div
       ref={chromeRef}
@@ -116,24 +123,25 @@ export function BottomChrome({
         </div>
       )}
 
-      <div
-        className={cn(
-          "w-full min-w-0 shrink-0 overflow-hidden rounded-xl shadow-lg",
-          isTablet && showBottomNav && "order-2 min-w-0 flex-1",
-          isCompact &&
-            activeMode === "playback" &&
-            "relative z-chrome-row overflow-visible"
-        )}
-        hidden={isSyncPage || !hasSources || (total ?? 0) === 0}
-      >
-        {activeMode === "edit" && (
-          <Editor
-            mode={activeTab as "songs" | "albums" | "artists" | "playlists"}
-          />
-        )}
+      {!chromeHidden && (
+        <div
+          className={cn(
+            "w-full min-w-0 shrink-0 overflow-hidden rounded-xl shadow-lg",
+            isTablet && showBottomNav && "order-2 min-w-0 flex-1",
+            isCompact &&
+              activeMode === "playback" &&
+              "relative z-chrome-row overflow-visible"
+          )}
+        >
+          {activeMode === "edit" && (
+            <Editor
+              mode={activeTab as "songs" | "albums" | "artists" | "playlists"}
+            />
+          )}
 
-        {activeMode === "playback" && <PlayerControls />}
-      </div>
+          {activeMode === "playback" && <PlayerControls />}
+        </div>
+      )}
 
       {showBottomNav && (
         <nav
