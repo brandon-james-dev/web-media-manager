@@ -33,6 +33,8 @@ export interface HeaderSearchProps {
     evt: ChangeEvent<HTMLInputElement, HTMLInputElement>
   ) => void;
   filteredTotal: number | undefined;
+  /** Whether a filter is narrowing the list, so the count only shows then. */
+  hasActiveFilter: boolean;
   selectedSourceIds: string[];
   setSelectedSourceIds: Dispatch<SetStateAction<string[]>>;
   showHidden: boolean;
@@ -171,7 +173,7 @@ export function DesktopHeader({
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
-          {search.filteredTotal != total && (
+          {search.hasActiveFilter && (
             <InputGroupAddon align="inline-end">
               {t("search.resultCount", [search.filteredTotal ?? 0])}
             </InputGroupAddon>

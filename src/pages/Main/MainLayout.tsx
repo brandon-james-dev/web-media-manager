@@ -130,8 +130,15 @@ function MainLayout() {
   /** Tracks can only be dragged while there is somewhere to drop them. */
   const dragEnabled = sidebarVisible && activeMode !== "edit";
 
-  const { setQuery, total, filteredTotal, showHidden, setShowHidden, hiddenCount } =
-    useSongs();
+  const {
+    setQuery,
+    query,
+    total,
+    filteredTotal,
+    showHidden,
+    setShowHidden,
+    hiddenCount,
+  } = useSongs();
 
   const sourceCount = useSourceCount(total);
   const hasSources = (sourceCount ?? 0) > 0;
@@ -269,6 +276,11 @@ function MainLayout() {
     queryText,
     onFilterTextChange: handleFilterTextChange,
     filteredTotal,
+    // Derived, not stored: a result count only means something while a filter
+    // narrows the list. Comparing `filteredTotal` to `total` was wrong because
+    // hidden-song exclusion changes that count too, so the count showed with
+    // no filter active.
+    hasActiveFilter: query.filter !== undefined,
     selectedSourceIds,
     setSelectedSourceIds,
     showHidden,

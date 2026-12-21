@@ -105,7 +105,7 @@ export function BottomChrome({
             <InputGroupAddon className="p-4">
               <Search />
             </InputGroupAddon>
-            {search.filteredTotal != total && (
+            {search.hasActiveFilter && (
               <InputGroupAddon className="p-4" align="inline-end">
                 {t("search.resultCount", [search.filteredTotal ?? 0])}
               </InputGroupAddon>
