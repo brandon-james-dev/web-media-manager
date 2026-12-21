@@ -15,14 +15,17 @@ import { resolveSongBytesWithCache } from "@/modules/offline";
 import { ArtworkType } from "@/kernel/contracts";
 import type { Song } from "@/models";
 import { restoreVolume, VOLUME_STORAGE_KEY } from "./volume";
+import { usePlaybackModes } from "./usePlaybackModes";
 import { useLatest } from "@/hooks/useLatest";
 import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";
+
+/** Past this many seconds into a track, "previous" restarts it instead. */
+const PREVIOUS_RESTART_SECONDS = 1;
 
 export function PlaybackProvider({ children }: { children: React.ReactNode }) {
   //#region State
   const [playlist, setPlaylist] = useState<Song[]>([]);
-  const [shuffle, setShuffle] = useState<ShuffleState>(ShuffleState.Off);
-  const [repeat, setRepeat] = useState<RepeatState>(RepeatState.Off);
+  const { shuffle, repeat, shuffleRef, repeatRef } = usePlaybackModes();
   const [volume, setVolume] = useState<number>(() =>
     restoreVolume(safeStorageGet(VOLUME_STORAGE_KEY))
   );
@@ -49,8 +52,6 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
    * sort/filter order. Live — updated on every sort/filter change. */
   const collectionIdsRef = useRef<string[]>([]);
   const playlistRef = useLatest(playlist);
-  const shuffleRef = useLatest(shuffle);
-  const repeatRef = useLatest(repeat);
   const playedSongIdsRef = useRef<string[]>([]);
   const isPlayingRef = useLatest(isPlaying);
   /** Set true when the user asks to play a specific song (playSong) so the
@@ -330,7 +331,9 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
       stopPlayback();
     };
-  }, [nowPlaying]);
+    // The refs come from `useLatest`, so their identity is stable and listing
+    // them never re-runs this effect; it only satisfies the lint rule.
+  }, [nowPlaying, isPlayingRef, mutedRef, volumeRef]);
 
   useEffect(() => {
     if (gainRef.current) {
@@ -338,27 +341,7 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
     }
     volumeRef.current = volume;
     mutedRef.current = muted;
-  }, [volume, muted]);
-
-  const shuffleChangedMountedRef = useRef(false);
-  useEffect(() => {
-    if (!shuffleChangedMountedRef.current) {
-      shuffleChangedMountedRef.current = true;
-      return;
-    }
-    wmmBus.publish("wmm.playback.shuffleChanged", {
-      enabled: shuffle === ShuffleState.On,
-    });
-  }, [shuffle]);
-
-  const repeatChangedMountedRef = useRef(false);
-  useEffect(() => {
-    if (!repeatChangedMountedRef.current) {
-      repeatChangedMountedRef.current = true;
-      return;
-    }
-    wmmBus.publish("wmm.playback.repeatChanged", { state: repeat });
-  }, [repeat]);
+  }, [volume, muted, mutedRef, volumeRef]);
 
   const volumeChangedMountedRef = useRef(false);
   useEffect(() => {
@@ -487,7 +470,11 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       // (stays silent — we don't resume the context here).
       startPlaybackAt.current(newTime);
       audioCtxRef.current?.suspend().catch(() => {});
+      // startPlaybackAt marks the track playing; put the paused state back so
+      // the transport does not flip to a pause icon on a paused seek.
       isPlayingRef.current = false;
+      setIsPlaying(false);
+      navigator.mediaSession.playbackState = "paused";
     }
     navigator.mediaSession.setPositionState?.({
       duration,
@@ -532,8 +519,10 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
 
     if (!nowPlayingRef.current) return;
 
-    if (isPlayingRef.current && getCurrentTime() > 1.0) {
-      startPlaybackAt.current(0);
+    // Past the threshold the button restarts this track instead of stepping
+    // back, whether or not it is playing. `seek` keeps a paused track paused.
+    if (getCurrentTime() > PREVIOUS_RESTART_SECONDS) {
+      seek.current(0);
       return;
     }
 
@@ -755,23 +744,6 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       "wmm.playback.toggleMute",
       () => setMuted((prev) => !prev)
     );
-    const unregisterShuffle = commandDispatcher.register(
-      "wmm.playback.toggleShuffle",
-      () =>
-        setShuffle((prev) =>
-          prev === ShuffleState.On ? ShuffleState.Off : ShuffleState.On
-        )
-    );
-    const unregisterRepeat = commandDispatcher.register(
-      "wmm.playback.toggleRepeat",
-      () =>
-        setRepeat((prev) => {
-          // Cycle: Off -> One -> All -> Off
-          if (prev === RepeatState.Off) return RepeatState.One;
-          if (prev === RepeatState.One) return RepeatState.All;
-          return RepeatState.Off;
-        })
-    );
     // Queue commands resolve song ids via the store, so payloads carry ids
     // (never whole objects) — the provider is the id -> Song owner.
     const unregisterPlaySong = commandDispatcher.register(
@@ -921,8 +893,6 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
       unregisterSeekBy();
       unregisterVolume();
       unregisterMute();
-      unregisterShuffle();
-      unregisterRepeat();
       unregisterPlaySong();
       unregisterPlayQueue();
       unregisterClearQueue();

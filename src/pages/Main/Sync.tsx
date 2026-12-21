@@ -421,7 +421,7 @@ export function Sync({ compact = false }: { compact?: boolean } = {}) {
                 />
 
                 <div
-                  className="pointer-events-none absolute inset-0 opacity-[0.04] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:28px_28px]"
+                  className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[28px_28px]"
                   aria-hidden="true"
                 />
 

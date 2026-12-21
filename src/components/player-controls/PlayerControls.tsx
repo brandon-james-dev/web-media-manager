@@ -192,6 +192,19 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
     }
   }, [isPlaying, nowPlaying, getCurrentTime]);
 
+  // A seek or a "previous" restart moves the cursor without changing
+  // `isPlaying`, so both polls above would keep the old position until their
+  // next tick — up to `duration * 10` ms for the bar. Snap as soon as the
+  // engine reports a new position.
+  useEffect(
+    () =>
+      wmmBus.on("wmm.playback.positionChanged", () => {
+        setTrackPosition(getCurrentTime());
+        setElapsedSeconds(getCurrentTime());
+      }),
+    [getCurrentTime]
+  );
+
   //#endregion
 
   //#region Interactivity handlers

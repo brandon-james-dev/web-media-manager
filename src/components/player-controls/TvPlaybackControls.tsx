@@ -57,6 +57,16 @@ export function TvPlaybackControls({ hidden = false }: TvPlaybackControlsProps) 
     []
   );
 
+  // A seek or a "previous" restart moves the cursor without changing the
+  // track, so the poll above would keep the old position until its next tick.
+  useEffect(
+    () =>
+      wmmBus.on("wmm.playback.positionChanged", () => {
+        setPosition(readTime.current());
+      }),
+    []
+  );
+
   if (!nowPlaying) {
     return null;
   }
