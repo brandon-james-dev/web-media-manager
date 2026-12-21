@@ -176,6 +176,7 @@ library.tracksUnhiddenMany,Se mostraron {0} canciones
 library.tracksUnhiddenOther,Se mostraron {0} canciones
 library.trackLabel,{0} - {1}
 library.showHiddenTracks,Mostrar ocultas
+library.hiddenTrack,Oculto
 playlist.current,Lista actual
 playlist.add,Agregar a la lista
 playlist.save,Guardar lista

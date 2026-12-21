@@ -73,4 +73,5 @@ export const library = {
     "library.tracksUnhiddenOther": "{0} tracks unhidden",
     "library.trackLabel": "{0} - {1}",
     "library.showHiddenTracks": "Show hidden",
+    "library.hiddenTrack": "Hidden",
 };

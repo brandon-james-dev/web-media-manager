@@ -127,4 +127,7 @@ export const libraryResources = {
   "library.showHiddenTracks": text(
     "Lists the hidden songs so they can be unhidden."
   ),
+  "library.hiddenTrack": text(
+    "Marks a song that is hidden from the library."
+  ),
 } as const satisfies Record<string, ResourceDescriptor>;

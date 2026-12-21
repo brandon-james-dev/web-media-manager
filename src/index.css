@@ -275,6 +275,38 @@
   }
 }
 
+/* Queue add: a ring expands out of the queue control and the icon bumps, so a
+   song landing in the queue reads as a completed action rather than the button
+   merely becoming enabled. */
+@keyframes queue-added-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--color-accent);
+    transform: scale(1);
+  }
+  35% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-accent) 45%, transparent);
+    transform: scale(1.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: scale(1);
+  }
+}
+
+.queue-added-pulse {
+  /* The ring is a box-shadow, so it follows the element's border radius; a
+     square icon would otherwise throw a square ring. */
+  border-radius: 9999px;
+  animation: queue-added-pulse 900ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queue-added-pulse {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+}
+
 /* Now-playing indicator: the bars scale rather than fade, so movement is
    visible from across a room instead of reading as a static block. */
 @keyframes tv-bar-bounce {

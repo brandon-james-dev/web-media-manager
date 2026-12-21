@@ -1,9 +1,10 @@
 import { ExplicitBadge } from "@/components/explicit-badge";
+import { HiddenBadge } from "@/components/hidden-badge";
 import { memo } from "react";
 import type { TanstackSongRowProps } from "./TanstackSongRowProps";
 import { SongContextMenu } from "../song-context-menu/SongContextMenu";
 import type { Cell, RowSelectionState } from "@tanstack/react-table";
-import { usePlayback } from "@/hooks";
+import { usePlayback, useHiddenSongs } from "@/hooks";
 import { useDeviceSourceIds } from "@/modules/sync";
 import type { Song } from "@/models";
 import { Play } from "lucide-react";
@@ -25,6 +26,7 @@ export const SongRow = memo(function SongRow({
   const isSelected = row.getIsSelected();
   const { nowPlaying, isPlaying } = usePlayback();
   const deviceSourceIds = useDeviceSourceIds();
+  const { hiddenSongIds } = useHiddenSongs();
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.detail === 2) {
@@ -144,6 +146,9 @@ export const SongRow = memo(function SongRow({
                 <table.FlexRender cell={cell} />
               </div>
               {cell.column.id === "title" && <ExplicitBadge song={song} />}
+              {cell.column.id === "title" && (
+                <HiddenBadge hidden={hiddenSongIds.has(song.id)} />
+              )}
               {cell.column.id === "title" &&
                 !deviceSourceIds.has(song.sourceId) && (
                   <FavoriteButton

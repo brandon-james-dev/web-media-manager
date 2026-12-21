@@ -1,0 +1,1 @@
+export { HiddenBadge } from "./HiddenBadge";

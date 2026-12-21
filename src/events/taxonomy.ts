@@ -124,6 +124,9 @@ export const APP_EVENTS = {
   "wmm.playback.paused": {} as { songId: string },
   "wmm.playback.completed": {} as { songId: string },
   "wmm.playback.queueChanged": {} as { songIds: string[] },
+  /** Songs were appended to the queue (not a replace or a removal), so the
+   *  queue control can confirm the add. */
+  "wmm.playback.queueAdded": {} as { songIds: string[] },
   "wmm.playback.shuffleChanged": {} as { enabled: boolean },
   "wmm.playback.repeatChanged": {} as { state: RepeatState },
   "wmm.playback.volumeChanged": {} as { volume: number },

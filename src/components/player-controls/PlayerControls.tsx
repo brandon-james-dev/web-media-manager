@@ -78,6 +78,10 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
   //#region State
   const [isPlaylistOpen, setIsPlaylistOpen] = useState<boolean>(false);
   const [isNowPlayingOpen, setIsNowPlayingOpen] = useState<boolean>(false);
+  // Bumped on every append so the queue control can pulse. Zero means idle;
+  // the value also keys the icon, which restarts the animation on a rapid
+  // second add instead of letting the running one finish.
+  const [queuePulse, setQueuePulse] = useState<number>(0);
   // Idle and hidden are flags; the values the UI reads are derived from them
   // plus the overlay state, so nothing has to be reset from an effect. A
   // television starts idle: its controls stay hidden until the remote wakes
@@ -204,6 +208,23 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
       }),
     [getCurrentTime]
   );
+
+  // A song landing in the queue pulses the queue control, so the add reads as a
+  // completed action instead of the button quietly becoming enabled. The
+  // compact bar has no queue control, so it never pulses there.
+  useEffect(() => {
+    if (isCompact) return;
+    let timer: number | null = null;
+    const off = wmmBus.on("wmm.playback.queueAdded", () => {
+      setQueuePulse((n) => n + 1);
+      if (timer !== null) clearTimeout(timer);
+      timer = window.setTimeout(() => setQueuePulse(0), 900);
+    });
+    return () => {
+      off();
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [isCompact]);
 
   //#endregion
 
@@ -920,10 +941,16 @@ export function PlayerControls({ hideBar = false }: { hideBar?: boolean }) {
                       variant="ghost"
                       title={t("playback.playlist")}
                       aria-label={t("playback.playlist")}
-                      className={cn("w-6", isNowPlayingOpen && "invisible")}
+                      className={cn("size-8", isNowPlayingOpen && "invisible")}
                       disabled={playlist.length === 0}
                     >
-                      <ListMusic className="fill-secondary-foreground" />
+                      <ListMusic
+                        key={queuePulse}
+                        className={cn(
+                          "fill-secondary-foreground",
+                          queuePulse > 0 && "queue-added-pulse"
+                        )}
+                      />
                     </Button>
                   }
                 />

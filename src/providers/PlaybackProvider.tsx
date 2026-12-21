@@ -871,6 +871,13 @@ export function PlaybackProvider({ children }: { children: React.ReactNode }) {
           });
           return next;
         });
+        // Published outside the updater: the updater can run during render, and
+        // a listener that sets state from here would update another component
+        // mid-render. Separate from `queueChanged` so a listener can confirm an
+        // append without also firing on a replace, a removal or a clear.
+        wmmBus.publish("wmm.playback.queueAdded", {
+          songIds: found.map((s) => s.id),
+        });
       }
     );
     // Set the current *collection* context (the view's live filtered+sorted
