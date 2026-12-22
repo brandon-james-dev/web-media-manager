@@ -16,8 +16,8 @@ interface LibrarySidebarProps {
  * The right sidebar chrome: title, close button, and a slot for the content.
  *
  * The content is passed in rather than imported so this component does not
- * depend on `pages/Main`, which imports it back. The page composes the two in
- * `pages/Main/LibrarySidebarContent`.
+ * depend on `layout/`, which imports it back. The shell composes the two in
+ * `layout/SidebarContent`.
  */
 export function LibrarySidebar({
   view,

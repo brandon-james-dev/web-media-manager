@@ -13,7 +13,7 @@ import {
   songIdsFromDrag,
   type SidebarView,
 } from "@/components/library-sidebar";
-import { LibrarySidebarContent } from "./LibrarySidebarContent";
+import { SidebarContent } from "./SidebarContent";
 import { addSongsToPlaylist } from "@/core/playlists";
 import { wmmBus } from "@/events";
 import { useSongs } from "@/hooks";
@@ -22,21 +22,16 @@ import { normalizeText, songSearchText } from "@/kernel";
 import type { Song } from "@/models";
 import { PlayerControls } from "@/components/player-controls";
 import { cn } from "cn";
-import {
-  BottomChrome,
-  DesktopHeader,
-  PageHost,
-  SidebarDndArea,
-  modeFromParam,
-  modeFromPath,
-  removeFromPlaylist,
-  tabFromPathname,
-  useChromeOffset,
-  useLayoutMode,
-  useSourceCount,
-  type MainContext,
-  type MainSort,
-} from "./main-layout";
+import { BottomChrome } from "./BottomChrome";
+import { DesktopHeader } from "./DesktopHeader";
+import { PageHost } from "./PageHost";
+import { SidebarDndArea } from "./SidebarDndArea";
+import { removeFromPlaylist } from "./drag";
+import { modeFromParam, modeFromPath, tabFromPathname } from "./routing";
+import { useChromeOffset } from "./useChromeOffset";
+import { useLayoutMode } from "./useLayoutMode";
+import { useSourceCount } from "./useSourceCount";
+import type { MainContext, MainSort } from "./types";
 
 /**
  * How long the search box waits after the last keystroke before the filter
@@ -51,7 +46,8 @@ const SEARCH_DEBOUNCE_MS = 180;
  * and bottom chrome.
  *
  * The device shape comes from {@link useLayoutMode}; the chrome itself lives in
- * `main-layout/`, so this file only holds the state the pieces share.
+ * the sibling files of `layout/`, so this file only holds the state the pieces
+ * share.
  */
 function MainLayout() {
   //#region State
@@ -331,7 +327,7 @@ function MainLayout() {
                 "md:static md:w-96 md:shadow-none"
               )}
             >
-              <LibrarySidebarContent
+              <SidebarContent
                 view={sidebarView}
                 onClose={() => setSidebarOpen(false)}
               />

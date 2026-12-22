@@ -243,13 +243,19 @@ push onto `keyShortcut$` or invoke a bus command.
 (plugin cache and active plugin). They wrap the app below `ThemeProvider` and
 above the routes, because the header reads playback state.
 
-### `src/components` and `src/pages`
+### `src/components`, `src/layout` and `src/pages`
 
 Feature components are one folder per concept with a barrel. `ui/` holds the
 shadcn primitives (`base-nova` style over `@base-ui/react`, lucide icons,
 `class-variance-authority`). `theme-widgets/` holds the widgets a theme layout
 can render; `registerAppThemeWidgets()` registers them with the renderer and
 returns a disposer that `App.tsx` hooks to `import.meta.hot.dispose`.
+
+`src/layout/` holds the app shell: `NavBar`, `MainLayout`, and the pieces it
+composes (header, bottom chrome, page host, sidebar drag area, layout-mode
+hooks) as siblings. `SidebarContent` renders the sidebar's compact view from a
+`VIEWS` map keyed by `SidebarView`. Pages render inside the shell through the
+router outlet, so a page never imports the shell.
 
 Routes: `/` (songs, or the TV tile grid), `/songs`, `/albums`, `/artists`,
 `/playlists` (each with an optional `:mode`), `/sync`, `/settings`, plus the

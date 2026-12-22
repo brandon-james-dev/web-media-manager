@@ -18,7 +18,7 @@ The page has three parts:
 3. **Library mode.** Playback mode (the playback bar is docked) and edit mode (the metadata
    editor is docked, double-click edits instead of plays).
 
-This document comes from an audit of `MainLayout.tsx`, `Songs.tsx`, `TanstackSongTable.tsx`,
+This document comes from an audit of `layout/MainLayout.tsx`, `Songs.tsx`, `TanstackSongTable.tsx`,
 `createSongColumns.ts`, `TrackItem.tsx`, `AlphabetScrubber.tsx`, `TvHome.tsx`, `TvDetail.tsx`
 and `TvTrackList.tsx`.
 

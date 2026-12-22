@@ -21,7 +21,7 @@ import {
 import { useSourceSongs, useSongs } from "@/hooks";
 import { useTranslation } from "@/i18n";
 import type { MusicSource, Song } from "@/models";
-import type { MainContext } from "./MainLayout";
+import type { MainContext } from "@/layout";
 
 export function Songs() {
   //#region State

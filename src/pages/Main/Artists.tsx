@@ -7,7 +7,7 @@ import { selectors } from "@/core/browsing";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useOutletContext } from "react-router";
 import type { Album, Artist, Song } from "@/models";
-import type { MainContext } from "./MainLayout";
+import type { MainContext } from "@/layout";
 import { wmmBus } from "@/events";
 import { Button } from "@/components/ui/button";
 import {

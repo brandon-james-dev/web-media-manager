@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/toast";
 import { metadata, playlists, sources, system, ui } from "@/core";
 import { connectCommandDispatch, keyShortcut$, wmmBus } from "@/events";
 import { useIsTv } from "@/hooks/useIsMobile";
-import { NavBar } from "@/layout";
+import { MainLayout, NavBar } from "@/layout";
 import { isModuleEnabled, registerAppModules } from "@/modules";
 import { initializePlugins, OAuthCallback } from "@/modules/plugins";
 import { AddDeviceProvider, SyncProvider } from "@/modules/sync";
@@ -25,7 +25,6 @@ import {
 import {
   Albums,
   Artists,
-  MainLayout,
   Playlists,
   Settings,
   Songs,

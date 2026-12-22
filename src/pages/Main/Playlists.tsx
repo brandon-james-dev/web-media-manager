@@ -16,7 +16,7 @@ import { wmmBus } from "@/events";
 import { SongSearchPanel } from "@/components/song-search";
 import { useHiddenSongs, useShufflePlay, useSongs } from "@/hooks";
 import { useLocation, useNavigate, useOutletContext, useSearchParams } from "react-router";
-import type { MainContext } from "./MainLayout";
+import type { MainContext } from "@/layout";
 import type { MusicSource, Playlist, Song } from "@/models";
 import { cn } from "cn";
 import { useDetailPane } from "@/lib/router/useDetailPane";
