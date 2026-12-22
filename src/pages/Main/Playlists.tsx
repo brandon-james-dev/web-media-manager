@@ -21,6 +21,7 @@ import type { MusicSource, Playlist, Song } from "@/models";
 import { cn } from "cn";
 import { useDetailPane } from "@/lib/router/useDetailPane";
 import { NewPlaylistDialog } from "@/components/new-playlist-dialog";
+import { SidebarPlaylistTracks } from "@/components/library-sidebar";
 import { useTranslation } from "@/i18n";
 import {
   KeyboardSensor,
@@ -48,11 +49,8 @@ import {
  */
 export function Playlists({
   compact = false,
-  onOpenPlaylist,
 }: {
   compact?: boolean;
-  /** Sidebar only: open this playlist in the full view. */
-  onOpenPlaylist?: (playlistId: string) => void;
 } = {}) {
   //#region State
   const { t } = useTranslation();
@@ -73,6 +71,10 @@ export function Playlists({
   const [pendingDeleteId, setPendingDeleteId] = useState<string>();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [newPlaylistOpen, setNewPlaylistOpen] = useState(false);
+  // Sidebar only: the playlist opened inside the panel. The list and the
+  // tracks share this one component, so the drill-down is local state rather
+  // than a prop the shell has to thread back in.
+  const [openPlaylistId, setOpenPlaylistId] = useState<string>();
   const shufflePlay = useShufflePlay();
   const isCompact = useIsCompact();
   const isMobile = useIsMobile();
@@ -334,6 +336,17 @@ export function Playlists({
   //#endregion
 
   if (compact) {
+    // The sidebar shows one playlist at a time: the list, or the open
+    // playlist's tracks with a back button.
+    if (openPlaylistId) {
+      return (
+        <SidebarPlaylistTracks
+          playlistId={openPlaylistId}
+          onBack={() => setOpenPlaylistId(undefined)}
+        />
+      );
+    }
+
     return (
       <PlaylistSidebarList
         playlists={playlists}
@@ -342,7 +355,7 @@ export function Playlists({
         filter={compactFilter}
         onFilterChange={setCompactFilter}
         onNew={() => setNewPlaylistOpen(true)}
-        onOpen={(playlistId) => onOpenPlaylist?.(playlistId)}
+        onOpen={setOpenPlaylistId}
         onDeleteRequest={(playlistId) => {
           setPendingDeleteId(playlistId);
           setDeleteDialogOpen(true);
