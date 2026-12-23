@@ -3,8 +3,22 @@ import { registerBrowserMetadataReader } from "@/lib/metadata/reader/browserMeta
 import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sourcesProvider";
 import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
 import { registerBrowserOAuthEnvironment } from "@/lib/plugins/browserOAuthEnvironment";
+import { allMusicSourceStrategies } from "@/lib/sources";
+import { setSourceStrategyProvider } from "@/core/ports";
 import { registerBrowserThemeStoreProvider } from "@/modules/themes/lib/store/themeStoreProvider";
 import type { PlatformBindings } from "./types";
+
+/**
+ * Fills the source-strategy port from the registered source strategies, so the
+ * offline module can read a song's bytes without importing `@/lib/sources`.
+ */
+function registerBrowserSourceStrategy(): void {
+  setSourceStrategyProvider(
+    (kind) =>
+      allMusicSourceStrategies.find((strategy) => strategy.kind === kind)
+        ?.resolveSongBytes
+  );
+}
 
 /**
  * The browser implementation set: Dexie and File System Access for
@@ -22,6 +36,7 @@ export const browserBindings: PlatformBindings = {
   registerStoreProvider: registerBrowserStoreProvider,
   registerMetadataReader: registerBrowserMetadataReader,
   registerSourceProvider: registerBrowserSourceProvider,
+  registerSourceStrategy: registerBrowserSourceStrategy,
   registerJobService: registerBrowserJobService,
   registerOAuthEnvironment: registerBrowserOAuthEnvironment,
   registerThemeStoreProvider: registerBrowserThemeStoreProvider,

@@ -3,7 +3,7 @@ import type { MusicSourceKind } from "@/core/contracts";
 import { isSyncSource } from "@/core/contracts/sources";
 import type { IMusicSourceStrategy, IJobHandle } from "../IMusicSourceStrategy";
 import { usbAvailable } from "@/lib/usb";
-import { getSyncServiceFactory } from "@/core/ports";
+import { getSyncServiceFactory, getSourcesStore } from "@/core/ports";
 
 /**
  * A portable device as a music source.
@@ -51,7 +51,6 @@ export class SyncMusicSourceStrategy implements IMusicSourceStrategy {
   async resolveSongBytes(song: Song): Promise<ArrayBuffer | null> {
     if (!song.relativePath) return null;
 
-    const { getSourcesStore } = await import("@/core/ports");
     const sources = await getSourcesStore().getSources();
     const source = sources.find((entry) => entry.id === song.sourceId);
 

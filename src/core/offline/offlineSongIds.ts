@@ -7,6 +7,8 @@
  * needs the same answer synchronously, so the ids are loaded once and shared
  * rather than queried per row or per comparison.
  */
+import { getJobService } from "@/core/jobs";
+import { getSourcesStore, getStore } from "@/core/ports";
 import type { Song } from "@/models";
 
 let snapshot: ReadonlySet<string> = new Set();
@@ -107,7 +109,6 @@ export async function reloadOfflineSongIds(): Promise<void> {
   // songs count as available without being cached. Without this a drag from a
   // local source was refused as "not offline" and could never be queued.
   try {
-    const { getStore, getSourcesStore } = await import("@/core/ports");
     const [sources, songs] = await Promise.all([
       getSourcesStore().getSources(),
       getStore().getAll(),
@@ -142,7 +143,6 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
   let unsubscribeCache: (() => void) | undefined;
   let unsubscribeImport: (() => void) | undefined;
   let unsubscribeSongs: Array<() => void> = [];
-  let cancelled = false;
 
   if (subscribeToCacheChanges) {
     unsubscribeCache = subscribeToCacheChanges(() => {
@@ -154,17 +154,13 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
   // already fired, so the snapshot built at that point holds no songs for it.
   // Rebuild once the import finishes, or a freshly added local folder reads as
   // not offline and its tracks cannot be queued for sync.
-  void import("@/core/jobs").then(({ getJobService }) => {
-    if (cancelled) return;
-
-    try {
-      unsubscribeImport = getJobService().onJobCompleted((job) => {
-        if (job.type === "Bulk Import") void reloadOfflineSongIds();
-      });
-    } catch {
-      // No job service yet: the source subscription still covers later adds.
-    }
-  });
+  try {
+    unsubscribeImport = getJobService().onJobCompleted((job) => {
+      if (job.type === "Bulk Import") void reloadOfflineSongIds();
+    });
+  } catch {
+    // No job service yet: the source subscription still covers later adds.
+  }
 
   // A source added mid-session brings songs that are already on disk, so the
   // snapshot has to be rebuilt or those songs read as unavailable.
@@ -173,38 +169,33 @@ export function onOfflineSongIdsChanged(listener: () => void): () => void {
   // it lands, and the table renders those rows immediately. Rebuilding only on
   // completion left every imported row reading as not offline for the whole
   // run, so each add is folded into the snapshot as it happens.
-  void import("@/core/ports").then(({ getSourcesStore, getStore }) => {
-    if (cancelled) return;
+  try {
+    const store = getSourcesStore();
+    const refresh = () => void reloadOfflineSongIds();
 
-    try {
-      const store = getSourcesStore();
-      const refresh = () => void reloadOfflineSongIds();
+    store.onSourceAdded(refresh);
+    store.onSourceDeleted(refresh);
+    store.onSourcesCleared(refresh);
+  } catch {
+    // No provider registered yet: the cache subscription still covers writes.
+  }
 
-      store.onSourceAdded(refresh);
-      store.onSourceDeleted(refresh);
-      store.onSourcesCleared(refresh);
-    } catch {
-      // No provider registered yet: the cache subscription still covers writes.
-    }
+  try {
+    const songs = getStore();
 
-    try {
-      const songs = getStore();
-
-      unsubscribeSongs = [
-        songs.onAdded(addSongIfAlwaysOffline),
-        songs.onDeleted((song) => removeSong(song.id)),
-        songs.onStoreCleared(() => {
-          snapshot = new Set();
-          emit();
-        }),
-      ];
-    } catch {
-      // No song store yet: the completion reload still covers the import.
-    }
-  });
+    unsubscribeSongs = [
+      songs.onAdded(addSongIfAlwaysOffline),
+      songs.onDeleted((song) => removeSong(song.id)),
+      songs.onStoreCleared(() => {
+        snapshot = new Set();
+        emit();
+      }),
+    ];
+  } catch {
+    // No song store yet: the completion reload still covers the import.
+  }
 
   return () => {
-    cancelled = true;
     subscribers.delete(listener);
     unsubscribeCache?.();
     unsubscribeImport?.();

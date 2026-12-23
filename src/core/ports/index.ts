@@ -57,3 +57,7 @@ export {
   setSongBytesResolverProvider,
   type SongBytesResolver,
 } from "./songBytes";
+export {
+  getSourceStrategy,
+  setSourceStrategyProvider,
+} from "./sourceStrategy";

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { SongBytesResolver } from "@/core/ports";
 
 /**
  * Reproduction: a worker sync that "completes" without writing anything.
@@ -34,15 +35,23 @@ vi.mock("@/lib/persistence/initMetadataStore", () => ({
 
 // A Subsonic song resolves through its own source strategy, so the source port
 // has to be registered for the run to read any audio at all.
-vi.mock("@/core/ports", async () => {
-  const { resolveCachedSongBytes } = await import("@/modules/offline/core");
-  return {
-    getSourcesStore: () => ({
-      getSources: async () => [{ id: "subsonic-1", kind: "subsonic" }],
-    }),
-    getSongBytesResolver: () => resolveCachedSongBytes,
-  };
-});
+// The resolver is read through a holder rather than imported in the factory:
+// the factory runs while `@/modules/offline/core` is loading, and that module
+// imports this one back, so importing it here would resolve the real port.
+const offline = vi.hoisted(() => ({
+  resolveCachedSongBytes: undefined as SongBytesResolver | undefined,
+}));
+
+vi.mock("@/core/ports", () => ({
+  getSourcesStore: () => ({
+    getSources: async () => [{ id: "subsonic-1", kind: "subsonic" }],
+  }),
+  getSourceStrategy: (kind: string) =>
+    kind === "subsonic"
+      ? async () => new ArrayBuffer(1)
+      : undefined,
+  getSongBytesResolver: () => offline.resolveCachedSongBytes,
+}));
 
 vi.mock("@/lib/sources", () => ({
   allMusicSourceStrategies: [
@@ -52,6 +61,9 @@ vi.mock("@/lib/sources", () => ({
     },
   ],
 }));
+
+const { resolveCachedSongBytes } = await import("@/modules/offline/core");
+offline.resolveCachedSongBytes = resolveCachedSongBytes;
 
 const { runDeviceSync } = await import("@/modules/sync/workers/runDeviceSync");
 

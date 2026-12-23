@@ -115,6 +115,24 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 1600,
       rollupOptions: {
+        output: {
+          // Rolldown replaces Rollup's `manualChunks` with named groups. The
+          // entry chunk had grown past the warning limit because every
+          // dependency landed in it, so the large, rarely changing libraries
+          // get their own long-lived chunks instead.
+          codeSplitting: {
+            groups: [
+              {
+                name: "react",
+                test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+              },
+              {
+                name: "vendor",
+                test: /node_modules/,
+              },
+            ],
+          },
+        },
         onwarn(warning, warn) {
           // Node builtins (node:fs, node:path, node:crypto, module...) pulled
           // by itunesdb-ts's Node-only fs/checksum paths and taglib-wasm get

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { SongBytesResolver } from "@/core/ports";
 
 /**
  * A sync reports progress per song so the button can show how far it has got.
@@ -116,15 +117,25 @@ vi.mock("@/lib/persistence/initMetadataStore", () => ({
 
 // The strategy resolves a song's audio through its source's strategy, so the
 // source port has to be registered for a sync to read anything at all.
-vi.mock("@/core/ports", async () => {
-  const { resolveCachedSongBytes } = await import("@/modules/offline/core");
-  return {
-    getSourcesStore: () => ({
-      getSources: async () => [{ id: "local", kind: "local" }],
-    }),
-    getSongBytesResolver: () => resolveCachedSongBytes,
-  };
-});
+//
+// The resolver is read through a holder rather than imported in the factory:
+// the factory runs while `@/modules/offline/core` is loading, and that module
+// imports this one back, so importing it here would resolve the real port.
+const offline = vi.hoisted(() => ({
+  resolveCachedSongBytes: undefined as SongBytesResolver | undefined,
+}));
+
+vi.mock("@/core/ports", () => ({
+  getSourcesStore: () => ({
+    getSources: async () => [{ id: "local", kind: "local" }],
+  }),
+  getSourceStrategy: (kind: string) =>
+    kind === "local"
+      ? async (song: { id: string }) =>
+          song.id === "missing" ? null : new ArrayBuffer(1)
+      : undefined,
+  getSongBytesResolver: () => offline.resolveCachedSongBytes,
+}));
 
 vi.mock("@/lib/sources", () => ({
   allMusicSourceStrategies: [
@@ -136,6 +147,9 @@ vi.mock("@/lib/sources", () => ({
     },
   ],
 }));
+
+const { resolveCachedSongBytes } = await import("@/modules/offline/core");
+offline.resolveCachedSongBytes = resolveCachedSongBytes;
 
 const { IpodSyncStrategy } = await import("./IpodSyncStrategy");
 

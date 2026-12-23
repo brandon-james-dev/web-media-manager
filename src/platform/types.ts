@@ -20,6 +20,8 @@ export interface PlatformBindings {
   registerMetadataReader(): void;
   /** The configured music-source repository. */
   registerSourceProvider(): void;
+  /** The per-kind byte reader behind the source-strategy port. */
+  registerSourceStrategy(): void;
   /** The background job service. */
   registerJobService(): void;
   /** The OAuth environment used by plugin sign-in. */

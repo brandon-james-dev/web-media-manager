@@ -1,3 +1,4 @@
+import { getSourcesStore, getSourceStrategy } from "@/core/ports";
 import type { SongBytesResolver } from "./resolveSongBytesWithCache";
 
 /**
@@ -12,15 +13,11 @@ import type { SongBytesResolver } from "./resolveSongBytesWithCache";
  * @module
  */
 export const resolveThroughSource: SongBytesResolver = async (song) => {
-  const { getSourcesStore } = await import("@/core/ports");
   const sources = await getSourcesStore().getSources();
   const source = sources.find((s) => s.id === song.sourceId);
   if (!source) return null;
 
-  // Imported lazily: the source strategies pull in the Subsonic client, which
-  // a worker should not load until a job actually needs it.
-  const { allMusicSourceStrategies } = await import("@/lib/sources");
-  const strategy = allMusicSourceStrategies.find((s) => s.kind === source.kind);
+  const resolve = getSourceStrategy(source.kind);
 
-  return strategy ? strategy.resolveSongBytes(song) : null;
+  return resolve ? resolve(song) : null;
 };

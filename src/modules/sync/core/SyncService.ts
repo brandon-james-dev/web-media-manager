@@ -1,4 +1,5 @@
 import type { Playlist, Song } from "@/models";
+import { getSourcesStore } from "@/core/ports";
 import type { SyncDevice } from "@/modules/sync/models";
 import type { SyncMusicSource } from "@/core/contracts/sources";
 import { DexieSyncDeviceStore } from "@/modules/sync/lib/DexieSyncDeviceStore";
@@ -133,7 +134,6 @@ export class SyncService {
       }
 
       const scanned = await this.scanner.scan(undefined, source.usb);
-      const { getSourcesStore } = await import("@/core/ports");
 
       await getSourcesStore().saveSource({
         ...source,
@@ -161,7 +161,6 @@ export class SyncService {
     }
 
     const scanned = await this.scanner.scan(source.rootHandle, source.usb);
-    const { getSourcesStore } = await import("@/core/ports");
 
     await getSourcesStore().saveSource({
       ...source,

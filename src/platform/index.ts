@@ -47,6 +47,7 @@ export function registerPlatformBindings(
   bindings.registerStoreProvider();
   bindings.registerMetadataReader();
   bindings.registerSourceProvider();
+  bindings.registerSourceStrategy();
   bindings.registerJobService();
   if (options.plugins) bindings.registerOAuthEnvironment();
   if (options.themes) bindings.registerThemeStoreProvider();
