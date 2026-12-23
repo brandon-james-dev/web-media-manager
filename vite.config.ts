@@ -115,6 +115,13 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 1600,
       rollupOptions: {
+        // `sharp` is a Node-only image library that `itunesdb-ts` reaches with
+        // `await import("sharp")` from its Node artwork decoder. Bundling it
+        // ran its top-level `createRequire(import.meta.url)` in the browser,
+        // which throws `createRequire is not a function` and took the whole
+        // app down at load. Leaving it external keeps the dynamic import as a
+        // bare specifier that is never reached in a browser.
+        external: ["sharp"],
         output: {
           // Rolldown replaces Rollup's `manualChunks` with named groups. The
           // entry chunk had grown past the warning limit because every
@@ -128,7 +135,10 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "vendor",
-                test: /node_modules/,
+                // A group forces its matches into one eagerly loaded chunk,
+                // so a Node-only package matched here would execute at load
+                // even though only a dynamic import reaches it.
+                test: /node_modules[\\/](?!sharp[\\/]|@img[\\/]|detect-libc[\\/])/,
               },
             ],
           },
@@ -152,6 +162,16 @@ export default defineConfig(({ mode }) => {
     },
 
     plugins: [react({ compiler: true }), tailwindcss(), PWA(base)],
+
+    // The worker bundle is built separately from the main one, so it needs the
+    // same external. Without it the metadata worker inlined `sharp` and threw
+    // `createRequire is not a function` at load, which broke every background
+    // job (import, artwork, sync) rather than just the page.
+    worker: {
+      rolldownOptions: {
+        external: ["sharp"],
+      },
+    },
 
     server: {
       /**
