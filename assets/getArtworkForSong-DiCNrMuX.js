@@ -1,0 +1,1 @@
+var e=null;function t(){if(!e)throw Error(`[lib/persistence] No song artwork store registered — call setSongArtworkStore() during bootstrap.`);return e}function n(t){e=t}async function r(e){return await t().getBySong(e)}export{t as n,n as r,r as t};

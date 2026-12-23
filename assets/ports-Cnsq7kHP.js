@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-9C0vUP4u.js";var t=null;function n(e){t=e}function r(){if(!t)throw Error(`[core/ports/sources] No sources provider registered — call setSourcesProvider() during bootstrap.`);return t()}var i=e({getSourcesStore:()=>r});export{r as n,n as r,i as t};
