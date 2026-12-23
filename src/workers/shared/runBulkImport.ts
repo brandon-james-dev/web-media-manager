@@ -142,6 +142,9 @@ export async function runBulkImport(
       if (presentPaths)
         return !(s.relativePath && presentPaths.has(s.relativePath));
       if (changes?.unchanged) return false;
+      // A partial collection read only some of the source, so a song missing
+      // from it was not necessarily removed.
+      if (changes?.partial) return false;
       return !collectedIds.has(s.id);
     })
     .map((s) => s.id);

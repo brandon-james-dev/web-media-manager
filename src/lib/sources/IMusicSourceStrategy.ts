@@ -276,6 +276,12 @@ export interface SongChanges {
   unchanged?: boolean;
   note?: string;
   presentPaths?: string[];
+  /**
+   * True when the collected set is incomplete, so a song's absence is not
+   * proof it was removed. The import keeps the source's stored songs instead
+   * of pruning them.
+   */
+  partial?: boolean;
 }
 
 /** Handle to a cancellable background job (sync, add import). */

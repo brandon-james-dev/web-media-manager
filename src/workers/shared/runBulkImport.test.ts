@@ -18,6 +18,7 @@ let storedSongs: Song[] = [];
 let artworkIds = new Set<string>();
 let collectSongsResult: Song[] = [song];
 let saved: string[] = [];
+let batchDeleted: string[] = [];
 
 vi.mock("@/core/ports", async () => {
   const playlists = await import("@/core/ports/playlists");
@@ -25,7 +26,7 @@ vi.mock("@/core/ports", async () => {
     getPlaylistStore: playlists.getPlaylistStore,
     getStore: () => ({
       getAll: async () => storedSongs,
-      batchDelete: async () => {},
+      batchDelete: async (ids: string[]) => void batchDeleted.push(...ids),
       save: (id: string) => void saved.push(id),
     }),
   };
@@ -209,6 +210,64 @@ describe("runBulkImport changes-only", () => {
     expect(collectSongChanges).not.toHaveBeenCalled();
     expect(result).toMatchObject({ ok: true, songs: [song] });
     collectSongChanges = undefined;
+  });
+
+  it("keeps stored songs when the collection is partial", async () => {
+    memoryPlaylists([]);
+    collectSongChanges = vi.fn(async () => ({
+      songs: [],
+      unchanged: false,
+      partial: true,
+      note: "changed albums only",
+    }));
+    collectPlaylists = undefined;
+    collectFavorites = undefined;
+
+    // A song the partial walk did not read must survive: it was not removed.
+    storedSongs = [
+      { id: "kept", title: "kept", sourceId: "src1" } as unknown as Song,
+    ];
+    artworkIds = new Set(["kept"]);
+    batchDeleted = [];
+
+    await runBulkImport(
+      { musicSource: source, since: 123 },
+      () => false,
+      () => {},
+      "job",
+    );
+
+    expect(batchDeleted).toEqual([]);
+    collectSongChanges = undefined;
+    storedSongs = [];
+  });
+
+  it("prunes stored songs when the collection is complete", async () => {
+    memoryPlaylists([]);
+    collectSongChanges = vi.fn(async () => ({
+      songs: [],
+      unchanged: false,
+      note: "full walk",
+    }));
+    collectPlaylists = undefined;
+    collectFavorites = undefined;
+
+    storedSongs = [
+      { id: "gone", title: "gone", sourceId: "src1" } as unknown as Song,
+    ];
+    artworkIds = new Set(["gone"]);
+    batchDeleted = [];
+
+    await runBulkImport(
+      { musicSource: source, since: 123 },
+      () => false,
+      () => {},
+      "job",
+    );
+
+    expect(batchDeleted).toEqual(["gone"]);
+    collectSongChanges = undefined;
+    storedSongs = [];
   });
 });
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { SubsonicMusicSource } from "@/models";
-import { collectSubsonicSongChanges } from "./subsonicImport";
+import { collectSubsonicSongChanges, collectSubsonicSongs } from "./subsonicImport";
 
 const source = {
   id: "src1",
@@ -96,6 +96,49 @@ function fakeServerWithoutLastModified(lastScan: number, scanning = false) {
   return calls;
 }
 
+/**
+ * A server whose artist listing carries per-album timestamps, so the walk can
+ * skip the albums that did not change.
+ */
+function fakeServerWithAlbums(
+  albums: Array<{ id: string; changed?: string }>
+) {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      const endpoint = url.pathname.split("/").pop() ?? "";
+      calls.push(`${endpoint}?${url.searchParams.toString()}`);
+      const respond = (body: object) => ({
+        ok: true,
+        json: async () => ({
+          "subsonic-response": { status: "ok", ...body },
+        }),
+      });
+      if (endpoint.startsWith("getIndexes")) {
+        return respond({
+          indexes: {
+            lastModified: SINCE + 1,
+            index: [{ name: "A", artist: [{ id: "ar1", name: "Artist" }] }],
+          },
+        });
+      }
+      if (endpoint.startsWith("getArtist")) {
+        return respond({ artist: { name: "Artist", album: albums } });
+      }
+      if (endpoint.startsWith("getAlbum")) {
+        const id = url.searchParams.get("id") ?? "";
+        return respond({
+          album: { name: "Album", song: [{ id: `${id}-song`, title: id }] },
+        });
+      }
+      return respond({});
+    }),
+  );
+  return calls;
+}
+
 const lyricsSource = {
   ...source,
   config: {
@@ -166,6 +209,45 @@ describe("collectSubsonicSongChanges", () => {
     expect(result?.unchanged).toBe(false);
     expect(result?.songs).toHaveLength(1);
     expect(calls.length).toBeGreaterThan(1);
+  });
+
+  it("skips getAlbum for albums the server reports as unchanged", async () => {
+    const calls = fakeServerWithAlbums([
+      { id: "old", changed: new Date(SINCE - 1_000).toISOString() },
+      { id: "new", changed: new Date(SINCE + 1_000).toISOString() },
+    ]);
+
+    const result = await collectSubsonicSongChanges(source, SINCE);
+
+    const albumCalls = calls.filter((c) => c.startsWith("getAlbum"));
+    expect(albumCalls).toHaveLength(1);
+    expect(albumCalls[0]).toContain("id=new");
+    expect(result?.songs.map((s) => s.id)).toEqual([
+      expect.stringContaining("/new-song"),
+    ]);
+    expect(result?.partial).toBe(true);
+  });
+
+  it("fetches an album that carries no timestamp", async () => {
+    const calls = fakeServerWithAlbums([{ id: "undated" }]);
+
+    const result = await collectSubsonicSongChanges(source, SINCE);
+
+    expect(calls.filter((c) => c.startsWith("getAlbum"))).toHaveLength(1);
+    expect(result?.songs).toHaveLength(1);
+    expect(result?.partial).toBe(false);
+  });
+
+  it("reads every album on a full import", async () => {
+    const calls = fakeServerWithAlbums([
+      { id: "old", changed: new Date(SINCE - 1_000).toISOString() },
+      { id: "new", changed: new Date(SINCE + 1_000).toISOString() },
+    ]);
+
+    const songs = await collectSubsonicSongs(source);
+
+    expect(calls.filter((c) => c.startsWith("getAlbum"))).toHaveLength(2);
+    expect(songs).toHaveLength(2);
   });
 
   it("asks for lyrics only on songs the server reports as changed", async () => {

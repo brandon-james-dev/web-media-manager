@@ -170,6 +170,33 @@ function childChangedSince(child: SubsonicChild, since: number): boolean {
 }
 
 /**
+ * Whether an album is provably older than `since`, so its songs need not be
+ * read. The opposite default to `childChangedSince`: an album without a
+ * timestamp is fetched, because skipping it would silently drop its songs.
+ */
+function albumUnchangedSince(
+  album: { changed?: string; created?: string },
+  since: number
+): boolean {
+  const stamp = Date.parse(album.changed ?? album.created ?? "");
+  return !Number.isNaN(stamp) && stamp <= since;
+}
+
+/** Options for an incremental library walk. */
+export interface SubsonicWalkOptions {
+  /** Epoch ms of the last successful import; enables the incremental walk. */
+  since?: number;
+  /** Filled in with what the walk left out. */
+  stats?: SubsonicWalkStats;
+}
+
+/** What an incremental walk left out, so the caller can avoid pruning. */
+export interface SubsonicWalkStats {
+  /** Albums whose server timestamp predates `since`, so they were not read. */
+  skippedAlbums: number;
+}
+
+/**
  * Walk the server's full library and map every song to the app's Song
  * model (source-qualified ids, no persistence yet).
  *
@@ -187,8 +214,10 @@ export async function collectSubsonicSongs(
   source: SubsonicMusicSource,
   credentials?: SubsonicCredentials,
   onProgress?: (resolved: number, total: number) => void,
-  since?: number
+  options?: SubsonicWalkOptions
 ): Promise<Song[]> {
+  const since = options?.since;
+  const stats = options?.stats;
   const client = new SubsonicClient(source.config);
   // Credentials may be passed explicitly (main thread resolves the secret,
   // which web workers can't read from localStorage); otherwise fall back to
@@ -222,14 +251,20 @@ export async function collectSubsonicSongs(
   const indexEntries = normalizeIndexEntries(index);
   const MAX_CONCURRENCY = 6;
 
-  // Gather every album across all artists.
+  // Gather every album across all artists, keeping the server timestamps so
+  // an unchanged album's songs need not be read.
   const albumsByArtist = await asyncPool(
     indexEntries,
     MAX_CONCURRENCY,
     async (artist) => {
       try {
         const { album: albums } = await client.getArtist(creds, artist.id);
-        return (albums ?? []) as Array<{ id?: string; name?: string }>;
+        return (albums ?? []) as Array<{
+          id?: string;
+          name?: string;
+          changed?: string;
+          created?: string;
+        }>;
       } catch (error) {
         if (subsonicErrorCode(error) !== 70) throw error;
         return [];
@@ -237,7 +272,13 @@ export async function collectSubsonicSongs(
     }
   );
 
-  type AlbumDef = { id: string; name?: string; artist?: string };
+  type AlbumDef = {
+    id: string;
+    name?: string;
+    artist?: string;
+    changed?: string;
+    created?: string;
+  };
   const albumsDefs: AlbumDef[] = [];
   for (let a = 0; a < albumsByArtist.length; a++) {
     for (const album of albumsByArtist[a] ?? []) {
@@ -246,11 +287,16 @@ export async function collectSubsonicSongs(
           id: album.id,
           name: album.name,
           artist: indexEntries[a]?.name,
+          changed: album.changed,
+          created: album.created,
         });
     }
   }
 
   // Fetch each album's songs in parallel, reporting progress by album page.
+  // On an incremental walk an album the server reports as older than `since`
+  // is skipped instead of fetched, which is what turns a full re-listing into
+  // one request per changed album.
   const totalAlbums = albumsDefs.length;
   let resolved = 0;
   const results = await asyncPool(
@@ -258,6 +304,14 @@ export async function collectSubsonicSongs(
     MAX_CONCURRENCY,
     async (album) => {
       try {
+        if (since !== undefined && albumUnchangedSince(album, since)) {
+          if (stats) stats.skippedAlbums++;
+          return {
+            albumName: album.name,
+            artistName: album.artist,
+            children: [] as unknown[],
+          };
+        }
         const { name: albumName, song: children } = await client.getAlbum(
           creds,
           album.id
@@ -378,20 +432,29 @@ async function attachSubsonicLyrics(
 
 /**
  * Ask the server whether its library changed since `since`. Unchanged yields
- * no songs; otherwise the full library is read. Returns null when no
+ * no songs; otherwise the changed albums are read. Returns null when no
  * credentials are available.
  *
  * Two signals answer the question. `getIndexes` carries `lastModified`, which
  * is the cheap one. Servers that omit it still report the last scan through
  * `getScanStatus`, so that is asked as a fallback — without it such a server
  * forced a full walk on every launch.
+ *
+ * When the library did change, each album's own timestamp decides whether its
+ * songs are read, so one changed track costs one `getAlbum` rather than one
+ * per album in the library.
  */
 export async function collectSubsonicSongChanges(
   source: SubsonicMusicSource,
   since: number,
   credentials?: SubsonicCredentials,
   onProgress?: (resolved: number, total: number) => void
-): Promise<{ songs: Song[]; unchanged: boolean; note: string } | null> {
+): Promise<{
+  songs: Song[];
+  unchanged: boolean;
+  note: string;
+  partial?: boolean;
+} | null> {
   const creds =
     credentials ?? (await credentialsFor(source).catch(() => undefined));
   if (!creds) return null;
@@ -418,10 +481,20 @@ export async function collectSubsonicSongChanges(
     };
   }
 
+  // Albums the walk skips are not read, so their songs are absent from the
+  // result without having been removed. `partial` tells the import not to
+  // prune, or every song in an unchanged album would be deleted.
+  const stats: SubsonicWalkStats = { skippedAlbums: 0 };
+  const songs = await collectSubsonicSongs(source, creds, onProgress, {
+    since,
+    stats,
+  });
+
   return {
-    songs: await collectSubsonicSongs(source, creds, onProgress, since),
+    songs,
     unchanged,
-    note: `Reading full library: server lastModified ${lastModified ?? "missing"}, last scan ${stamp ?? "missing"}, last import ${since}, ${index.length} index groups returned`,
+    partial: stats.skippedAlbums > 0,
+    note: `Reading changed albums: server lastModified ${lastModified ?? "missing"}, last scan ${stamp ?? "missing"}, last import ${since}, ${index.length} index groups, ${stats.skippedAlbums} unchanged album(s) skipped`,
   };
 }
 
