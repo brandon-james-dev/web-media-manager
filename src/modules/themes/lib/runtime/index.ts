@@ -34,6 +34,7 @@ export {
   createThemeMirror,
   mirrorTokens,
   readThemeMirror,
+  themeMirrorStorage,
   writeThemeMirror,
 } from "@/modules/themes/lib/runtime/themeMirror";
 export type { MirrorStorage, ThemeMirror } from "@/modules/themes/lib/runtime/themeMirror";

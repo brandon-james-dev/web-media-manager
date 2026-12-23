@@ -5,7 +5,7 @@ import type {
 import { expandHeaders, expandTemplate } from "./expandTemplate";
 import { getPluginManager } from "./pluginManagerPort";
 import { getOAuthEnvironment } from "@/core/ports/oauthEnvironment";
-import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
+import { getSecretStore } from "@/core/ports";
 import { readPath, resolvePluginAuthHeader } from "./pluginRequest";
 
 /**
@@ -19,7 +19,7 @@ import { readPath, resolvePluginAuthHeader } from "./pluginRequest";
  * plugin id, never in the settings row.
  */
 
-const oauthSecrets = createEncryptedSecretStore("plugin-oauth");
+const oauthSecrets = () => getSecretStore("plugin-oauth");
 
 /** Where the pending authorize attempt is parked between redirect and return. */
 /** Session key the browser binding stores the pending payload under. */
@@ -241,7 +241,7 @@ export async function completePluginOAuth(
     ...values,
     ...pending.values,
   });
-  await oauthSecrets.setSecret(pending.pluginId, JSON.stringify(tokens));
+  await oauthSecrets().setSecret(pending.pluginId, JSON.stringify(tokens));
 
   return pending.pluginId;
 }
@@ -250,7 +250,7 @@ export async function completePluginOAuth(
 export async function getPluginOAuthTokens(
   pluginId: string
 ): Promise<PluginOAuthTokens | null> {
-  const raw = await oauthSecrets.getSecret(pluginId);
+  const raw = await oauthSecrets().getSecret(pluginId);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as PluginOAuthTokens;
@@ -266,7 +266,7 @@ export async function hasPluginOAuthTokens(pluginId: string): Promise<boolean> {
 
 /** Forget a plugin's tokens, so the next search asks for authorization. */
 export async function clearPluginOAuthTokens(pluginId: string): Promise<void> {
-  await oauthSecrets.deleteSecret(pluginId);
+  await oauthSecrets().deleteSecret(pluginId);
 }
 
 /**
@@ -305,7 +305,7 @@ export async function getPluginOAuthAccessToken(
     ...refreshed,
     refreshToken: refreshed.refreshToken ?? tokens.refreshToken,
   };
-  await oauthSecrets.setSecret(pluginId, JSON.stringify(next));
+  await oauthSecrets().setSecret(pluginId, JSON.stringify(next));
 
   return next.accessToken;
 }

@@ -5,6 +5,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import { cn } from "cn";
+import { getPreferenceStore } from "@/core/ports";
 import { safeStorageGet } from "@/lib/persistence/browser/safeStorage";
 import { useTranslation } from "@/i18n";
 import { attrBool, attrNumber, attrRef, attrString } from "@/modules/themes/core/componentModel/attributes";
@@ -101,11 +102,7 @@ export function Panel({ node, style }: ElementProps) {
     const clamped = clampPanelWidth(next, bounds);
     setWidth(clamped);
     if (storageKey === undefined) return;
-    try {
-      localStorage.setItem(storageKey, String(clamped));
-    } catch {
-      return;
-    }
+    getPreferenceStore().set(storageKey, String(clamped));
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLElement>): void {

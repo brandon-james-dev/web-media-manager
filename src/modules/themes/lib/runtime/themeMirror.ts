@@ -1,4 +1,5 @@
 import type { FormFactor } from "@/modules/themes/core/componentModel";
+import { getPreferenceStore } from "@/core/ports";
 import { THEME_IR_VERSION } from "@/modules/themes/core/ir";
 import type { ThemeIR } from "@/modules/themes/core/ir";
 import type { ColorScheme } from "@/modules/themes/core/package";
@@ -68,6 +69,31 @@ export interface MirrorStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+}
+
+/**
+ * The mirror's storage, backed by the preference port.
+ *
+ * The mirror is read before the first paint, so it must not reach
+ * `localStorage` directly: a desktop build keeps preferences in its own
+ * settings file, and the port is what makes the boot pass platform-neutral.
+ *
+ * @example
+ * ```xml
+ * <Theme xmlns="urn:wmm:theme:1" spec="1.0" />
+ * ```
+ * @example
+ * ```ts
+ * const mirror = readThemeMirror(themeMirrorStorage());
+ * ```
+ */
+export function themeMirrorStorage(): MirrorStorage {
+  const store = getPreferenceStore();
+  return {
+    getItem: (key) => store.get(key),
+    setItem: (key, value) => store.set(key, value),
+    removeItem: (key) => store.remove(key),
+  };
 }
 
 /**

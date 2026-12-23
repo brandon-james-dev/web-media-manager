@@ -21,6 +21,11 @@ beforeAll(() => {
 vi.mock("./jobPersistence", () => ({ takeInterruptedJobs, forgetJob }));
 vi.mock("@/core/ports", () => ({
   getSourcesStore: () => ({ getSources }),
+  getPreferenceStore: () => ({
+    get: () => null,
+    set: () => undefined,
+    remove: () => undefined,
+  }),
 }));
 vi.mock("@/lib/sources", () => ({ getStrategy: () => ({ sync }) }));
 vi.mock("@/lib/sources/config", () => ({

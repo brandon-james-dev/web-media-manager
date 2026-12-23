@@ -19,13 +19,17 @@ let artworkIds = new Set<string>();
 let collectSongsResult: Song[] = [song];
 let saved: string[] = [];
 
-vi.mock("@/lib", () => ({
-  initMetadataStore: () => ({
-    getAll: async () => storedSongs,
-    batchDelete: async () => {},
-    save: (id: string) => void saved.push(id),
-  }),
-}));
+vi.mock("@/core/ports", async () => {
+  const playlists = await import("@/core/ports/playlists");
+  return {
+    getPlaylistStore: playlists.getPlaylistStore,
+    getStore: () => ({
+      getAll: async () => storedSongs,
+      batchDelete: async () => {},
+      save: (id: string) => void saved.push(id),
+    }),
+  };
+});
 vi.mock("@/lib/persistence/songArtworkStore", () => ({
   getSongArtworkStore: () => ({
     listSongIdsWithArtwork: async () => artworkIds,

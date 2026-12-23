@@ -1,5 +1,5 @@
 import type { InstalledTheme } from "@/modules/themes/core";
-import { createListenerSet } from "@/lib/store";
+import { createListenerSet } from "@/lib/persistence";
 
 /**
  * What the app knows about the active theme: whether the first load has

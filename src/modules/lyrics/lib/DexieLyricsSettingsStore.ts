@@ -2,12 +2,16 @@ import type {
   LyricsSettings,
   LyricsSettingsStore,
 } from "../core/ports";
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import { getRecordStoreProvider } from "@/core/ports";
 
 const APPLICATION_ID_KEY = "lyrics.applicationId";
 
+/** One `appSettings` row. */
+type SettingRow = { key: string; value: string };
+
 /**
- * Dexie-backed {@link LyricsSettingsStore}: one `appSettings` row per setting.
+ * {@link LyricsSettingsStore} over the record-store port: one `appSettings`
+ * row per setting.
  *
  * @example
  * ```ts
@@ -16,20 +20,21 @@ const APPLICATION_ID_KEY = "lyrics.applicationId";
  * ```
  */
 export class DexieLyricsSettingsStore implements LyricsSettingsStore {
-  private readonly db = getWmmMusicDb();
+  private store() {
+    return getRecordStoreProvider().store<SettingRow>("appSettings");
+  }
 
   async getSettings(): Promise<LyricsSettings> {
-    const applicationId = (await this.db.appSettings.get(APPLICATION_ID_KEY))
-      ?.value;
+    const applicationId = (await this.store().get(APPLICATION_ID_KEY))?.value;
     return { applicationId: applicationId || undefined };
   }
 
   async setApplicationId(applicationId: string | undefined): Promise<void> {
     const value = applicationId?.trim();
     if (!value) {
-      await this.db.appSettings.delete(APPLICATION_ID_KEY);
+      await this.store().delete(APPLICATION_ID_KEY);
       return;
     }
-    await this.db.appSettings.put({ key: APPLICATION_ID_KEY, value });
+    await this.store().put({ key: APPLICATION_ID_KEY, value });
   }
 }

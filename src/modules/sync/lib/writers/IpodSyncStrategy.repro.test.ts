@@ -27,14 +27,6 @@ vi.mock("itunesdb-ts", () => ({
   createBrowserFs: () => ({ exists: async () => true }),
 }));
 
-vi.mock("@/lib/persistence/initMetadataStore", () => ({
-  getMetadataStore: () => ({
-    getFileSystem: () => ({ getFileHandle: async () => undefined }),
-  }),
-}));
-
-// A Subsonic song resolves through its own source strategy, so the source port
-// has to be registered for the run to read any audio at all.
 // The resolver is read through a holder rather than imported in the factory:
 // the factory runs while `@/modules/offline/core` is loading, and that module
 // imports this one back, so importing it here would resolve the real port.
@@ -43,6 +35,14 @@ const offline = vi.hoisted(() => ({
 }));
 
 vi.mock("@/core/ports", () => ({
+  getStore: () => ({
+    getFileSystem: () => ({ getFileHandle: async () => undefined }),
+  }),
+  getPreferenceStore: () => ({
+    get: () => null,
+    set: () => undefined,
+    remove: () => undefined,
+  }),
   getSourcesStore: () => ({
     getSources: async () => [{ id: "subsonic-1", kind: "subsonic" }],
   }),

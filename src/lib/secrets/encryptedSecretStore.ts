@@ -17,6 +17,8 @@
  *    IDB) — the OS keychain via Tauri remains the production hardening path.
  */
 
+import type { SecretStore } from "@/core/ports";
+
 const KEY_DB_STORE = "keys";
 const KEY_DB_NAME = "master";
 
@@ -27,12 +29,7 @@ type StoredSecret = { v: 1; iv: string; ct: string } | { v: 0; plain: string };
 
 type Secrets = Record<string, StoredSecret>;
 
-export interface EncryptedSecretStore {
-  setSecret(sourceId: string, secret: string): Promise<void>;
-  getSecret(sourceId: string): Promise<string | null>;
-  deleteSecret(sourceId: string): Promise<void>;
-  clearSecrets(): Promise<void>;
-}
+export type EncryptedSecretStore = SecretStore;
 
 // Memoized stores per namespace (avoids re-deriving the key on each call).
 const storeCache = new Map<string, EncryptedSecretStore>();

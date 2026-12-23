@@ -7,12 +7,10 @@ import {
   type PlaylistEntry,
 } from "@/models";
 import { mergeOrigin } from "@/core/playlists/favoriteOrigin";
-import { getPlaylistStore } from "@/core/ports";
+import { getPlaylistStore, getStore } from "@/core/ports";
 import { SOURCE_URI_PREFIX } from "@/core/contracts/sources";
 import type { WorkerProgress } from "../WorkerJob";
-import { initMetadataStore } from "@/lib";
 import type { BackgroundJob } from "@/events/background-job-events";
-import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
 import type { MusicSource } from "@/models";
 import { getStrategy } from "@/lib/sources";
 import { getSongArtworkStore } from "@/lib/persistence/songArtworkStore";
@@ -61,7 +59,7 @@ export async function runBulkImport(
   );
   if (!collector) return { cancelled: true };
 
-  const store = initMetadataStore() as CombinedMetadataStore;
+  const store = getStore();
   const allSongs = await store.getAll();
   const songsWithArtwork = await getSongArtworkStore().listSongIdsWithArtwork();
 
@@ -284,7 +282,6 @@ async function importFavorites(
   if (!favoriteIds) return;
 
   const store = getPlaylistStore();
-  await store.ensureFavorites?.();
   const favorites = await store.get(FAVORITES_PLAYLIST_ID);
   if (!favorites) return;
 

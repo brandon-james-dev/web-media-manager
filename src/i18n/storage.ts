@@ -1,18 +1,18 @@
 /**
- * Browser persistence for the language choice.
+ * Persistence for the language choice.
  *
- * A thin adapter over `safeStorage`, so a browser that refuses storage still
- * renders: the choice simply does not survive the session.
+ * A thin adapter over the preference port, so a browser that refuses storage
+ * still renders: the choice simply does not survive the session.
  */
 
-import { safeStorageGet, safeStorageSet } from "@/lib/persistence/browser/safeStorage";
+import { getPreferenceStore } from "@/core/ports";
 import type { LanguagePreference, LanguagePreferenceStore } from "./types";
 
 export const LANGUAGE_STORAGE_KEY = "wmm.language";
 
 export const localStorageLanguageStore: LanguagePreferenceStore = {
-  load: () => safeStorageGet(LANGUAGE_STORAGE_KEY),
+  load: () => getPreferenceStore().get(LANGUAGE_STORAGE_KEY),
   save: (preference: LanguagePreference) => {
-    safeStorageSet(LANGUAGE_STORAGE_KEY, preference);
+    getPreferenceStore().set(LANGUAGE_STORAGE_KEY, preference);
   },
 };

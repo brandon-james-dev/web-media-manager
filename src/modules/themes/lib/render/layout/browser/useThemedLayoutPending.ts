@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { activeTheme } from "@/modules/themes/core/activeTheme";
 import { isSafeMode } from "@/modules/themes/core";
-import { readThemeMirror } from "@/modules/themes/lib/runtime";
+import { readThemeMirror, themeMirrorStorage } from "@/modules/themes/lib/runtime";
 import type { ThemeMirror } from "@/modules/themes/lib/runtime";
 import { useFormFactor } from "../../formFactor/browser/useFormFactor";
 import { isThemedLayoutPending } from "../selectThemedLayout";
@@ -27,7 +27,7 @@ function readBootMirror(): ThemeMirror | undefined {
     try {
       value = isSafeMode(window.location.search)
         ? undefined
-        : readThemeMirror(window.localStorage);
+        : readThemeMirror(themeMirrorStorage());
     } catch {
       value = undefined;
     }

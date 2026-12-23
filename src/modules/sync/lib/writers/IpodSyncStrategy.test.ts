@@ -111,10 +111,6 @@ vi.mock("itunesdb-ts", () => ({
   createBrowserFs: () => fakeFs,
 }));
 
-vi.mock("@/lib/persistence/initMetadataStore", () => ({
-  getMetadataStore: () => fakeStore,
-}));
-
 // The strategy resolves a song's audio through its source's strategy, so the
 // source port has to be registered for a sync to read anything at all.
 //
@@ -126,6 +122,12 @@ const offline = vi.hoisted(() => ({
 }));
 
 vi.mock("@/core/ports", () => ({
+  getStore: () => fakeStore,
+  getPreferenceStore: () => ({
+    get: () => null,
+    set: () => undefined,
+    remove: () => undefined,
+  }),
   getSourcesStore: () => ({
     getSources: async () => [{ id: "local", kind: "local" }],
   }),

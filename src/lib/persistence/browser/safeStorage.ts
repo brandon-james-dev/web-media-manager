@@ -25,6 +25,15 @@ export function safeStorageSet(key: string, value: string): void {
   }
 }
 
+/** Removes a stored value, ignoring a storage that refuses the write. */
+export function safeStorageRemove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Storage unavailable — nothing was persisted to remove.
+  }
+}
+
 /**
  * A stored value parsed as JSON, or `undefined` when the key holds nothing or
  * holds something that is not JSON. Callers keep only their own shape check.

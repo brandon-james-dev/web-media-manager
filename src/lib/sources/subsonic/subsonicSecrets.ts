@@ -3,28 +3,28 @@
  * encrypted secret store (lib/secrets), namespaced to "subsonic" so the
  * auth material is keyed/encrypted distinctly from other source kinds.
  */
-import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
+import { getSecretStore } from "@/core/ports";
 
-const subsonicSecrets = createEncryptedSecretStore("subsonic");
+const subsonicSecrets = () => getSecretStore("subsonic");
 
 /** Store the password for a subsonic source id (encrypted at rest). */
 export async function setSubsonicSecret(
   sourceId: string,
   password: string
 ): Promise<void> {
-  await subsonicSecrets.setSecret(sourceId, password);
+  await subsonicSecrets().setSecret(sourceId, password);
 }
 
 /** Retrieve the password for a source id, or null when unset. */
 export async function getSubsonicSecret(
   sourceId: string
 ): Promise<string | null> {
-  return await subsonicSecrets.getSecret(sourceId);
+  return await subsonicSecrets().getSecret(sourceId);
 }
 
 /** Remove the stored password for a source id. */
 export async function deleteSubsonicSecret(sourceId: string): Promise<void> {
-  await subsonicSecrets.deleteSecret(sourceId);
+  await subsonicSecrets().deleteSecret(sourceId);
 }
 
 /**
@@ -34,5 +34,5 @@ export async function deleteSubsonicSecret(sourceId: string): Promise<void> {
  * wiped, even though they live in localStorage/IndexedDB rather than Dexie.
  */
 export async function clearSubsonicSecrets(): Promise<void> {
-  await subsonicSecrets.clearSecrets();
+  await subsonicSecrets().clearSecrets();
 }

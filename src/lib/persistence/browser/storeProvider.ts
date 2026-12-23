@@ -3,6 +3,7 @@ import {
   setPlaylistEventSink,
   setPlaylistStoreProvider,
   setPlaylistWriteProvider,
+  setRecordStoreProvider,
   setStoreProvider,
   type CatalogStore,
 } from "@/core/ports";
@@ -11,6 +12,7 @@ import { setSongArtworkStore } from "../songArtworkStore";
 import { DexieSongArtworkStore } from "../dexie/DexieSongArtworkStore";
 import { DexiePlaylistStore } from "../dexie/DexiePlaylistStore";
 import { DexiePlayHistoryStore } from "../dexie/DexiePlayHistoryStore";
+import { createDexieRecordStoreProvider } from "../dexie/DexieRecordStore";
 import { LocalPlaylistWriteAdapter } from "../playlists/LocalPlaylistWriteAdapter";
 import { createBusPlaylistEventSink } from "./playlistEventSink";
 
@@ -34,4 +36,5 @@ export function registerBrowserStoreProvider(): void {
   setPlaylistWriteProvider(() => new LocalPlaylistWriteAdapter());
   setPlaylistEventSink(createBusPlaylistEventSink());
   setPlayHistoryStoreProvider(() => new DexiePlayHistoryStore());
+  setRecordStoreProvider(() => createDexieRecordStoreProvider());
 }

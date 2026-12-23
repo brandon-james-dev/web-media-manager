@@ -4,7 +4,13 @@ import { registerBrowserSourceProvider } from "@/lib/persistence/browser/sources
 import { registerBrowserStoreProvider } from "@/lib/persistence/browser/storeProvider";
 import { registerBrowserOAuthEnvironment } from "@/lib/plugins/browserOAuthEnvironment";
 import { allMusicSourceStrategies } from "@/lib/sources";
-import { setSourceStrategyProvider } from "@/core/ports";
+import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
+import { browserPreferenceStore } from "@/lib/persistence/browser/preferenceStore";
+import {
+  setPreferenceStoreProvider,
+  setSecretStoreProvider,
+  setSourceStrategyProvider,
+} from "@/core/ports";
 import { registerBrowserThemeStoreProvider } from "@/modules/themes/lib/store/themeStoreProvider";
 import type { PlatformBindings } from "./types";
 
@@ -18,6 +24,22 @@ function registerBrowserSourceStrategy(): void {
       allMusicSourceStrategies.find((strategy) => strategy.kind === kind)
         ?.resolveSongBytes
   );
+}
+
+/**
+ * Fills the secret-store port with the encrypted browser store, so a source or
+ * plugin reads its credentials without importing `@/lib/secrets`.
+ */
+function registerBrowserSecretStore(): void {
+  setSecretStoreProvider(createEncryptedSecretStore);
+}
+
+/**
+ * Fills the preference-store port with the `localStorage`-backed store, so a
+ * language tag or a dismissed prompt reads without importing `@/lib`.
+ */
+function registerBrowserPreferenceStore(): void {
+  setPreferenceStoreProvider(() => browserPreferenceStore);
 }
 
 /**
@@ -37,6 +59,8 @@ export const browserBindings: PlatformBindings = {
   registerMetadataReader: registerBrowserMetadataReader,
   registerSourceProvider: registerBrowserSourceProvider,
   registerSourceStrategy: registerBrowserSourceStrategy,
+  registerSecretStore: registerBrowserSecretStore,
+  registerPreferenceStore: registerBrowserPreferenceStore,
   registerJobService: registerBrowserJobService,
   registerOAuthEnvironment: registerBrowserOAuthEnvironment,
   registerThemeStoreProvider: registerBrowserThemeStoreProvider,

@@ -1,7 +1,12 @@
 import type { OfflineAudioRecord } from "@/core/contracts";
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import { getRecordStoreProvider } from "@/core/ports";
 
 export type { OfflineAudioRecord };
+
+/** The offline-audio table, read through the record-store port. */
+function store() {
+  return getRecordStoreProvider().store<OfflineAudioRecord>("offlineAudio");
+}
 
 /**
  * One cached song's audio, keyed by the app's song id.
@@ -52,7 +57,7 @@ export async function putOfflineAudio(input: {
     cachedAt: Date.now(),
   };
 
-  await getWmmMusicDb().offlineAudio.put(record);
+  await store().put(record);
   emitChange();
 
   return record;
@@ -76,10 +81,7 @@ async function readOr<T>(read: () => Promise<T>, fallback: T): Promise<T> {
 export async function getOfflineAudio(
   songId: string
 ): Promise<OfflineAudioRecord | undefined> {
-  return await readOr(
-    async () => await getWmmMusicDb().offlineAudio.get(songId),
-    undefined
-  );
+  return await readOr(async () => await store().get(songId), undefined);
 }
 
 /** A song's cached bytes, or null when it is not cached. */
@@ -92,14 +94,11 @@ export async function getOfflineAudioBytes(
 
 /** Drop one song's cached audio. No-op when it was not cached. */
 export async function deleteOfflineAudio(songId: string): Promise<void> {
-  await getWmmMusicDb().offlineAudio.delete(songId);
+  await store().delete(songId);
   emitChange();
 }
 
 /** Every cached song id. */
 export async function listOfflineSongIds(): Promise<string[]> {
-  return await readOr(
-    async () => await getWmmMusicDb().offlineAudio.toCollection().primaryKeys(),
-    []
-  );
+  return await readOr(async () => await store().keys(), []);
 }

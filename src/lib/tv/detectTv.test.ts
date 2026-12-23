@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { setPreferenceStoreProvider } from "@/core/ports";
 import { isHostedShell, isTvOverride, isTvUserAgent } from "./detectTv";
+
+// `isTvOverride` reads the remembered flag through the preference port, so the
+// stubbed `window.localStorage` has to be reachable through it. The closure
+// reads `window` at call time, after `stubWindow` has replaced it.
+setPreferenceStoreProvider(() => ({
+  get: (key) => window.localStorage.getItem(key),
+  set: (key, value) => window.localStorage.setItem(key, value),
+  remove: (key) => window.localStorage.removeItem(key),
+}));
 
 const FIRE_TV =
   "Mozilla/5.0 (Linux; Android 9; AFTMM Build/PS7326.3160N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Silk/120.0.0.0 like Chrome/120.0.0.0";
@@ -50,7 +60,11 @@ function stubWindow(options: {
 }): void {
   vi.stubGlobal("window", {
     location: { search: options.search ?? "" },
-    localStorage: { getItem: () => options.stored ?? null },
+    localStorage: {
+      getItem: () => options.stored ?? null,
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    },
     innerWidth: options.width ?? 1280,
     matchMedia: (query: string) => ({
       matches: query === "(pointer: fine)" ? !!options.finePointer : false,

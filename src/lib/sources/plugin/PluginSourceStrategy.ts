@@ -6,8 +6,7 @@ import type { MusicSourceCapabilities } from "@/core/contracts";
 import { sourceUri } from "@/core/contracts/sources";
 import type { PluginSourceProviderDescriptor } from "@/core/plugins";
 import { getJobService, type WorkerProgress } from "@/core/jobs";
-import { getSourcesStore } from "@/core/ports";
-import { createEncryptedSecretStore } from "@/lib/secrets/encryptedSecretStore";
+import { getSourcesStore, getSecretStore } from "@/core/ports";
 import { expandHeaders } from "@/core/plugins/expandTemplate";
 import {
   readNumberField,
@@ -27,28 +26,28 @@ import {
   type MusicSourceImportConfig,
 } from "../config";
 
-const pluginSourceSecrets = createEncryptedSecretStore("plugin-source");
+const pluginSourceSecrets = () => getSecretStore("plugin-source");
 
 /** Store a plugin source's secret config value (encrypted at rest). */
 export async function setPluginSourceSecret(
   sourceId: string,
   secret: string
 ): Promise<void> {
-  await pluginSourceSecrets.setSecret(sourceId, secret);
+  await pluginSourceSecrets().setSecret(sourceId, secret);
 }
 
 /** Read a plugin source's secret config value, or null when unset. */
 export async function getPluginSourceSecret(
   sourceId: string
 ): Promise<string | null> {
-  return await pluginSourceSecrets.getSecret(sourceId);
+  return await pluginSourceSecrets().getSecret(sourceId);
 }
 
 /** Drop a plugin source's secret config value. */
 export async function deletePluginSourceSecret(
   sourceId: string
 ): Promise<void> {
-  await pluginSourceSecrets.deleteSecret(sourceId);
+  await pluginSourceSecrets().deleteSecret(sourceId);
 }
 
 /** Cap on pages followed in one library read, so a looping `next` cannot hang. */

@@ -22,6 +22,10 @@ export interface PlatformBindings {
   registerSourceProvider(): void;
   /** The per-kind byte reader behind the source-strategy port. */
   registerSourceStrategy(): void;
+  /** The namespaced secret storage behind the secret-store port. */
+  registerSecretStore(): void;
+  /** The small string preferences behind the preference-store port. */
+  registerPreferenceStore(): void;
   /** The background job service. */
   registerJobService(): void;
   /** The OAuth environment used by plugin sign-in. */

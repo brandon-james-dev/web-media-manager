@@ -2,8 +2,6 @@ import type { Playlist, Song } from "@/models";
 import type { SyncDevice } from "@/modules/sync/models";
 import type { DbSession, ISyncStrategy, SyncProgressHandler, SyncSummary } from "./ISyncStrategy";
 import { createDbSession } from "./ISyncStrategy";
-import type { CombinedMetadataStore } from "@/lib/persistence/browser/CombinedMetadataStore";
-import { getMetadataStore } from "@/lib/persistence/initMetadataStore";
 import {
   detectDevice,
   Itdb,
@@ -15,7 +13,7 @@ import { trackIdentity } from "../helpers";
 // Resolved through a port rather than the offline module: that module's barrel
 // re-exports React components and hooks, and this strategy is loaded in the
 // worker, where pulling React in kills the worker at boot.
-import { getSongBytesResolver } from "@/core/ports";
+import { getSongBytesResolver, getStore } from "@/core/ports";
 
 /**
  * Songs written between database saves during a sync.
@@ -286,7 +284,7 @@ export class IpodSyncStrategy implements ISyncStrategy {
         const broken = itdb.tracks.filter((track) => !hasDeviceArtwork(track.mhiiLink));
 
         if (broken.length > 0) {
-          const metadataStore = getMetadataStore() as CombinedMetadataStore;
+          const metadataStore = getStore();
           const library = await metadataStore.getAll();
           const songByIdentity = new Map(
             library.map((entry) => [trackIdentity(entry.title, entry.album, entry.artist), entry]),
@@ -388,7 +386,7 @@ export class IpodSyncStrategy implements ISyncStrategy {
 
   /** Load a song by id from the metadata store (title/album/artist for identity). */
   private async resolveSong(songId: string) {
-    const metadataStore = getMetadataStore() as CombinedMetadataStore;
+    const metadataStore = getStore();
     const song = await metadataStore.get(songId);
     if (!song) return null;
     return {

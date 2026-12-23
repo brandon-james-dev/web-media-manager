@@ -61,3 +61,19 @@ export {
   getSourceStrategy,
   setSourceStrategyProvider,
 } from "./sourceStrategy";
+export {
+  getRecordStoreProvider,
+  setRecordStoreProvider,
+  type RecordStore,
+  type RecordStoreProvider,
+} from "./recordStore";
+export {
+  getSecretStore,
+  setSecretStoreProvider,
+  type SecretStore,
+} from "./secrets";
+export {
+  getPreferenceStore,
+  setPreferenceStoreProvider,
+  type PreferenceStore,
+} from "./preferences";

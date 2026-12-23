@@ -1,7 +1,12 @@
 import type { HiddenTrackRecord } from "@/core/contracts";
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
+import { getRecordStoreProvider } from "@/core/ports";
 
 export type { HiddenTrackRecord };
+
+/** The hidden-track table, read through the record-store port. */
+function store() {
+  return getRecordStoreProvider().store<HiddenTrackRecord>("hiddenTracks");
+}
 
 /**
  * One hidden song, keyed by the app's song id.
@@ -63,7 +68,7 @@ export async function hideTracks(
     hiddenAt,
   }));
 
-  await getWmmMusicDb().hiddenTracks.bulkPut(records);
+  await store().putAll(records);
   emitChange();
 
   return records.length;
@@ -73,10 +78,7 @@ export async function hideTracks(
 export async function unhideTracks(songIds: string[]): Promise<number> {
   if (songIds.length === 0) return 0;
 
-  const count = await getWmmMusicDb()
-    .hiddenTracks.where("songId")
-    .anyOf(songIds)
-    .delete();
+  const count = await store().deleteByIndexAnyOf("songId", songIds);
   if (count > 0) emitChange();
 
   return count;
@@ -86,21 +88,18 @@ export async function unhideTracks(songIds: string[]): Promise<number> {
 export async function deleteHiddenTracksForSource(
   sourceId: string
 ): Promise<number> {
-  const count = await getWmmMusicDb().hiddenTracks.where({ sourceId }).delete();
+  const count = await store().deleteByIndex("sourceId", sourceId);
   if (count > 0) emitChange();
   return count;
 }
 
 /** Every hidden song id. */
 export async function listHiddenSongIds(): Promise<string[]> {
-  return await readOr(
-    async () => await getWmmMusicDb().hiddenTracks.toCollection().primaryKeys(),
-    []
-  );
+  return await readOr(async () => await store().keys(), []);
 }
 
 /** Drop the whole hidden set. */
 export async function clearHiddenTracks(): Promise<void> {
-  await getWmmMusicDb().hiddenTracks.clear();
+  await store().clear();
   emitChange();
 }

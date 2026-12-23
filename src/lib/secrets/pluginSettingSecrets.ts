@@ -1,4 +1,4 @@
-import { createEncryptedSecretStore } from "./encryptedSecretStore";
+import { getSecretStore } from "@/core/ports";
 
 /**
  * Secret values a plugin's settings declare with `secret: true`.
@@ -7,7 +7,7 @@ import { createEncryptedSecretStore } from "./encryptedSecretStore";
  * plaintext storage, and namespaced separately from music source secrets so a
  * plugin id can never collide with a source id. The key is `pluginId:setting`.
  */
-const pluginSettingSecrets = createEncryptedSecretStore("plugin-settings");
+const pluginSettingSecrets = () => getSecretStore("plugin-settings");
 
 function secretKey(pluginId: string, settingKey: string): string {
   return `${pluginId}:${settingKey}`;
@@ -19,7 +19,7 @@ export async function setPluginSettingSecret(
   settingKey: string,
   value: string
 ): Promise<void> {
-  await pluginSettingSecrets.setSecret(secretKey(pluginId, settingKey), value);
+  await pluginSettingSecrets().setSecret(secretKey(pluginId, settingKey), value);
 }
 
 /** Read one secret setting value, or null when unset. */
@@ -27,7 +27,7 @@ export async function getPluginSettingSecret(
   pluginId: string,
   settingKey: string
 ): Promise<string | null> {
-  return await pluginSettingSecrets.getSecret(secretKey(pluginId, settingKey));
+  return await pluginSettingSecrets().getSecret(secretKey(pluginId, settingKey));
 }
 
 /** Drop every secret setting a plugin stored, for removal or a reset. */
@@ -36,6 +36,6 @@ export async function clearPluginSettingSecrets(
   settingKeys: readonly string[]
 ): Promise<void> {
   for (const settingKey of settingKeys) {
-    await pluginSettingSecrets.deleteSecret(secretKey(pluginId, settingKey));
+    await pluginSettingSecrets().deleteSecret(secretKey(pluginId, settingKey));
   }
 }

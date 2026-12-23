@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { createListenerSet } from "@/lib/store";
+import { createListenerSet } from "@/lib/persistence";
 import { useThemeLayoutSnapshot } from "@/modules/themes/lib/render/browser";
 
 /**

@@ -1,4 +1,4 @@
-import { createListenerSet } from "@/lib/store";
+import { createListenerSet } from "@/lib/persistence";
 
 /**
  * How long a newly applied theme stays on trial before it reverts on its own.

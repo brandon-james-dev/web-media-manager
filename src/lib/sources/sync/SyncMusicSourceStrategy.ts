@@ -103,7 +103,6 @@ export class SyncMusicSourceStrategy implements IMusicSourceStrategy {
     source: MusicSource;
     onSourceRemoved?: () => void | Promise<void>;
   }): Promise<void> {
-    const { getSourcesStore } = await import("@/core/ports");
     await getSourcesStore().deleteSource(options.source.id);
     await options.onSourceRemoved?.();
   }

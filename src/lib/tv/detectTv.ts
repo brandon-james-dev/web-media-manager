@@ -5,7 +5,7 @@
  * its own:
  *
  * - the user agent, which names the platform (Fire TV's Silk, webOS, Tizen,
- *   Android TV, Roku, Apple TV, …);
+ *   Android TV, Roku, Apple TV, ...);
  * - the absence of any pointer at all on a wide viewport, which is what a
  *   remote-only device reports even when its user agent is generic.
  *
@@ -13,6 +13,8 @@
  * and the user agent alone misses browsers that spoof a desktop string, so a
  * match on either counts.
  */
+import { getPreferenceStore } from "@/core/ports";
+
 const TV_USER_AGENT =
   /(?:AFT[A-Z0-9]{2,}|Fire\s?TV|Silk\/[\d.]+.*(?:TV|AFT)|CrKey|Web0S|webOS\.TV|NetCast|Tizen|SMART-?TV|HbbTV|BRAVIA|AppleTV|Roku|GoogleTV|Android\s?TV)/i;
 
@@ -52,15 +54,11 @@ export function syncTvOverrideFromUrl(): void {
     return;
   }
   const value = new URLSearchParams(window.location.search).get("tv");
-  try {
-    if (value === "1") {
-      window.localStorage.setItem(TV_OVERRIDE_KEY, "1");
-    } else if (value === "0") {
-      window.localStorage.removeItem(TV_OVERRIDE_KEY);
-    }
-  } catch {
-    // Storage can be unavailable (private mode, blocked cookies); the query
-    // parameter still applies for this load.
+  const preferences = getPreferenceStore();
+  if (value === "1") {
+    preferences.set(TV_OVERRIDE_KEY, "1");
+  } else if (value === "0") {
+    preferences.remove(TV_OVERRIDE_KEY);
   }
 }
 
@@ -91,7 +89,7 @@ export function isTvOverride(): boolean {
   }
   let stored = false;
   try {
-    stored = window.localStorage.getItem(TV_OVERRIDE_KEY) === "1";
+    stored = getPreferenceStore().get(TV_OVERRIDE_KEY) === "1";
   } catch {
     return false;
   }

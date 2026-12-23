@@ -11,6 +11,7 @@ import { reloadActiveTheme } from "@/modules/themes/lib/getThemeManager";
 import {
   buildThemeTokens,
   createThemeMirror,
+  themeMirrorStorage,
   writeThemeMirror,
 } from "@/modules/themes/lib/runtime";
 import {
@@ -108,7 +109,7 @@ export function ThemeProvider({
       getRootTokenApplier().apply(tokens);
       if (!safeMode) {
         writeThemeMirror(
-          window.localStorage,
+          themeMirrorStorage(),
           createThemeMirror(active.ir, accentColor)
         );
       }
@@ -119,7 +120,7 @@ export function ThemeProvider({
       getRootTokenApplier().clear();
       applyColorSchemeClass(root, preferred);
       root.style.setProperty("--accent", accentColor);
-      if (!safeMode) writeThemeMirror(window.localStorage, undefined);
+      if (!safeMode) writeThemeMirror(themeMirrorStorage(), undefined);
       return;
     }
 

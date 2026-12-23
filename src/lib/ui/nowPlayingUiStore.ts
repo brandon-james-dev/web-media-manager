@@ -1,6 +1,6 @@
 import type { WmmEventName, WmmEventPayload } from "@/modules/taxonomy";
 import { wmmBus } from "@/events";
-import { createListenerSet } from "@/lib/store";
+import { createListenerSet } from "@/lib/persistence";
 import type { NowPlayingUiState, NowPlayingUiStore } from "@/core/ui";
 
 /**

@@ -1,4 +1,5 @@
-import { createListenerSet } from "@/lib/store";
+import { createListenerSet } from "@/lib/persistence";
+import { getPreferenceStore } from "@/core/ports";
 import type { FormFactor } from "@/modules/themes/core/componentModel";
 
 /**
@@ -337,11 +338,11 @@ export class ThemeLayoutState {
   }
 }
 
-/** The browser storage, when the environment has one. */
+/** The preference-port storage, so a desktop build keeps this in its settings. */
 function defaultStorage(): ThemeLayoutStorage | undefined {
-  try {
-    return typeof localStorage === "undefined" ? undefined : localStorage;
-  } catch {
-    return undefined;
-  }
+  const store = getPreferenceStore();
+  return {
+    getItem: (key) => store.get(key),
+    setItem: (key, value) => store.set(key, value),
+  };
 }

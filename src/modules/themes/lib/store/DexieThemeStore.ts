@@ -1,15 +1,21 @@
 import type { ThemeRow } from "@/core/contracts";
-import type { PackageFileStore } from "@/core/ports/packageFiles";
+import type {
+  PackageFileRecord,
+  PackageFileStore,
+} from "@/core/ports/packageFiles";
+import { getRecordStoreProvider } from "@/core/ports";
 import type { InstalledTheme, PackageFileRecordInput, ThemeStore } from "@/modules/themes/core";
 import { mimeTypeOf } from "@/lib/packages";
 import { DexiePackageFileStore } from "@/modules/plugins";
-import { getWmmMusicDb } from "@/lib/persistence/dexie/WmmMusicDb";
 
 const ACTIVE_THEME_KEY = "activeThemeId";
 
+/** One `themeSettings` row. */
+type SettingRow = { key: string; value: string };
+
 /**
- * Dexie-backed {@link ThemeStore}: one `themes` row per theme, its bytes in
- * `themeFiles`, and the active theme id in `themeSettings`.
+ * Theme store over the record-store port: one `themes` row per theme, its
+ * bytes in `themeFiles`, and the active theme id in `themeSettings`.
  *
  * @example
  * ```xml
@@ -31,17 +37,21 @@ function asInstalledTheme(row: ThemeRow): InstalledTheme {
 }
 
 export class DexieThemeStore implements ThemeStore {
-  private readonly db = getWmmMusicDb();
+  private readonly themes = () =>
+    getRecordStoreProvider().store<ThemeRow>("themes");
+  private readonly settings = () =>
+    getRecordStoreProvider().store<SettingRow>("themeSettings");
+
   readonly files: PackageFileStore = new DexiePackageFileStore(
-    this.db.themeFiles
+    getRecordStoreProvider().store<PackageFileRecord, number>("themeFiles")
   );
 
   async listThemes(): Promise<InstalledTheme[]> {
-    return (await this.db.themes.toArray()).map(asInstalledTheme);
+    return (await this.themes().getAll()).map(asInstalledTheme);
   }
 
   async getTheme(id: string): Promise<InstalledTheme | undefined> {
-    const row = await this.db.themes.get(id);
+    const row = await this.themes().get(id);
     return row ? asInstalledTheme(row) : undefined;
   }
 
@@ -49,52 +59,46 @@ export class DexieThemeStore implements ThemeStore {
     theme: InstalledTheme,
     files: PackageFileRecordInput[]
   ): Promise<void> {
-    await this.db.transaction(
-      "rw",
-      this.db.themes,
-      this.db.themeFiles,
-      async () => {
-        await this.files.deleteFiles(theme.id);
-        await this.files.putFiles(
-          files.map((file) => ({
-            ownerId: theme.id,
-            path: file.path,
-            bytes: file.bytes,
-            size: file.bytes.byteLength,
-            mimeType: mimeTypeOf(file.path),
-          }))
-        );
-        await this.db.themes.put(theme);
-      }
-    );
+    const provider = getRecordStoreProvider();
+    await provider.transaction(["themes", "themeFiles"], async () => {
+      await this.files.deleteFiles(theme.id);
+      await this.files.putFiles(
+        files.map((file) => ({
+          ownerId: theme.id,
+          path: file.path,
+          bytes: file.bytes,
+          size: file.bytes.byteLength,
+          mimeType: mimeTypeOf(file.path),
+        }))
+      );
+      await this.themes().put(theme as unknown as ThemeRow);
+    });
   }
 
   async deleteTheme(id: string): Promise<void> {
-    await this.db.transaction(
-      "rw",
-      this.db.themes,
-      this.db.themeFiles,
-      this.db.themeSettings,
+    const provider = getRecordStoreProvider();
+    await provider.transaction(
+      ["themes", "themeFiles", "themeSettings"],
       async () => {
         await this.files.deleteFiles(id);
-        await this.db.themes.delete(id);
-        const active = await this.db.themeSettings.get(ACTIVE_THEME_KEY);
+        await this.themes().delete(id);
+        const active = await this.settings().get(ACTIVE_THEME_KEY);
         if (active?.value === id) {
-          await this.db.themeSettings.delete(ACTIVE_THEME_KEY);
+          await this.settings().delete(ACTIVE_THEME_KEY);
         }
       }
     );
   }
 
   async getActiveThemeId(): Promise<string | undefined> {
-    return (await this.db.themeSettings.get(ACTIVE_THEME_KEY))?.value;
+    return (await this.settings().get(ACTIVE_THEME_KEY))?.value;
   }
 
   async setActiveThemeId(id: string | undefined): Promise<void> {
     if (id === undefined) {
-      await this.db.themeSettings.delete(ACTIVE_THEME_KEY);
+      await this.settings().delete(ACTIVE_THEME_KEY);
       return;
     }
-    await this.db.themeSettings.put({ key: ACTIVE_THEME_KEY, value: id });
+    await this.settings().put({ key: ACTIVE_THEME_KEY, value: id });
   }
 }

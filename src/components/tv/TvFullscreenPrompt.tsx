@@ -10,15 +10,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { useIsTv } from "@/hooks/useIsMobile";
 import { isHostedShell } from "@/core/ui";
+import { getPreferenceStore } from "@/core/ports";
 
 const DISMISSED_KEY = "wmm.tv-fullscreen-dismissed";
 
 function wasDismissed(): boolean {
-  try {
-    return window.localStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return getPreferenceStore().get(DISMISSED_KEY) === "1";
 }
 
 /**
@@ -51,11 +48,7 @@ export function TvFullscreenPrompt() {
 
   function dismiss() {
     setDismissed(true);
-    try {
-      window.localStorage.setItem(DISMISSED_KEY, "1");
-    } catch {
-      // Storage can be unavailable; the prompt stays dismissed for this load.
-    }
+    getPreferenceStore().set(DISMISSED_KEY, "1");
   }
 
   async function enterFullscreen() {
