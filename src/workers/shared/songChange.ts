@@ -1,6 +1,12 @@
 import type { Song } from "@/models";
 
-const APP_FIELDS = new Set(["id", "pictures", "addedAt", "updatedAt"]);
+const APP_FIELDS = new Set([
+  "id",
+  "pictures",
+  "addedAt",
+  "updatedAt",
+  "artworkSettled",
+]);
 
 function fingerprint(song: Song): string {
   const entries = Object.entries(song)

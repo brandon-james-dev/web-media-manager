@@ -18,6 +18,12 @@ export interface JobRunnerResult {
  * mechanism (see `src/events`), not through this interface.
  */
 export interface IJobRunner {
+  /**
+   * How many jobs this runner can execute at once. The service starts at most
+   * this many, so a pool of N workers is actually used instead of one.
+   * Omitted means one.
+   */
+  readonly capacity?: number;
   run(job: Job): Promise<JobRunnerResult>;
   cancel(jobId: string): void;
 }

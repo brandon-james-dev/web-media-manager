@@ -26,6 +26,11 @@ export class BrowserJobRunner implements IJobRunner {
     }
   }
 
+  /** One job per worker in the pool. */
+  get capacity(): number {
+    return this.getPool().size;
+  }
+
   cancel(jobId: string): void {
     this.pool?.cancel(jobId);
   }

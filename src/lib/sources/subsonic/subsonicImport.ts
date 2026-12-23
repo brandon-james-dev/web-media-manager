@@ -41,6 +41,9 @@ interface SubsonicChild {
   year?: number;
   track?: number;
   discNumber?: number;
+  /** ISO 8601 timestamps the server keeps for the item (Open Subsonic). */
+  created?: string;
+  changed?: string;
 }
 
 /** Dir context for a child (artist/album the walk is currently in). */
@@ -158,6 +161,15 @@ async function asyncPool<T, R>(
 }
 
 /**
+ * Whether the server recorded a change to this child after `since`. A child
+ * without timestamps cannot be told apart, so it counts as changed.
+ */
+function childChangedSince(child: SubsonicChild, since: number): boolean {
+  const stamp = Date.parse(child.changed ?? child.created ?? "");
+  return Number.isNaN(stamp) || stamp > since;
+}
+
+/**
  * Walk the server's full library and map every song to the app's Song
  * model (source-qualified ids, no persistence yet).
  *
@@ -165,11 +177,17 @@ async function asyncPool<T, R>(
  * Navidrome can return stale or bucket entries); `getArtist` then answers
  * error 70 ("data not found"). Those entries are skipped with a console
  * warning instead of aborting the whole walk.
+ *
+ * `since` is the last successful import. When it is set, lyrics are only
+ * looked up for songs the server reports as new or changed, so a re-walk of a
+ * large library does not cost one request per track. A song whose lookup
+ * failed earlier is retried the next time the server reports it changed.
  */
 export async function collectSubsonicSongs(
   source: SubsonicMusicSource,
   credentials?: SubsonicCredentials,
-  onProgress?: (resolved: number, total: number) => void
+  onProgress?: (resolved: number, total: number) => void,
+  since?: number
 ): Promise<Song[]> {
   const client = new SubsonicClient(source.config);
   // Credentials may be passed explicitly (main thread resolves the secret,
@@ -181,6 +199,9 @@ export async function collectSubsonicSongs(
 
   const songs: Song[] = [];
   const seen = new Set<string>();
+  // Songs whose lyrics are worth asking for: everything on a full import,
+  // only the new or changed ones on an incremental walk.
+  const lyricsNeeded: Song[] = [];
 
   const push = (child: SubsonicChild, dir: SubsonicDir) => {
     if (child.isDir) return;
@@ -188,6 +209,9 @@ export async function collectSubsonicSongs(
     if (seen.has(song.id)) return;
     seen.add(song.id);
     songs.push(song);
+    if (since === undefined || childChangedSince(child, since)) {
+      lyricsNeeded.push(song);
+    }
   };
 
   const { index, child: rootChildren } = await client.getIndexes(creds);
@@ -270,7 +294,7 @@ export async function collectSubsonicSongs(
   // and stored with the song. Gated on the extension the probe recorded, so a
   // server without it costs no extra requests.
   if (sourceHasSongLyrics(source)) {
-    await attachSubsonicLyrics(client, creds, songs);
+    await attachSubsonicLyrics(client, creds, lyricsNeeded);
   }
 
   return songs;
@@ -304,6 +328,9 @@ function pickLyricsRecord(
  *
  * A song whose lookup fails keeps no lyrics rather than failing the import —
  * most of a library legitimately has none.
+ *
+ * The caller passes only the songs worth asking about: all of them on a full
+ * import, the new or changed ones on an incremental walk.
  */
 async function attachSubsonicLyrics(
   client: SubsonicClient,
@@ -353,6 +380,11 @@ async function attachSubsonicLyrics(
  * Ask the server whether its library changed since `since`. Unchanged yields
  * no songs; otherwise the full library is read. Returns null when no
  * credentials are available.
+ *
+ * Two signals answer the question. `getIndexes` carries `lastModified`, which
+ * is the cheap one. Servers that omit it still report the last scan through
+ * `getScanStatus`, so that is asked as a fallback — without it such a server
+ * forced a full walk on every launch.
  */
 export async function collectSubsonicSongChanges(
   source: SubsonicMusicSource,
@@ -364,9 +396,11 @@ export async function collectSubsonicSongChanges(
     credentials ?? (await credentialsFor(source).catch(() => undefined));
   if (!creds) return null;
 
-  const { unchanged, lastModified, index } = await new SubsonicClient(
-    source.config
-  ).getIndexes(creds, since);
+  const client = new SubsonicClient(source.config);
+  const { unchanged, lastModified, index } = await client.getIndexes(
+    creds,
+    since
+  );
   if (unchanged) {
     return {
       songs: [],
@@ -374,11 +408,41 @@ export async function collectSubsonicSongChanges(
       note: "Library unchanged since the last import",
     };
   }
+
+  const stamp = lastModified ?? (await lastScanAt(client, creds));
+  if (stamp !== undefined && stamp <= since) {
+    return {
+      songs: [],
+      unchanged: true,
+      note: `Library unchanged since the last import: server last scan ${stamp}, last import ${since}`,
+    };
+  }
+
   return {
-    songs: await collectSubsonicSongs(source, creds, onProgress),
+    songs: await collectSubsonicSongs(source, creds, onProgress, since),
     unchanged,
-    note: `Reading full library: server lastModified ${lastModified ?? "missing"}, last import ${since}, ${index.length} index groups returned`,
+    note: `Reading full library: server lastModified ${lastModified ?? "missing"}, last scan ${stamp ?? "missing"}, last import ${since}, ${index.length} index groups returned`,
   };
+}
+
+/**
+ * The server's last completed scan time, or undefined when it does not report
+ * one. A server without `getScanStatus` must not fail the import, so the
+ * lookup is best-effort.
+ *
+ * A scan in progress means the library is changing right now, so the last
+ * completed scan says nothing about the current state and is not returned.
+ */
+async function lastScanAt(
+  client: SubsonicClient,
+  creds: SubsonicCredentials
+): Promise<number | undefined> {
+  try {
+    const status = await client.getScanStatus(creds);
+    return status.scanning ? undefined : status.lastScan;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Stable app-side id for a server playlist (re-sync upserts the same row). */

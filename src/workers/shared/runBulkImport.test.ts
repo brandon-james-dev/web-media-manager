@@ -293,6 +293,69 @@ describe("runBulkImport artwork recovery", () => {
 
     reset();
   });
+
+  it("stays incremental when a stored song has no picture to generate", async () => {
+    stubSelf();
+    memoryPlaylists([]);
+    collectSongChanges = vi.fn(async () => ({
+      songs: [],
+      unchanged: true,
+      note: "unchanged",
+    }));
+
+    // No artwork row, but the import already recorded that there is nothing
+    // to generate: an art-less track must not read as an interrupted job.
+    storedSongs = [
+      {
+        id: "plain",
+        title: "plain",
+        sourceId: "src1",
+        artworkSettled: true,
+      } as unknown as Song,
+    ];
+    artworkIds = new Set<string>();
+
+    await runBulkImport(
+      { musicSource: source, since: 123 },
+      () => false,
+      () => {},
+      "job",
+    );
+
+    expect(collectSongChanges).toHaveBeenCalledTimes(1);
+    expect(posted).toHaveLength(0);
+
+    reset();
+  });
+
+  it("records that a song with no picture has nothing to generate", async () => {
+    stubSelf();
+    memoryPlaylists([]);
+    saved = [];
+    artworkIds = new Set<string>();
+
+    const plain = {
+      id: "plain",
+      title: "plain",
+      sourceId: "src1",
+    } as unknown as Song;
+    // Already stored and identical, so only the new flag can trigger a save.
+    storedSongs = [{ ...plain }];
+    collectSongsResult = [{ ...plain }];
+
+    await runBulkImport(
+      { musicSource: source },
+      () => false,
+      () => {},
+      "job",
+    );
+
+    expect(saved).toEqual(["plain"]);
+    expect(posted).toHaveLength(0);
+
+    collectSongsResult = [song];
+    reset();
+  });
 });
 
 describe("runBulkImport resume", () => {

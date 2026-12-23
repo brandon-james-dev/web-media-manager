@@ -24,8 +24,9 @@ import type {
 
 export class BackgroundService {
   private queue: BackgroundJob[] = [];
-  private running = false;
-  private current?: BackgroundJob;
+  /** Jobs handed to the runner and not yet finished, keyed by job id. */
+  private running = new Map<string, BackgroundJob>();
+  private readonly maxConcurrent?: number;
   private runner: IJobRunner;
 
   private jobCompletedListeners = new Set<JobCompletedCallback>();
@@ -38,8 +39,9 @@ export class BackgroundService {
 
   private aggregator = new JobProgressAggregator();
 
-  constructor(runner: IJobRunner = browserJobRunner) {
+  constructor(runner: IJobRunner = browserJobRunner, maxConcurrent?: number) {
     this.runner = runner;
+    this.maxConcurrent = maxConcurrent;
 
     // Jobs lifecycle rides the WmmBus as `wmm.jobs.state`. Keep this
     // internal subscription in sync with the publishes in this file.
@@ -82,7 +84,7 @@ export class BackgroundService {
   enqueue(job: Omit<BackgroundJob, "id" | "state">, jobId: string = uuidv7()) {
     if (job.type === "Bulk Import" && !job.parentJobId) {
       const sourceId = job.payload?.musicSource?.id;
-      const duplicate = [...this.queue, this.current].find(
+      const duplicate = [...this.queue, ...this.running.values()].find(
         (j) =>
           j?.type === "Bulk Import" &&
           sourceId !== undefined &&
@@ -106,21 +108,39 @@ export class BackgroundService {
     if (!fullJob.parentJobId) persistJob(fullJob);
 
     this.queue.push(fullJob);
-    this.runNext();
+    this.pump();
     return fullJob.id;
   }
 
-  private async runNext() {
-    if (this.running) {
-      return;
+  /**
+   * How many jobs may run at once. Read lazily: the browser runner builds its
+   * worker pool on first use, so asking at construction time would spawn the
+   * workers before any job exists.
+   */
+  private get concurrency(): number {
+    return Math.max(1, this.maxConcurrent ?? this.runner.capacity ?? 1);
+  }
+
+  /**
+   * Start as many queued jobs as the runner can hold at once.
+   *
+   * The service used to run exactly one job at a time, so a pool of N workers
+   * only ever had one of them busy: a second source's import waited for the
+   * first to finish, and the artwork jobs a finished import enqueues waited
+   * behind the next import. The pool bounds the real work; this only decides
+   * how many jobs may be in flight.
+   */
+  private pump() {
+    while (this.running.size < this.concurrency) {
+      const job = this.queue.shift();
+      if (!job) return;
+      void this.start(job);
     }
+  }
 
-    const job = this.queue.shift();
-    if (!job) return;
-
+  private async start(job: BackgroundJob) {
     job.state = "running";
-    this.running = true;
-    this.current = job;
+    this.running.set(job.id, job);
 
     wmmBus.publish("wmm.jobs.state", {
       state: "started",
@@ -138,9 +158,8 @@ export class BackgroundService {
     } catch (err) {
       this.handleCompletion(job, err);
     } finally {
-      this.running = false;
-      this.current = undefined;
-      this.runNext();
+      this.running.delete(job.id);
+      this.pump();
     }
   }
 
@@ -255,12 +274,10 @@ export class BackgroundService {
   cancelJob(jobId: string) {
     forgetJob(jobId);
 
-    // A running job is not in the queue, so check the current one too —
+    // A running job is not in the queue, so check the running set too —
     // otherwise cancelling a job that has already started is a no-op.
     const job =
-      this.current?.id === jobId
-        ? this.current
-        : this.queue.find((j) => j.id === jobId);
+      this.running.get(jobId) ?? this.queue.find((j) => j.id === jobId);
 
     if (!job) return;
 

@@ -28,6 +28,11 @@ export class WorkerPool {
     }
   }
 
+  /** How many jobs the pool can run at once. */
+  get size(): number {
+    return this.workers.length;
+  }
+
   runJob(job: WorkerJob): Promise<any> {
     return new Promise((resolve, reject) => {
       this.dispatch({ job, resolve, reject });

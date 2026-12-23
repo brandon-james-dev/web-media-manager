@@ -68,8 +68,15 @@ export async function runBulkImport(
   // stored data alone — their cover art has to be read from the source again.
   // When any exist, skip the incremental path and walk the whole library, which
   // is what makes an interrupted import heal itself on the next run.
+  // A song with no artwork row was never processed by a thumbnail job, unless
+  // the import already recorded that it has no picture to generate. Without
+  // that second test a track with no cover art reads as an interrupted job on
+  // every run, which forces a full library walk on every launch.
   const unprocessed = allSongs.some(
-    (s) => s.sourceId === source.id && !songsWithArtwork.has(s.id)
+    (s) =>
+      s.sourceId === source.id &&
+      !songsWithArtwork.has(s.id) &&
+      !s.artworkSettled
   );
 
   const changes =
@@ -188,6 +195,12 @@ export async function runBulkImport(
     const song = songCollection[index];
     const changed = stampSong(song, existingById.get(song.id), Date.now());
 
+    // A song with no picture has nothing to generate. Record that so the next
+    // run can tell it apart from an interrupted artwork job; the flag is
+    // app-owned, so it never counts as a content change.
+    const settled = !song.pictures?.length && !song.artworkSettled;
+    if (settled) song.artworkSettled = true;
+
     // Enqueue thumbnail generation for cover art, unless the song is
     // unchanged since the last import and its artwork is already generated.
     const needsArtwork = changed || !songsWithArtwork.has(song.id);
@@ -199,7 +212,7 @@ export async function runBulkImport(
     // Persist, then report progress AFTER the save so the UI's
     // progress-triggered refresh (SongProvider.onJobProgress) sees the
     // song already in the store — no missed refresh.
-    if (changed) await store.save(song.id, song);
+    if (changed || settled) await store.save(song.id, song);
 
     reportProgress({
       index,

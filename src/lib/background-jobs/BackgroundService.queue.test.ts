@@ -32,11 +32,12 @@ vi.mock("./jobPersistence", () => ({
   recordCompletion: () => undefined,
 }));
 
-function deferredRunner() {
+function deferredRunner(capacity?: number) {
   const started: string[] = [];
   const pending: { id: string; resolve: (v: any) => void }[] = [];
 
   const runner: IJobRunner = {
+    ...(capacity !== undefined ? { capacity } : {}),
     run: (job: Job) =>
       new Promise((resolve) => {
         started.push(job.id);
@@ -50,13 +51,13 @@ function deferredRunner() {
 
 describe("BackgroundService queueing", () => {
   it("starts a job queued behind a running one", async () => {
-    const { runner, started, pending } = deferredRunner();
+    const { runner, started, pending } = deferredRunner(1);
     const service = new BackgroundService(runner);
 
     service.enqueue({ type: "Device Sync", payload: {} } as never, "job-1");
     service.enqueue({ type: "Device Sync", payload: {} } as never, "job-2");
 
-    // Only the first job may be running; the second waits its turn.
+    // One worker, so only the first job may be running.
     await vi.waitFor(() => {
       expect(started).toEqual(["job-1"]);
     });
@@ -67,6 +68,46 @@ describe("BackgroundService queueing", () => {
       expect(started).toEqual(["job-1", "job-2"]);
     });
 
+    pending[1]!.resolve({ summary: {} });
+  });
+
+  it("runs as many jobs at once as the runner can hold", async () => {
+    const { runner, started, pending } = deferredRunner(2);
+    const service = new BackgroundService(runner);
+
+    service.enqueue({ type: "Device Sync", payload: {} } as never, "job-1");
+    service.enqueue({ type: "Device Sync", payload: {} } as never, "job-2");
+    service.enqueue({ type: "Device Sync", payload: {} } as never, "job-3");
+
+    // Two workers: the first two start together, the third waits.
+    await vi.waitFor(() => {
+      expect(started).toEqual(["job-1", "job-2"]);
+    });
+
+    pending[0]!.resolve({ summary: {} });
+
+    await vi.waitFor(() => {
+      expect(started).toEqual(["job-1", "job-2", "job-3"]);
+    });
+
+    pending[1]!.resolve({ summary: {} });
+    pending[2]!.resolve({ summary: {} });
+  });
+
+  it("cancels a job that is running alongside another", async () => {
+    const { runner, started, pending } = deferredRunner(2);
+    const service = new BackgroundService(runner);
+
+    service.enqueue({ type: "Device Sync", payload: {} } as never, "job-1");
+    service.enqueue({ type: "Device Sync", payload: {} } as never, "job-2");
+
+    await vi.waitFor(() => {
+      expect(started).toEqual(["job-1", "job-2"]);
+    });
+
+    service.cancelJob("job-2");
+
+    pending[0]!.resolve({ summary: {} });
     pending[1]!.resolve({ summary: {} });
   });
 });

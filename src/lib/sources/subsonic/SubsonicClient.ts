@@ -321,6 +321,32 @@ export class SubsonicClient {
     };
   }
 
+  /**
+   * The server's scan state: whether a scan is running, how many items it has
+   * seen, and when the last one finished.
+   *
+   * `lastScan` is the fallback change signal for servers that omit
+   * `lastModified` from `getIndexes`. It is returned as epoch ms, or undefined
+   * when the server does not report it (never scanned, or not supported).
+   */
+  async getScanStatus(creds: SubsonicCredentials): Promise<{
+    scanning: boolean;
+    count?: number;
+    lastScan?: number;
+  }> {
+    const body = await this.request<{
+      scanStatus?: { scanning?: unknown; count?: unknown; lastScan?: unknown };
+    }>("getScanStatus", creds);
+    const status = body["subsonic-response"].scanStatus;
+    const lastScan =
+      typeof status?.lastScan === "string" ? Date.parse(status.lastScan) : NaN;
+    return {
+      scanning: status?.scanning === true,
+      ...(typeof status?.count === "number" ? { count: status.count } : {}),
+      ...(Number.isNaN(lastScan) ? {} : { lastScan }),
+    };
+  }
+
   /** An artist and its albums (feed each album id into getAlbum()). */
   async getArtist(
     creds: SubsonicCredentials,

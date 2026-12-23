@@ -50,4 +50,14 @@ export interface Song extends Metadata, SongNormalizedFields {
    * that found different data (epoch ms). Unrelated to tag dates.
    */
   updatedAt?: number;
+
+  /**
+   * True when the import settled this song's artwork: either a thumbnail row
+   * exists, or the source had no picture to build one from.
+   *
+   * The import uses it to tell "artwork still pending" from "nothing to
+   * generate". Without it, a track that simply has no cover art looks like an
+   * interrupted artwork job on every run, which forces a full library walk.
+   */
+  artworkSettled?: boolean;
 }
